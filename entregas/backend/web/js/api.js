@@ -49,7 +49,31 @@ const Api = (() => {
     const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (c) =>
         (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16)));
 
-    return { pedir, cargarCarta, graphql, uuid, CATEGORIAS };
+    // Descarga un archivo protegido (PDF o Excel) con la sesión actual y lo guarda con su nombre
+    async function descargar(ruta, nombre, reintentar = true) {
+        const r = await fetch(BASE + ruta, { credentials: "same-origin" });
+        if (r.status === 401 && reintentar) {
+            const rr = await fetch(BASE + "/auth/refresh", { method: "POST", credentials: "same-origin",
+                headers: { "Content-Type": "application/json", "X-CSRF-Token": leerCookie("fk_csrf") }, body: "{}" });
+            if (rr.ok) return descargar(ruta, nombre, false);
+        }
+        if (!r.ok) {
+            let msg = "Error " + r.status;
+            try { const d = await r.json(); msg = (d.error && d.error.message) || msg; } catch (e) { /* sin detalle */ }
+            const e = new Error(msg); e.status = r.status; throw e;
+        }
+        const cd = r.headers.get("Content-Disposition") || "";
+        const m = /filename="([^"]+)"/.exec(cd);
+        const blob = await r.blob();
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = (m && m[1]) || nombre;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    }
+
+    return { pedir, cargarCarta, graphql, uuid, descargar, CATEGORIAS };
 })();
 
 const Sesion = {

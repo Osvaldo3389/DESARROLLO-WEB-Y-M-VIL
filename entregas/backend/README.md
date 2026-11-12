@@ -1,6 +1,6 @@
 # Fukusuke Sushi-Delivery — Backend seguro + página (Evaluación Unidad 2)
 
-Backend de microservicios para el **Caso 19 (Fukusuke Sushi-Delivery)**. Usa los **datos del frontend de la
+Backend de microservicios para el **Caso 19 (Fukusuke Sushi-Delivery)** con MySQL + MongoDB. Usa los **datos del frontend de la
 Evaluación 1** (la carta son los mismos 11 productos con los mismos precios) y funciona solo
 (API + pruebas automáticas). La carpeta `web/` trae la misma página en versión v1.1, conectada a la API.
 
@@ -18,18 +18,26 @@ Equipo: **Osvaldo Caraccioli · Benjamín Orellana** — Desarrollo web y móvil
 
 **Necesitas:**
 
-1. **Node.js 20 o superior** → https://nodejs.org (botón "LTS"). Al instalar, deja todo por defecto.
+1. **Node.js 20.19 o superior** (sirve la versión LTS actual) → https://nodejs.org (botón "LTS"). Al instalar, deja todo por defecto.
 2. **MySQL encendido.** Con XAMPP: abre el *XAMPP Control Panel* y presiona **Start** en **MySQL**
    (Apache NO hace falta). También sirve MySQL 8 instalado aparte.
+3. **MongoDB encendido** (Community Server 7 o superior) → https://www.mongodb.com/try/download/community.
+   El instalador lo deja como servicio de Windows ("MongoDB Server") que parte solo; si no, *Servicios → MongoDB Server → Iniciar*.
+   Para mirar las bases: **MongoDB Compass** (viene con el instalador) → conectar a `mongodb://localhost:27017`.
 
 **Primera vez (una sola vez):** doble clic en **`instalar.bat`**
 → instala las dependencias, crea el archivo `.env`, genera los secretos de desarrollo,
-crea las 6 bases de datos con un usuario por servicio y carga **la carta real del local y las cuentas del personal**
-(sin clientes ni pedidos inventados: esos se crean usando la página).
+crea las bases de datos con un usuario por servicio (5 en MySQL y 2 en MongoDB) y carga **la carta real del local,
+las cuentas del personal y un cliente de prueba** (sin pedidos inventados: esos se crean usando la página).
+Al final escribe **`CUENTAS.txt`** con los usuarios y contraseñas para entrar (ese archivo no se sube a git).
 
 **Cada vez que quieras usarlo:** doble clic en **`iniciar.bat`**
 → levanta todo y abre **https://localhost:8443** en el navegador.
 Para detenerlo: cierra esa ventana negra o presiona `Ctrl + C`.
+
+**Para probar que todo funciona:** con `iniciar.bat` abierto, doble clic en **`probar.bat`** → hace un pedido con el
+cliente de prueba, lo paga en el simulador, descarga la boleta en PDF y el reporte en PDF/Excel, revisa la bitácora
+y cuenta los documentos en MongoDB (deja 1 pedido pagado de ese cliente).
 
 **¿Ya lo tenías instalado de antes?** Vuelve a hacer doble clic en `instalar.bat` (o `npm run setup`): aplica las
 migraciones nuevas (por ejemplo `db/orders/V2__idempotencia_pedidos.sql`) **sin borrar tus datos**.
@@ -43,6 +51,8 @@ migraciones nuevas (por ejemplo `db/orders/V2__idempotencia_pedidos.sql`) **sin 
 npm install
 npm run setup        # .env + secretos + bases de datos + carta y cuentas del local (sin datos ficticios)
 npm start            # página + API en https://localhost:8443  (Ctrl+C para detener)
+npm run humo         # (en otra terminal) prueba rápida de punta a punta
+npm run cuentas      # vuelve a mostrar los usuarios y contraseñas
 ```
 
 | Qué | Dónde |
@@ -51,17 +61,26 @@ npm start            # página + API en https://localhost:8443  (Ctrl+C para det
 | Bandeja de correos de prueba (verificación de cuenta, boletas) | http://localhost:8025 |
 | Pasarela Servipag de prueba (aprobar / rechazar pagos) | http://localhost:8090 |
 | Logs de cada servicio | carpeta `.run/logs/` |
+| Bases MongoDB (ventas para reportes y bitácora) | MongoDB Compass → `mongodb://localhost:27017` → `fk_analytics` y `fk_auditoria` |
 
-**Cuentas del local:** `admin@fukusuke.cl` (panel admin), `despacho@fukusuke.cl` (panel de despacho) y
-`dueno@fukusuke.cl` (reporte de ventas). Sus contraseñas se generan al instalar y están en la carpeta `secrets/`
-(archivos `seed-admin-password`, `seed-despacho-password`, `seed-dueno-password`).
-**Clientes:** se registran desde la página (Registro); el correo de verificación llega a la bandeja http://localhost:8025.
+**Cuentas para entrar** (las contraseñas se generan al instalar; míralas en `CUENTAS.txt` o con `npm run cuentas`):
+
+| Usuario | Rol | Qué puede hacer |
+|---|---|---|
+| `admin@fukusuke.cl` | Trabajador — ADMIN | Panel admin: productos, depósitos, clientes, usuarios, reporte y **bitácora** |
+| `despacho@fukusuke.cl` | Trabajador — DESPACHO | Panel de despacho: cambiar estados de los pedidos |
+| `dueno@fukusuke.cl` | Trabajador — DUEÑO | Reporte de ventas y **descarga en PDF / Excel** |
+| `cliente@fukusuke.cl` | CLIENTE (de prueba) | Comprar, pagar y **descargar su boleta en PDF** |
+
+Más clientes se registran desde la página (Registro); el correo de verificación llega a la bandeja http://localhost:8025.
 
 ### Si algo falla
 
 | Mensaje | Solución |
 |---|---|
 | `No se pudo conectar a MySQL en 127.0.0.1:3306` | Enciende MySQL en XAMPP. Si usa otro puerto, cámbialo en `DB_PORT` del archivo `.env`. |
+| `No se pudo conectar a MongoDB en 127.0.0.1:27017` | *Servicios de Windows → MongoDB Server → Iniciar*. Si usa otro puerto, cámbialo en `MONGO_PORT` del archivo `.env`. |
+| MongoDB con usuarios activados (`--auth`) | Escribe en `.env` la línea `MONGO_ROOT_URI=mongodb://usuario:clave@127.0.0.1:27017/?authSource=admin` con tu usuario administrador y vuelve a correr `npm run setup`. |
 | `MySQL rechazó al usuario "root"` | Tu MySQL tiene contraseña: escríbela en `DB_ROOT_PASSWORD` del archivo `.env` y vuelve a correr `npm run setup`. |
 | `Puertos ocupados: 8443 ...` | Ya está corriendo en otra ventana (ciérrala o `npm stop`). Si es otro programa, cambia `GATEWAY_PORT` en `.env`. |
 | `"node" no se reconoce como comando` | Instala Node.js (LTS) y abre una ventana nueva. |
@@ -82,23 +101,26 @@ npm start            # página + API en https://localhost:8443  (Ctrl+C para det
 | `orders` | 8082 | Transaccional | `fk_orders` |
 | `clients` | 8083 | Transaccional | `fk_clients` |
 | `payments` (cajero virtual y boletas) | 8084 | Transaccional | `fk_payments` |
-| `analytics` | 8085 | Analítica | `fk_analytics` |
+| `analytics` (reporte de ventas, exportación PDF/Excel) | 8085 | Analítica | **MongoDB** `fk_analytics` |
+| `audit` (bitácora de acciones, idea tomada de ConviData) | 8087 | Trazabilidad | **MongoDB** `fk_auditoria` |
 | `graphql` (GraphQL Gateway privado) | 4000 | Agregación | — |
 | `servipag-sandbox`, `mail-sandbox` | 8090, 8025 | **Simuladores de proveedores externos** | — |
 
 * En tu PC todos los servicios escuchan solo en `127.0.0.1`; en Docker los microservicios están en la red `backend` (`internal: true`), MySQL en `data` y solo el gateway publica un puerto.
-* Cada servicio tiene **su esquema y su usuario de MySQL** (solo SELECT/INSERT/UPDATE/DELETE sobre su esquema) y recibe **solo los secretos que necesita**. La cuenta root solo la usa `npm run setup`.
-* Rutas públicas: lista explícita R01–R31 en `gateway/routes.js` (todo lo demás responde 404/405).
+* Cada servicio tiene **su esquema y su usuario de base de datos** (MySQL: solo SELECT/INSERT/UPDATE/DELETE sobre su esquema; MongoDB: rol `readWrite` solo sobre su base) y recibe **solo los secretos que necesita**. Las cuentas administradoras (root de MySQL y de MongoDB) solo las usa `npm run setup`.
+* **Persistencia mixta:** pedidos, pagos, inventario, clientes y cuentas siguen en MySQL (transacciones); las ventas para reportes y la bitácora van a MongoDB (documentos, agregaciones, borrado automático de la bitácora a los 180 días con un índice TTL).
+* **Bitácora:** el gateway registra cada acción que cambia datos, cada descarga y cada rechazo (401/403/429) con ruta, resultado, actor (id y rol) y la IP *hasheada*; sin datos personales. El ADMIN la ve en *Panel admin → Bitácora*.
+* Rutas públicas: lista explícita R01–R34 en `gateway/routes.js` (todo lo demás responde 404/405). Nuevas: R32 bitácora, R33 reporte en PDF/Excel, R34 boleta en PDF.
 * Compatible con **MySQL 8** y **MariaDB 10.4+** (la de XAMPP).
 
 ## Puesta en marcha con Docker (opcional)
 
-Requisitos: Docker Desktop y Node.js 20+ (solo para generar los secretos).
+Requisitos: Docker Desktop y Node.js 20+ (solo para generar los secretos). Docker levanta su propio MySQL y MongoDB.
 
 ```bash
 npm install
 npm run secrets                                  # crea ./secrets (ignorada por git): tokens, claves, TLS de desarrollo
-docker compose up -d --build                     # mysql → db-init → servicios → gateway (+ frontend en Apache/PHP)
+docker compose up -d --build                     # mysql + mongo → db-init → servicios → gateway (+ frontend en Apache/PHP)
 docker compose --profile tools run --rm seed     # carta y cuentas del local (agregar "node scripts/seed.js --demo" para datos ficticios)
 ```
 
@@ -112,7 +134,7 @@ Las pruebas automáticas usan **datos ficticios de prueba** (lo que pide la paut
 ```bash
 npm run seed:demo    # carga los datos ficticios de prueba (una vez)
 npm run start:bg     # levanta todo en segundo plano
-npm test             # integración + seguridad (T01–T16, V1–V12) → tests/resultados/resultados.json
+npm test             # integración + seguridad (T01–T18, V1–V13) → tests/resultados/resultados.json
 npm stop
 ```
 
@@ -137,6 +159,8 @@ Opcionales: `python tests/ui/flujo_ui.py` (recorrido en el navegador con Playwri
 | `npm start` / `npm run start:bg` / `npm stop` | Levantar en primer plano / en segundo plano / detener |
 | `node scripts/start.js --solo <servicio>` | (Re)iniciar un solo servicio (ej. `inventory`) |
 | `npm test` | Pruebas de integración y seguridad |
+| `npm run humo` / `probar.bat` | Prueba rápida de punta a punta sin datos ficticios (requiere el sistema corriendo) |
+| `npm run cuentas` | Muestra los usuarios y contraseñas iniciales y reescribe `CUENTAS.txt` |
 
 ## Secretos
 
@@ -145,5 +169,5 @@ Los servicios piden secretos **por referencia** a un `SecretProvider`:
 * `SECRET_PROVIDER=file` (por defecto): carpeta `./secrets` en tu PC, o Docker secrets en `/run/secrets/<referencia>` (cada contenedor recibe solo los suyos).
 * `SECRET_PROVIDER=vault`: HashiCorp Vault (KV v2 + AppRole por servicio). Opcional: `docker compose -f docker-compose.yml -f docker-compose.vault.yml up -d` y luego `scripts/vault-init.sh`.
 
-La carpeta `secrets/` y el archivo `.env` están en `.gitignore`: **nunca se suben al repositorio**. Cada equipo genera los suyos con `npm run setup`.
+La carpeta `secrets/`, el archivo `.env` y `CUENTAS.txt` están en `.gitignore`: **nunca se suben al repositorio**. Cada equipo genera los suyos con `npm run setup`.
 Rotación: regenerar el archivo (o la versión en Vault) y reiniciar solo el servicio consumidor.

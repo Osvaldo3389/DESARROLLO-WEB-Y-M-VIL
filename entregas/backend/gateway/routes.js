@@ -1,5 +1,7 @@
-// Lista EXPLÍCITA de rutas (R01–R31). Lo que no está aquí no se publica.
+// Lista EXPLÍCITA de rutas (R01–R34). Lo que no está aquí no se publica.
 // access: anon | jwt | optional (anónimo o JWT) | session (cookie de refresh) | webhook
+// audit: true → también se registran las lecturas en la bitácora (datos personales y descargas); las escrituras y
+//              los rechazos 401/403/429 se registran siempre. descarga: true → se reenvía Content-Disposition.
 const R = (id, method, path, target, targetPath, access, opts = {}) => ({ id, method, path, target, targetPath, access, ...opts });
 const IP = "ip";
 const USER = "user";
@@ -30,8 +32,8 @@ module.exports = [
   R("R22", "GET", "/api/v1/clients/me", "clients", "/clients/me", "jwt", { roles: ["CLIENTE"] }),
   R("R23", "GET", "/api/v1/payments/pendientes", "payments", "/payments/pendientes", "jwt", { roles: ["ADMIN"] }),
   // CU3 — mantenedor de clientes (ADMIN)
-  R("R24", "GET", "/api/v1/clients", "clients", "/clients", "jwt", { roles: ["ADMIN"], rate: [60, 60, USER] }),
-  R("R25", "GET", "/api/v1/clients/:id", "clients", "/clients/:id", "jwt", { roles: ["ADMIN"] }),
+  R("R24", "GET", "/api/v1/clients", "clients", "/clients", "jwt", { roles: ["ADMIN"], rate: [60, 60, USER], audit: true }),
+  R("R25", "GET", "/api/v1/clients/:id", "clients", "/clients/:id", "jwt", { roles: ["ADMIN"], audit: true }),
   R("R26", "PUT", "/api/v1/clients/:id", "clients", "/clients/:id", "jwt", { roles: ["ADMIN"], csrf: true }),
   R("R27", "PATCH", "/api/v1/clients/:id/estado", "clients", "/clients/:id/estado", "jwt", { roles: ["ADMIN"], csrf: true }),
   R("R28", "DELETE", "/api/v1/clients/:id", "clients", "/clients/:id", "jwt", { roles: ["ADMIN"], csrf: true }),
@@ -39,4 +41,10 @@ module.exports = [
   R("R29", "GET", "/api/v1/users", "auth", "/users", "jwt", { roles: ["ADMIN"] }),
   R("R30", "POST", "/api/v1/users", "auth", "/users", "jwt", { roles: ["ADMIN"], csrf: true }),
   R("R31", "PATCH", "/api/v1/users/:id", "auth", "/users/:id", "jwt", { roles: ["ADMIN"], csrf: true }),
+  // Bitácora de auditoría (MongoDB) y descargas PDF/Excel
+  R("R32", "GET", "/api/v1/audit", "audit", "/audit", "jwt", { roles: ["ADMIN"], rate: [60, 60, USER] }),
+  R("R33", "GET", "/api/v1/reports/sales/export", "analytics", "/reports/sales/export", "jwt",
+    { roles: ["DUENO", "ADMIN"], rate: [20, 60, USER], audit: true, descarga: true, timeoutMs: 8000 }),
+  R("R34", "GET", "/api/v1/payments/:id/boleta/pdf", "payments", "/payments/:id/boleta/pdf", "jwt",
+    { roles: ["CLIENTE", "ADMIN"], rate: [20, 60, USER], audit: true, descarga: true, timeoutMs: 6000 }),
 ];

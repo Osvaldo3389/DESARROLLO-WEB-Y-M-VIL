@@ -4,3 +4,5 @@ secrets/
 .env
 tests/resultados/*.csv
 !tests/resultados/recursos-cpu.csv
+CUENTAS.txt
+__pycache__/

@@ -11,6 +11,7 @@ const { E } = require("../../shared/errors");
 const log = require("../../shared/log");
 const V = require("../../shared/validate");
 const { sha256 } = require("../../shared/cifrado");
+const D = require("../../shared/documentos");
 
 const ORDERS = process.env.ORDERS_URL || "http://orders:8082";
 const CLIENTS = process.env.CLIENTS_URL || "http://clients:8083";
@@ -210,6 +211,29 @@ async function main() {
     if (pago.estado !== "APROBADO") throw E.conflict("El pago aún no está aprobado", "PAGO_NO_APROBADO");
     const [[b]] = await pool.query("SELECT * FROM boletas WHERE pago_id = ?", [id]);
     res.json(boletaDTO(b));
+  }));
+
+  // S32 — la misma boleta en PDF (dueño o ADMIN), como la descarga de documentos de ConviData
+  app.get("/payments/:id/boleta/pdf", allowCallers("gateway"), requireUser("CLIENTE", "ADMIN"), h(async (req, res) => {
+    const id = V.requireUUID(req.params.id);
+    const [[pago]] = await pool.query("SELECT * FROM pagos WHERE pago_id = ?", [id]);
+    if (!pago || (req.user.rol === "CLIENTE" && pago.cliente_id !== req.user.sub)) throw E.notFound("Pago no encontrado");
+    if (pago.estado !== "APROBADO") throw E.conflict("El pago aún no está aprobado", "PAGO_NO_APROBADO");
+    const [[fila]] = await pool.query("SELECT * FROM boletas WHERE pago_id = ?", [id]);
+    const b = boletaDTO(fila);
+    const emision = new Date(b.fechaEmision).toLocaleString("es-CL", { timeZone: "America/Santiago" });
+    const buf = await D.pdf(`Boleta electrónica N° ${b.folio}`, `Emitida el ${emision} · ${b.cajeroVirtual}`, (doc, x) => {
+      x.dato("Pedido", b.pedidoId);
+      x.dato("Método de pago", b.metodoPago === "SERVIPAG" ? "Servipag" : "Depósito bancario");
+      x.seccion("Detalle");
+      x.tabla([{ titulo: "Cant.", ancho: 1, alinear: "right" }, { titulo: "Producto", ancho: 5 }, { titulo: "Precio unitario", ancho: 2, alinear: "right" },
+        { titulo: "Subtotal", ancho: 2, alinear: "right" }],
+      b.items.map((i) => [String(i.cantidad), i.nombre, D.clp(i.precioUnitario), D.clp(i.subtotal)]));
+      doc.font("Helvetica-Bold").fontSize(12).fillColor("#000000").text(`Total pagado: ${D.clp(b.total)}`, { align: "right" });
+      doc.moveDown(0.6).font("Helvetica").fontSize(8).fillColor("#6B7280")
+        .text("Documento generado por el cajero virtual de Fukusuke. Precios en pesos chilenos, IVA incluido.");
+    });
+    D.enviarArchivo(res, buf, D.TIPO_PDF, `boleta-${b.folio}.pdf`);
   }));
 
   // Interno (graphql, solo lectura): estado de pago de un pedido, con verificación de propiedad

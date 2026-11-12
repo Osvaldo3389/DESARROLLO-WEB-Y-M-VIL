@@ -8,7 +8,7 @@
     {
       "paso": "Registro S03 desde registro.php",
       "ok": true,
-      "detalle": "ui.1794257615@example.com"
+      "detalle": "ui.1794521169@example.com"
     },
     {
       "paso": "Verificación de correo S04 (RF11)",
@@ -26,14 +26,19 @@
       "detalle": "total servidor $13.470"
     },
     {
+      "paso": "Boleta descargada en PDF (S32)",
+      "ok": true,
+      "detalle": "boleta-B-000003.pdf"
+    },
+    {
       "paso": "Pago Servipag sandbox → boleta (G01 + S13)",
       "ok": true,
-      "detalle": "N° B-000004"
+      "detalle": "N° B-000003"
     },
     {
       "paso": "Panel de despacho P10 (G02)",
       "ok": true,
-      "detalle": "4 pedidos en cola"
+      "detalle": "3 pedidos en cola"
     },
     {
       "paso": "Panel de administración P11 (S01 todos, S21, S19)",
@@ -41,9 +46,19 @@
       "detalle": ""
     },
     {
+      "paso": "Reporte descargado en PDF y Excel (S30)",
+      "ok": true,
+      "detalle": "reporte-ventas_2026-10-14_2026-11-12.pdf, reporte-ventas_2026-10-14_2026-11-12.xlsx"
+    },
+    {
       "paso": "Mantenedores de clientes (CU3: S22–S24) y usuarios (CU2: S27) en P11",
       "ok": true,
       "detalle": ""
+    },
+    {
+      "paso": "Bitácora de auditoría en P11 (S31)",
+      "ok": true,
+      "detalle": "25 filas"
     },
     {
       "paso": "Vista móvil 390 px (RF15) con APIs reales",
@@ -65,8 +80,18 @@
     },
     {
       "metodo": "GET",
-      "url": "/api/v1/payments/214f1f5f-1e65-4b45-81f5-c2cbbfb2f704/boleta",
+      "url": "/api/v1/payments/1ee6194c-5182-4e1d-bf9e-d97d34fc22de/boleta",
+      "status": 200
+    },
+    {
+      "metodo": "GET",
+      "url": "/api/v1/payments/1ee6194c-5182-4e1d-bf9e-d97d34fc22de/boleta/pdf",
       "status": 200
     }
+  ],
+  "boleta_pdf": "boleta-B-000003.pdf",
+  "reporte_descargas": [
+    "reporte-ventas_2026-10-14_2026-11-12.pdf",
+    "reporte-ventas_2026-10-14_2026-11-12.xlsx"
   ]
 }

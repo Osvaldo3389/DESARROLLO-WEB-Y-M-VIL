@@ -18,13 +18,16 @@ const write = (ref, value) => {
 
 const tokens = [
   "gw-inventory-token", "gw-orders-token", "gw-payments-token", "gw-clients-token", "gw-analytics-token", "gw-auth-token", "gw-graphql-token",
+  "gw-audit-token", "audit-ip-key",
   "orders-inventory-token", "orders-clients-token", "payments-orders-token", "payments-clients-token", "clients-auth-token",
   "gql-orders-read", "gql-inventory-read", "gql-payments-read", "analytics-ingest-token",
   "servipag-api-key", "servipag-webhook-secret", "mail-api-key-clients", "mail-api-key-payments",
 ];
 tokens.forEach((t) => write(t, rnd()));
-["db-root", "db-auth", "db-inventory", "db-orders", "db-clients", "db-payments", "db-analytics"].forEach((t) => write(t, rnd(24)));
-["seed-admin-password", "seed-despacho-password", "seed-dueno-password", "seed-cliente-password"].forEach((t) => write(t, rnd(12)));
+["db-root", "db-auth", "db-inventory", "db-orders", "db-clients", "db-payments"].forEach((t) => write(t, rnd(24)));
+// MongoDB: un usuario por servicio documental (analytics, audit) y la cuenta administradora del contenedor de Docker
+["mongo-analytics", "mongo-audit", "mongo-root"].forEach((t) => write(t, rnd(24)));
+["seed-admin-password", "seed-despacho-password", "seed-dueno-password", "seed-cliente-password", "seed-cliente-base-password"].forEach((t) => write(t, rnd(12)));
 write("vault-root-token", rnd(24));
 write("rut-encryption-key", crypto.randomBytes(32).toString("base64"));
 

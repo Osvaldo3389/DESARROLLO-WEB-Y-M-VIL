@@ -58,7 +58,8 @@
                 </p>
             </div>
 
-            <div class="text-center mt-4">
+            <div class="text-center mt-4 d-flex justify-content-center gap-2 flex-wrap">
+                <button type="button" class="btn btn-outline-danger d-none" id="btn-boleta-pdf">Descargar boleta (PDF)</button>
                 <a href="menu.php" class="btn-principal" style="color:#fff;">Volver a la carta</a>
             </div>
         </div>
@@ -104,6 +105,9 @@
                     const b = await Api.pedir("GET", "/payments/" + pago.pagoId + "/boleta");
                     document.getElementById("emision-boleta").textContent = new Date(b.fechaEmision).toLocaleString("es-CL") + " · " + b.cajeroVirtual;
                 } catch (e) { /* datos de emisión no disponibles */ }
+                const btnPdf = document.getElementById("btn-boleta-pdf");
+                btnPdf.classList.remove("d-none");
+                btnPdf.onclick = () => Api.descargar("/payments/" + pago.pagoId + "/boleta/pdf", "boleta.pdf").catch(e => { btnPdf.textContent = "No se pudo descargar: " + e.message; });
                 vaciarCarrito();
             } else if (pago && pago.estado === "RECHAZADO") {
                 sello.textContent = "✖ Pago rechazado";

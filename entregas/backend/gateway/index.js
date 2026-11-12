@@ -17,6 +17,7 @@ const DESTINOS = {
   payments: process.env.PAYMENTS_URL || "http://payments:8084",
   analytics: process.env.ANALYTICS_URL || "http://analytics:8085",
   graphql: process.env.GRAPHQL_URL || "http://graphql:4000",
+  audit: process.env.AUDIT_URL || "http://audit:8087",
 };
 const FRONTEND = process.env.FRONTEND_URL || "http://frontend:80";
 // Modo local: el gateway sirve directamente la carpeta del frontend (sus .php son HTML estático), sin Apache ni PHP
@@ -65,6 +66,7 @@ function ipEnCidr(ip, cidr) {
   return (toInt(ip) & mask) === (toInt(base) & mask);
 }
 function enviar(res, status, body, headers = {}) {
+  if (status >= 400 && body && body.error) res.fkMotivo = String(body.error.code).slice(0, 40);
   const data = typeof body === "string" || Buffer.isBuffer(body) ? body : JSON.stringify(body);
   res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", ...headers });
   res.end(data);
@@ -84,12 +86,42 @@ setInterval(() => { const a = Date.now(); for (const [k, v] of ventanas) if (a >
 
 const cache = new Map();
 
+// ---------- bitácora de auditoría (servicio audit, MongoDB) ----------
+// Se registra toda operación que cambia datos, todo acceso a datos personales o descargas (ruta.audit) y todo rechazo
+// de seguridad (401/403/429). El registro va a un búfer en memoria y se envía en lotes cada segundo: nunca demora
+// ni hace fallar la respuesta al usuario. Si audit no está disponible se reintenta (máximo 2.000 eventos en espera).
+const bitacora = [];
+const MAX_BITACORA = 2000;
+function debeAuditar(ruta, metodo, status) {
+  return metodo !== "GET" || ruta.audit || [401, 403, 429].includes(status);
+}
+function registrarAuditoria(ev) {
+  bitacora.push(ev);
+  if (bitacora.length > MAX_BITACORA) bitacora.splice(0, bitacora.length - MAX_BITACORA);
+}
+
 async function main() {
   const secrets = createSecretProvider();
   const jwks = createJwks(DESTINOS.auth);
   const tokens = {};
   for (const s of Object.keys(DESTINOS)) tokens[s] = await secrets.obtener(`gw-${s}-token`);
   const webhookSecret = await secrets.obtener("servipag-webhook-secret");
+  const claveIp = await secrets.obtener("audit-ip-key");
+  const hashIp = (ip) => crypto.createHmac("sha256", claveIp).update(ip).digest("hex").slice(0, 16);
+  let enviando = false;
+  setInterval(async () => {
+    if (enviando || !bitacora.length) return;
+    enviando = true;
+    const lote = bitacora.splice(0, 200);
+    try {
+      const r = await fetch(`${DESTINOS.audit}/internal/events`, { method: "POST", signal: AbortSignal.timeout(3000),
+        headers: { Authorization: `Bearer ${tokens.audit}`, "Content-Type": "application/json" }, body: JSON.stringify({ eventos: lote }) });
+      if (r.status >= 500) throw new Error(`audit respondió ${r.status}`);
+    } catch (e) {
+      bitacora.unshift(...lote.slice(0, MAX_BITACORA - bitacora.length)); // se reintenta en el próximo ciclo
+      log.warn("bitácora sin enviar", { pendientes: bitacora.length, msg: e.message });
+    } finally { enviando = false; }
+  }, Number(process.env.AUDIT_FLUSH_MS || 1000)).unref();
 
   async function manejarApi(req, res, url, correlationId, cookiesReq) {
     const { ruta, permitidos } = buscarRuta(req.method, url.pathname);
@@ -102,6 +134,17 @@ async function main() {
     const m = ruta.re.exec(url.pathname);
     ruta.keys.forEach((k, i) => { params[k] = m[i + 1]; });
     const ip = req.socket.remoteAddress || "";
+    const t0 = Date.now();
+    res.on("finish", () => {
+      if (!debeAuditar(ruta, req.method, res.statusCode)) return;
+      const recurso = params.id || params.pedidoId || params.folio || null;
+      registrarAuditoria({
+        ts: new Date().toISOString(), correlationId, ruta: ruta.id, metodo: req.method, path: ruta.path,
+        recursoId: recurso && /^[\w-]{1,64}$/.test(recurso) ? recurso : null, status: res.statusCode, motivo: res.fkMotivo || null,
+        duracionMs: Date.now() - t0, actor: { id: req.fkUser ? req.fkUser.sub : null, rol: req.fkUser ? req.fkUser.rol : "ANONIMO" },
+        ipHash: hashIp(ip.replace(/^::ffff:/, "")),
+      });
+    });
 
     // ---- autenticación según política ----
     let user = null;
@@ -120,6 +163,7 @@ async function main() {
       }
     }
     req.rol = user ? user.rol : "ANONIMO";
+    req.fkUser = user;
 
     // ---- rate limit ----
     if (ruta.rate) {
@@ -181,9 +225,15 @@ async function main() {
       return enviar(res, e.name === "AbortError" ? 504 : 503, errorJson(e.name === "AbortError" ? "GATEWAY_TIMEOUT" : "SERVICE_UNAVAILABLE", "Servicio no disponible"));
     } finally { clearTimeout(timer); }
     const data = Buffer.from(await r.arrayBuffer());
+    if (r.status >= 400 && data.length < 4096) { try { res.fkMotivo = String(JSON.parse(data).error.code).slice(0, 40); } catch { /* sin código */ } }
     const out = {};
     if (r.headers.get("content-type")) out["Content-Type"] = r.headers.get("content-type");
     if (ruta.idempotency && r.headers.get("idempotent-replayed")) out["Idempotent-Replayed"] = "true";
+    if (ruta.descarga && r.status === 200) {
+      const cd = r.headers.get("content-disposition");
+      if (cd && /^attachment; filename="[\w.-]{1,80}"$/.test(cd)) out["Content-Disposition"] = cd;
+      out["Cache-Control"] = "no-store";
+    }
     if (ruta.setCookie) {
       const sc = r.headers.getSetCookie ? r.headers.getSetCookie() : [];
       if (sc.length) out["Set-Cookie"] = [...(res.getHeader("Set-Cookie") || []), ...sc];

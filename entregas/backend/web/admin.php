@@ -38,7 +38,7 @@
         <div class="container">
             <div class="seccion-titulo">
                 <h2>Panel de administración</h2>
-                <p>Mantenedores de productos, clientes y usuarios; depósitos, registro presencial, pedidos y reporte de ventas.</p>
+                <p>Mantenedores de productos, clientes y usuarios; depósitos, registro presencial, pedidos, reporte de ventas y bitácora.</p>
             </div>
             <div id="aviso-admin" class="alerta-radio mb-3 d-none"></div>
             <ul class="nav nav-pills mb-4 flex-wrap" role="tablist">
@@ -49,6 +49,7 @@
                 <li class="nav-item solo-admin"><button class="nav-link" id="btn-tab-usuarios" data-bs-toggle="pill" data-bs-target="#tab-usuarios" type="button">Usuarios</button></li>
                 <li class="nav-item solo-admin"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-pedidos" type="button">Pedidos</button></li>
                 <li class="nav-item"><button class="nav-link" id="btn-tab-reporte" data-bs-toggle="pill" data-bs-target="#tab-reporte" type="button">Reporte de ventas</button></li>
+                <li class="nav-item solo-admin"><button class="nav-link" id="btn-tab-bitacora" data-bs-toggle="pill" data-bs-target="#tab-bitacora" type="button">Bitácora</button></li>
             </ul>
             <div class="tab-content">
                 <div class="tab-pane fade show active" id="tab-productos">
@@ -166,8 +167,23 @@
                         <div><label class="form-label small mb-0">Desde</label><input class="form-control" type="date" id="rep-desde"></div>
                         <div><label class="form-label small mb-0">Hasta</label><input class="form-control" type="date" id="rep-hasta"></div>
                         <button class="btn-principal" style="color:#fff;">Consultar</button>
+                        <button type="button" class="btn btn-outline-danger" id="btn-rep-pdf" onclick="exportarReporte('pdf')">Descargar PDF</button>
+                        <button type="button" class="btn btn-outline-success" id="btn-rep-xlsx" onclick="exportarReporte('xlsx')">Descargar Excel</button>
                     </form>
                     <div id="reporte"></div>
+                </div>
+                <div class="tab-pane fade" id="tab-bitacora">
+                    <p class="text-muted small mb-2">Quién hizo qué y cuándo: cambios de datos, accesos a datos personales, descargas y rechazos de seguridad.
+                        Se guarda en MongoDB (base <code>fk_auditoria</code>) sin cuerpos, contraseñas ni datos personales, y vence a los 180 días.</p>
+                    <form class="d-flex flex-wrap gap-2 mb-3 align-items-end" onsubmit="return cargarBitacora(event)">
+                        <div><label class="form-label small mb-0">Desde</label><input class="form-control" type="date" id="bit-desde"></div>
+                        <div><label class="form-label small mb-0">Hasta</label><input class="form-control" type="date" id="bit-hasta"></div>
+                        <div><label class="form-label small mb-0">Ruta</label><input class="form-control" id="bit-ruta" placeholder="ej.: R06" maxlength="3" style="width:110px"></div>
+                        <div><label class="form-label small mb-0">Resultado</label><select class="form-select" id="bit-resultado">
+                            <option value="">Todos</option><option>OK</option><option>RECHAZADO</option><option>ERROR</option></select></div>
+                        <button class="btn-principal" style="color:#fff;">Buscar</button>
+                    </form>
+                    <div id="bitacora"></div>
                 </div>
             </div>
         </div>
@@ -401,6 +417,45 @@
             return false;
         }
 
+        async function exportarReporte(formato) {
+            const desde = document.getElementById("rep-desde").value;
+            const hasta = document.getElementById("rep-hasta").value;
+            try { await Api.descargar(`/reports/sales/export?desde=${desde}&hasta=${hasta}&formato=${formato}`, `reporte-ventas.${formato}`); }
+            catch (err) { mostrarAviso(err.message, true); }
+        }
+
+        // ---- Bitácora de auditoría (S31, solo ADMIN) ----
+        let paginaBitacora = 1;
+        async function cargarBitacora(e, pagina) {
+            if (e) e.preventDefault();
+            paginaBitacora = pagina || 1;
+            const p = new URLSearchParams({ page: paginaBitacora, size: 25 });
+            const desde = document.getElementById("bit-desde").value, hasta = document.getElementById("bit-hasta").value;
+            const ruta = document.getElementById("bit-ruta").value.trim().toUpperCase(), resultado = document.getElementById("bit-resultado").value;
+            if (desde) p.set("desde", desde);
+            if (hasta) p.set("hasta", hasta);
+            if (ruta) p.set("ruta", ruta);
+            if (resultado) p.set("resultado", resultado);
+            const c = document.getElementById("bitacora");
+            try {
+                const r = await Api.pedir("GET", `/audit?${p}`);
+                const color = { OK: "text-success", RECHAZADO: "text-warning", ERROR: "text-danger" };
+                c.innerHTML = `<div class="table-responsive"><table class="table table-sm align-middle panel-tabla">
+                    <thead><tr><th>Fecha y hora</th><th>Ruta</th><th>Operación</th><th>Usuario (rol)</th><th>Resultado</th><th>ms</th></tr></thead><tbody>
+                    ${r.items.map(ev => `<tr><td class="small">${new Date(ev.ts).toLocaleString("es-CL")}</td><td>${escapar(ev.ruta)}</td>
+                        <td class="small"><code>${escapar(ev.metodo)} ${escapar(ev.path)}</code>${ev.recursoId ? `<br><span class="text-muted">${escapar(ev.recursoId)}</span>` : ""}</td>
+                        <td class="small">${escapar(ev.actor.rol)}${ev.actor.id ? `<br><span class="text-muted">${escapar(ev.actor.id.slice(0, 8))}…</span>` : ""}</td>
+                        <td class="small ${color[ev.resultado] || ""}">${ev.status} ${escapar(ev.resultado)}${ev.motivo ? `<br>${escapar(ev.motivo)}` : ""}</td>
+                        <td class="small">${ev.duracionMs}</td></tr>`).join("") || `<tr><td colspan="6" class="text-muted">Sin eventos con esos filtros.</td></tr>`}
+                    </tbody></table></div>
+                    <div class="d-flex justify-content-between align-items-center small text-muted">
+                        <span>${r.total.toLocaleString("es-CL")} eventos · página ${r.page} de ${Math.max(1, Math.ceil(r.total / r.size))}</span>
+                        <span>${r.page > 1 ? `<button class="btn btn-sm btn-outline-secondary" onclick="cargarBitacora(null, ${r.page - 1})">Anterior</button>` : ""}
+                        ${r.page * r.size < r.total ? `<button class="btn btn-sm btn-outline-secondary" onclick="cargarBitacora(null, ${r.page + 1})">Siguiente</button>` : ""}</span></div>`;
+            } catch (err) { c.innerHTML = `<p class="text-muted">${escapar(err.message)}</p>`; }
+            return false;
+        }
+
         // ---- inicio según rol ----
         document.getElementById("np-categoria").innerHTML = CATS.map((c, i) => `<option value="${i + 1}">${Api.CATEGORIAS[c]}</option>`).join("");
         document.getElementById("np-imagen").innerHTML = IMGS.map(i => `<option>${i}</option>`).join("");
@@ -418,6 +473,7 @@
             cargarClientes().catch(() => {});
             cargarUsuarios().catch(() => {});
             cargarReporte();
+            document.getElementById("btn-tab-bitacora").addEventListener("shown.bs.tab", () => cargarBitacora());
             if (location.hash === "#reporte") document.getElementById("btn-tab-reporte").click();
         }
     </script>

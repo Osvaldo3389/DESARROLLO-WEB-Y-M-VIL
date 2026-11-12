@@ -1,5 +1,5 @@
 // Crea un esquema y un usuario por servicio (privilegios solo sobre su esquema) y aplica migraciones.
-// Funciona con MySQL 8 y con MariaDB 10.4+ (la "MySQL" de XAMPP).
+// Funciona con MySQL 8 y con MariaDB 10.4+ (la "MySQL" de XAMPP). Al final prepara MongoDB (analytics y audit).
 // Usa la cuenta administradora; los servicios NUNCA usan esta cuenta.
 require("../shared/env");
 const fs = require("fs");
@@ -7,7 +7,8 @@ const path = require("path");
 const { createSecretProvider } = require("../shared/secrets");
 const { conexionAdmin } = require("./mysql-admin");
 
-const SERVICIOS = ["auth", "inventory", "orders", "clients", "payments", "analytics"];
+// Servicios relacionales (MySQL/MariaDB). analytics y audit guardan documentos en MongoDB (scripts/init-mongo.js).
+const SERVICIOS = ["auth", "inventory", "orders", "clients", "payments"];
 // '%' para conexiones TCP/Docker y 'localhost' para que en MariaDB/XAMPP no gane el usuario anónimo ''@'localhost'
 const HOSTS = (process.env.DB_USER_HOSTS || "%,localhost").split(",").map((h) => h.trim()).filter(Boolean);
 
@@ -42,6 +43,8 @@ async function main() {
   }
   await root.query("FLUSH PRIVILEGES");
   await root.end();
-  console.log("Bases de datos listas (un esquema y un usuario por servicio).");
+  console.log("Bases MySQL listas (un esquema y un usuario por servicio).");
+  await require("./init-mongo").inicializar(secrets);
+  console.log("Bases MongoDB listas (fk_analytics y fk_auditoria; ábrelas en MongoDB Compass: mongodb://localhost:27017).");
 }
 main().catch((e) => { console.error("init-db falló:", e.message); process.exit(1); });

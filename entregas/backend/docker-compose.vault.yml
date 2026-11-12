@@ -55,6 +55,13 @@ services:
       VAULT_ROLE_ID_FILE: /run/secrets/vault-analytics-role-id
       VAULT_SECRET_ID_FILE: /run/secrets/vault-analytics-secret-id
     secrets: [vault-analytics-role-id, vault-analytics-secret-id]
+  audit:
+    environment:
+      SECRET_PROVIDER: vault
+      VAULT_ADDR: http://vault:8200
+      VAULT_ROLE_ID_FILE: /run/secrets/vault-audit-role-id
+      VAULT_SECRET_ID_FILE: /run/secrets/vault-audit-secret-id
+    secrets: [vault-audit-role-id, vault-audit-secret-id]
   graphql:
     environment:
       SECRET_PROVIDER: vault
@@ -84,6 +91,8 @@ secrets:
   vault-payments-secret-id: { file: ./secrets/vault/payments-secret-id }
   vault-analytics-role-id: { file: ./secrets/vault/analytics-role-id }
   vault-analytics-secret-id: { file: ./secrets/vault/analytics-secret-id }
+  vault-audit-role-id: { file: ./secrets/vault/audit-role-id }
+  vault-audit-secret-id: { file: ./secrets/vault/audit-secret-id }
   vault-graphql-role-id: { file: ./secrets/vault/graphql-role-id }
   vault-graphql-secret-id: { file: ./secrets/vault/graphql-secret-id }
   vault-gateway-role-id: { file: ./secrets/vault/gateway-role-id }

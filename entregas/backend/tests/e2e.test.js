@@ -21,7 +21,7 @@ describe("Fukusuke backend — integración y seguridad", { concurrency: false }
   const despacho = new H.Navegador("DESPACHO");
   const dueno = new H.Navegador("DUENO");
 
-  after(async () => { H.guardar(); (await H.db()).end(); });
+  after(async () => { H.guardar(); (await H.db()).end(); await H.cerrarMongo(); });
 
   it("preparación: sesiones del personal y del cliente demo", async () => {
     const [[{ demo }]] = await (await H.db()).query("SELECT COUNT(*) AS demo FROM fk_auth.cuentas WHERE email = 'cliente001@example.com'");
@@ -271,6 +271,62 @@ describe("Fukusuke backend — integración y seguridad", { concurrency: false }
     assert.ok(ok);
   });
 
+  it("T17 — reporte y boleta descargables en PDF y Excel; solo roles permitidos y solo la boleta propia", async () => {
+    const hoy = new Date().toISOString().slice(0, 10);
+    const desde = new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10);
+    const q = `desde=${desde}&hasta=${hoy}`;
+    const pdf = await dueno.req("GET", `/api/v1/reports/sales/export?${q}&formato=pdf`, { binario: true });
+    const xlsx = await admin.req("GET", `/api/v1/reports/sales/export?${q}&formato=xlsx`, { binario: true });
+    const prohibido = await clienteA.req("GET", `/api/v1/reports/sales/export?${q}&formato=pdf`);
+    const malo = await dueno.req("GET", `/api/v1/reports/sales/export?${q}&formato=docx`);
+    const boleta = await clienteA.req("GET", `/api/v1/payments/${estado.pagoA.pagoId}/boleta/pdf`, { binario: true });
+    const ajena = await clienteB.req("GET", `/api/v1/payments/${estado.pagoA.pagoId}/boleta/pdf`);
+    const sinSesion = await anon.req("GET", `/api/v1/payments/${estado.pagoA.pagoId}/boleta/pdf`);
+    // el Excel trae los mismos números que el reporte en pantalla
+    let totalExcel = null;
+    if (xlsx.buffer) {
+      const ExcelJS = require("exceljs");
+      const wb = new ExcelJS.Workbook();
+      await wb.xlsx.load(xlsx.buffer);
+      wb.getWorksheet("Resumen").eachRow((row) => { if (row.getCell(1).value === "Total de ventas") totalExcel = row.getCell(2).value; });
+    }
+    const json = await dueno.req("GET", `/api/v1/reports/sales?${q}`, { registrar: false });
+    const esPdf = (r) => r.status === 200 && r.buffer && r.buffer.subarray(0, 5).toString() === "%PDF-" && /attachment; filename=".+\.pdf"/.test(r.headers.get("content-disposition") || "");
+    const ok = esPdf(pdf) && xlsx.status === 200 && xlsx.buffer.subarray(0, 2).toString() === "PK" && totalExcel === json.body.totalVentas &&
+      prohibido.status === 403 && malo.status === 400 && esPdf(boleta) && ajena.status === 404 && sinSesion.status === 401;
+    H.registrar("T17", "Exportar a PDF y Excel (reporte S30, boleta S32)",
+      "reporte PDF y Excel 200 (Excel con el mismo total); CLIENTE 403; formato inválido 400; boleta propia PDF 200, ajena 404, sin sesión 401",
+      `PDF ${pdf.status} (${pdf.buffer ? pdf.buffer.length : 0} B); Excel ${xlsx.status} total ${totalExcel} = ${json.body.totalVentas}; ${prohibido.status}; ${malo.status}; boleta ${boleta.status}/${ajena.status}/${sinSesion.status}`, ok);
+    assert.ok(ok);
+  });
+
+  it("T18 — bitácora de auditoría en MongoDB: registra cambios y rechazos, solo ADMIN la lee, sin datos personales", async () => {
+    // una escritura (crear pedido) y un rechazo (CLIENTE intenta leer la bitácora)
+    const p = estado.productos.find((x) => x.nombre === "Temaki Salmón");
+    const ped = await clienteA.req("POST", "/api/v1/orders", { body: { items: [{ productoId: p.id, cantidad: 1 }], direccionId: estado.dirA },
+      headers: { "Idempotency-Key": crypto.randomUUID() } });
+    const prohibido = await clienteA.req("GET", "/api/v1/audit");
+    let escritura = null; let rechazo = null;
+    for (let i = 0; i < 20 && !(escritura && rechazo); i++) { // la bitácora se envía en lotes cada segundo
+      await H.espera(500);
+      const a = await admin.req("GET", `/api/v1/audit?correlationId=${ped.correlationId}`, { registrar: false });
+      const b = await admin.req("GET", `/api/v1/audit?correlationId=${prohibido.correlationId}`, { registrar: false });
+      escritura = a.body && a.body.items[0]; rechazo = b.body && b.body.items[0];
+    }
+    const lista = await admin.req("GET", "/api/v1/audit?ruta=R06&size=5");
+    const docs = await (await H.mongo("fk_auditoria")).collection("eventos").find({}).limit(500).toArray();
+    const texto = JSON.stringify(docs);
+    const sinDatosPersonales = docs.length > 0 && !/password|contrasena|@|"run"|calle|"body"|"email"/i.test(texto);
+    const ok = ped.status === 201 && escritura && escritura.ruta === "R06" && escritura.status === 201 && escritura.resultado === "OK" &&
+      escritura.actor.rol === "CLIENTE" && escritura.actor.id === jwt.decode(clienteA.cookies.fk_at).sub &&
+      prohibido.status === 403 && rechazo && rechazo.resultado === "RECHAZADO" && rechazo.motivo === "FORBIDDEN" &&
+      lista.status === 200 && lista.body.items.every((e) => e.ruta === "R06") && sinDatosPersonales;
+    H.registrar("T18", "Bitácora de auditoría (MongoDB fk_auditoria, S31)",
+      "crear pedido queda como R06 201 OK con id y rol; CLIENTE que lee la bitácora 403 y queda RECHAZADO; ADMIN filtra por ruta; sin datos personales",
+      `pedido ${escritura ? `${escritura.ruta} ${escritura.status} ${escritura.resultado}` : "no registrado"}; lectura CLIENTE ${prohibido.status} → ${rechazo ? `${rechazo.resultado} ${rechazo.motivo}` : "no registrado"}; filtro R06 ${lista.status}; documentos revisados ${docs.length}, datos personales: ${sinDatosPersonales ? "ninguno" : "ENCONTRADOS"}`, ok);
+    assert.ok(ok);
+  });
+
   it("T11 + V3 — ADMIN crea y deshabilita productos; CLIENTE recibe 403 y nada cambia", async () => {
     const nuevo = { nombre: `Hand Roll Prueba ${Date.now() % 10000}`, descripcion: "Producto de prueba", formato: "1 unidad", categoriaId: 2, precio: 3990, imagen: "img/temaki-salmon.jpg", disponible: true };
     const c = await admin.req("POST", "/api/v1/products", { body: nuevo });
@@ -385,6 +441,32 @@ describe("Fukusuke backend — integración y seguridad", { concurrency: false }
     const q3 = await clienteA.req("POST", "/api/v1/graphql", { body: { operationName: "ResumenPedido", query: "query ResumenPedido($pedidoId: ID!) { resumenPedido(pedidoId: $pedidoId) { items { producto { id } } } }", variables: { pedidoId: estado.pedidoA.pedidoId } } });
     const ok = [q1, q2, q3].every((q) => q.status === 400 && q.body.errors[0].extensions.code === "OPERATION_NOT_ALLOWED");
     H.registrar("V7", "Consultas GraphQL no permitidas", "400 OPERATION_NOT_ALLOWED", `${q1.status}/${q2.status}/${q3.status}`, ok);
+    assert.ok(ok);
+  });
+
+  it("V13 — MongoDB: cada servicio entra solo a su base (analytics_svc no lee la bitácora; audit_svc no lee ventas)", async (t) => {
+    const { MongoClient } = require("mongodb");
+    const { uriMongo } = require("../shared/mongo");
+    // ¿el servidor exige usuario? (el servicio MongoDB de Windows viene sin control de acceso; Docker y estas pruebas sí lo activan)
+    let exige = true;
+    const anonimo = new MongoClient(uriMongo({}), { serverSelectionTimeoutMS: 3000 });
+    try { await anonimo.connect(); await anonimo.db("fk_auditoria").collection("eventos").findOne({}); exige = false; } catch { exige = true; } finally { await anonimo.close(); }
+    if (!exige) {
+      H.registrar("V13", "Aislamiento de bases MongoDB por servicio", "cada usuario solo lee su base", "no aplica: este MongoDB no exige usuario (por defecto en Windows); se comprueba con --auth / Docker", true);
+      t.skip("MongoDB sin control de acceso");
+      return;
+    }
+    const intentar = async (servicio, base) => {
+      const c = new MongoClient(uriMongo({ usuario: `${servicio}_svc`, clave: H.secreto(`mongo-${servicio}`), base: servicio === "audit" ? "fk_auditoria" : "fk_analytics" }), { serverSelectionTimeoutMS: 3000 });
+      try { await c.connect(); await c.db(base).collection("eventos").findOne({}); return "permitido"; } catch (e) { return e.codeName || "error"; } finally { await c.close(); }
+    };
+    const propiaA = await intentar("analytics", "fk_analytics");
+    const ajenaA = await intentar("analytics", "fk_auditoria");
+    const propiaB = await intentar("audit", "fk_auditoria");
+    const ajenaB = await intentar("audit", "fk_analytics");
+    const ok = propiaA === "permitido" && propiaB === "permitido" && ajenaA === "Unauthorized" && ajenaB === "Unauthorized";
+    H.registrar("V13", "Aislamiento de bases MongoDB por servicio", "cada usuario lee su base; la base del otro servicio → Unauthorized",
+      `analytics_svc: propia ${propiaA}, bitácora ${ajenaA}; audit_svc: propia ${propiaB}, ventas ${ajenaB}`, ok);
     assert.ok(ok);
   });
 

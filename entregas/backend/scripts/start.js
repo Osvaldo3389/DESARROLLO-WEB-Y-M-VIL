@@ -1,11 +1,12 @@
 // Levanta Fukusuke completo en tu PC (Windows, macOS o Linux) sin Docker:
-// 6 microservicios + gateway GraphQL + simuladores de Servipag y correo + API Gateway HTTPS que sirve la página.
+// 7 microservicios (incluida la bitácora audit) + gateway GraphQL + simuladores de Servipag y correo + API Gateway HTTPS.
 //
 //   npm start                      → todo en primer plano (Ctrl+C para detener); con --abrir abre el navegador
 //   npm run start:bg               → todo en segundo plano (detener con: npm stop)
 //   node scripts/start.js --solo inventory   → (re)inicia un solo servicio en segundo plano
 //
-// Requiere: Node 20+ y MySQL 8 o MariaDB 10.4+ (por ejemplo la de XAMPP) encendido, y haber corrido `npm run setup`.
+// Requiere: Node 20.19+, MySQL 8 o MariaDB 10.4+ (por ejemplo la de XAMPP) y MongoDB (servicio "MongoDB Server")
+// encendidos, y haber corrido `npm run setup`.
 const { RAIZ } = require("../shared/env");
 const fs = require("fs");
 const path = require("path");
@@ -36,6 +37,7 @@ const SERVICIOS = [
   { nombre: "orders", puerto: 8082, script: "services/orders/index.js" },
   { nombre: "payments", puerto: 8084, script: "services/payments/index.js" },
   { nombre: "analytics", puerto: 8085, script: "services/analytics/index.js" },
+  { nombre: "audit", puerto: 8087, script: "services/audit/index.js" },
   { nombre: "graphql", puerto: 4000, script: "graphql-gateway/index.js" },
   { nombre: "mail-sandbox", puerto: 8025, script: "sandbox/mail/index.js" },
   { nombre: "servipag-sandbox", puerto: 8090, script: "sandbox/servipag/index.js" },
@@ -52,7 +54,9 @@ function entorno() {
     DB_HOST: process.env.DB_HOST || "127.0.0.1",
     DB_PORT: process.env.DB_PORT || "3306",
     AUTH_URL: url("auth"), INVENTORY_URL: url("inventory"), ORDERS_URL: url("orders"), CLIENTS_URL: url("clients"),
-    PAYMENTS_URL: url("payments"), ANALYTICS_URL: url("analytics"), GRAPHQL_URL: url("graphql"),
+    PAYMENTS_URL: url("payments"), ANALYTICS_URL: url("analytics"), GRAPHQL_URL: url("graphql"), AUDIT_URL: url("audit"),
+    MONGO_HOST: process.env.MONGO_HOST || "127.0.0.1",
+    MONGO_PORT: process.env.MONGO_PORT || "27017",
     MAIL_URL: url("mail-sandbox"), SERVIPAG_URL: url("servipag-sandbox"),
     // la página v1.1 conectada a la API vive en ./web (repositorio: entregas/backend/web);
     // ../frontend es el frontend de la Evaluación 1 tal como se entregó (funciona solo, sin backend)
@@ -64,7 +68,7 @@ function entorno() {
     OUTBOX_INTERVAL_MS: process.env.OUTBOX_INTERVAL_MS || "5000",
   };
   // Mínimo privilegio: la cuenta administradora de MySQL NO llega a los servicios
-  ["DB_ROOT_USER", "DB_ROOT_PASSWORD", "DB_ROOT_SOCKET"].forEach((k) => delete env[k]);
+  ["DB_ROOT_USER", "DB_ROOT_PASSWORD", "DB_ROOT_SOCKET", "MONGO_ROOT_URI"].forEach((k) => delete env[k]);
   return env;
 }
 
@@ -139,7 +143,8 @@ function abrirNavegador(u) {
 
 function verificarRequisitos() {
   const [mayor] = process.versions.node.split(".").map(Number);
-  if (mayor < 20) { console.error(`✖ Se necesita Node 20 o superior (tienes ${process.versions.node}). Descárgalo en https://nodejs.org`); process.exit(1); }
+  const [, menor] = process.versions.node.split(".").map(Number);
+  if (mayor < 20 || (mayor === 20 && menor < 19)) { console.error(`✖ Se necesita Node 20.19 o superior (tienes ${process.versions.node}). Descárgalo en https://nodejs.org`); process.exit(1); }
   if (!fs.existsSync(path.join(RAIZ, "node_modules", "express"))) { console.error("✖ Faltan dependencias. Ejecuta primero:  npm install"); process.exit(1); }
   if (!fs.existsSync(path.join(SECRETS, "tls-gateway-cert"))) { console.error("✖ No hay secretos de desarrollo. Ejecuta primero:  npm run setup"); process.exit(1); }
 }
@@ -151,10 +156,9 @@ async function soloUno(nombre) {
   process.exit((await esperarSalud(s, hijo)) ? 0 : 1);
 }
 
-function mysqlResponde() {
-  if (process.env.DB_SOCKET) return Promise.resolve(true);
+function responde(host, port) {
   return new Promise((resolve) => {
-    const sock = net.connect({ host: process.env.DB_HOST || "127.0.0.1", port: Number(process.env.DB_PORT || 3306) });
+    const sock = net.connect({ host, port: Number(port) });
     sock.setTimeout(2000);
     sock.once("connect", () => { sock.destroy(); resolve(true); });
     sock.once("timeout", () => { sock.destroy(); resolve(false); });
@@ -162,10 +166,18 @@ function mysqlResponde() {
   });
 }
 
+const mysqlResponde = () => (process.env.DB_SOCKET ? Promise.resolve(true) : responde(process.env.DB_HOST || "127.0.0.1", process.env.DB_PORT || 3306));
+const mongoResponde = () => responde(process.env.MONGO_HOST || "127.0.0.1", process.env.MONGO_PORT || 27017);
+
 async function todo({ segundoPlano }) {
   if (!(await mysqlResponde())) {
     console.error(`✖ MySQL no responde en ${process.env.DB_HOST || "127.0.0.1"}:${process.env.DB_PORT || 3306}.`);
     console.error('  Enciéndelo (XAMPP Control Panel → MySQL → "Start") y vuelve a ejecutar. Si usa otro puerto, cámbialo en DB_PORT del archivo .env');
+    process.exit(1);
+  }
+  if (!(await mongoResponde())) {
+    console.error(`✖ MongoDB no responde en ${process.env.MONGO_HOST || "127.0.0.1"}:${process.env.MONGO_PORT || 27017}.`);
+    console.error('  Enciéndelo (Windows: tecla Windows → "Servicios" → "MongoDB Server" → Iniciar) y vuelve a ejecutar.');
     process.exit(1);
   }
   const ocupados = [];
@@ -182,7 +194,7 @@ async function todo({ segundoPlano }) {
     for (const h of hijos) { try { h.kill(); } catch { /* ya terminó */ } }
     for (const s of SERVICIOS) fs.rmSync(path.join(PIDS, `${s.nombre}.pid`), { force: true });
   };
-  const fallar = () => { detenerTodo(); console.error("\nRevisa el mensaje de arriba. Si es de base de datos: ¿MySQL encendido? ¿corriste npm run setup?"); process.exit(1); };
+  const fallar = () => { detenerTodo(); console.error("\nRevisa el mensaje de arriba. Si es de base de datos: ¿MySQL y MongoDB encendidos? ¿corriste npm run setup?"); process.exit(1); };
 
   // auth primero (publica el JWKS que usan los demás), luego el resto en paralelo y al final el gateway
   const etapas = [["auth"], SERVICIOS.filter((s) => !["auth", "gateway"].includes(s.nombre)).map((s) => s.nombre), ["gateway"]];
@@ -203,9 +215,9 @@ async function todo({ segundoPlano }) {
   Correos de prueba (verificación de cuenta, boletas): http://localhost:${porNombre["mail-sandbox"].puerto}
   Pasarela Servipag de prueba:                         http://localhost:${porNombre["servipag-sandbox"].puerto}
 
-  Cuentas del local: admin@fukusuke.cl · despacho@fukusuke.cl · dueno@fukusuke.cl
-  Contraseñas: carpeta secrets/ (seed-admin-password, seed-despacho-password, seed-dueno-password)
-  Clientes: se registran en la página (el correo de verificación llega a la bandeja de arriba)
+  Usuarios y contraseñas (trabajadores y cliente de prueba):  npm run cuentas   (o abre CUENTAS.txt)
+  Bases MongoDB en Compass (mongodb://localhost:27017): fk_analytics y fk_auditoria
+  Clientes nuevos: se registran en la página (el correo de verificación llega a la bandeja de arriba)
   Logs: .run/logs/
   ${segundoPlano ? "Detener: npm stop" : "Detener: Ctrl+C"}
 `);

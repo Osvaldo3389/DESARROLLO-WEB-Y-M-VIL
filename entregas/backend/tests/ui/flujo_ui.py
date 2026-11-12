@@ -137,6 +137,13 @@ with sync_playwright() as p:
     page.wait_for_selector("#sello-boleta:has-text('Pago confirmado')", timeout=20000)
     page.wait_for_selector("#emision-boleta:has-text('Cajero Virtual')")
     captura(page, "11_boleta.png", full=True)
+    # boleta en PDF desde la misma página (S32 vía R34)
+    page.wait_for_selector("#btn-boleta-pdf:not(.d-none)")
+    with page.expect_download() as descarga:
+        page.click("#btn-boleta-pdf")
+    archivo_boleta = descarga.value.suggested_filename
+    resultado["boleta_pdf"] = archivo_boleta
+    paso("Boleta descargada en PDF (S32)", archivo_boleta.startswith("boleta-B-") and archivo_boleta.endswith(".pdf"), archivo_boleta)
     folio = page.inner_text("#folio-boleta")
     url_boleta = page.url
     resultado["red_boleta"] = red
@@ -163,6 +170,13 @@ with sync_playwright() as p:
     p3.wait_for_timeout(700)
     captura(p3, "16_admin_reporte.png")
     paso("Panel de administración P11 (S01 todos, S21, S19)", True)
+    descargas = []
+    for formato in ("pdf", "xlsx"):
+        with p3.expect_download() as d:
+            p3.click(f"#btn-rep-{formato}")
+        descargas.append(d.value.suggested_filename)
+    resultado["reporte_descargas"] = descargas
+    paso("Reporte descargado en PDF y Excel (S30)", descargas[0].endswith(".pdf") and descargas[1].endswith(".xlsx"), ", ".join(descargas))
     # 19-20. Mantenedores de clientes (CU3) y usuarios (CU2)
     p3.click("button[data-bs-target='#tab-clientes']")
     p3.wait_for_selector("#tab-clientes.show.active #tabla-clientes tr")
@@ -178,6 +192,12 @@ with sync_playwright() as p:
     p3.wait_for_timeout(300)
     captura(p3, "20_admin_usuarios.png")
     paso("Mantenedores de clientes (CU3: S22–S24) y usuarios (CU2: S27) en P11", True)
+    # 22. Bitácora de auditoría (S31, MongoDB fk_auditoria)
+    p3.click("button[data-bs-target='#tab-bitacora']")
+    p3.wait_for_selector("#tab-bitacora.show.active #bitacora tbody tr td")
+    p3.wait_for_timeout(400)
+    captura(p3, "22_admin_bitacora.png")
+    paso("Bitácora de auditoría en P11 (S31)", p3.locator("#bitacora tbody tr").count() > 0, f"{p3.locator('#bitacora tbody tr').count()} filas")
 
     # 17-18. Vista móvil (RF15)
     ctx4, p4 = nuevo_contexto(browser, movil=True)

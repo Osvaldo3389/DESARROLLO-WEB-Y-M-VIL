@@ -1,6 +1,7 @@
 // Datos iniciales.
-//  - Base (siempre): la carta real del local (productos y precios del frontend) y las cuentas del personal
-//    (administración, despacho y dueño). Los clientes y pedidos se crean usando la página.
+//  - Base (siempre): la carta real del local (productos y precios del frontend), las cuentas del personal
+//    (administración, despacho y dueño) y UNA cuenta de cliente de prueba (cliente@fukusuke.cl) para poder entrar
+//    como cliente. Los demás clientes y los pedidos se crean usando la página. Usuarios y claves: npm run cuentas.
 //  - --demo: agrega datos de prueba FICTICIOS (cliente demo, 200 clientes y 1.000 pedidos históricos) que usan
 //    las pruebas automáticas, la prueba de carga y el reporte del informe. No mezclar con datos reales.
 // Uso: node scripts/seed.js [--reset] [--demo]   (herramienta de desarrollo con cuenta administradora de MySQL)
@@ -42,8 +43,8 @@ async function main() {
   const db = await conexionAdmin(secrets, { dateStrings: true });
 
   if (reset) {
+    await require("./init-mongo").vaciar(); // analytics y bitácora (MongoDB)
     await db.query(`SET FOREIGN_KEY_CHECKS=0;
-      TRUNCATE fk_analytics.eventos_procesados; TRUNCATE fk_analytics.ventas_diarias; TRUNCATE fk_analytics.ventas_producto;
       TRUNCATE fk_payments.boletas; TRUNCATE fk_payments.pagos; TRUNCATE fk_payments.depositos_confirmados; TRUNCATE fk_payments.webhooks_procesados; TRUNCATE fk_payments.outbox; TRUNCATE fk_payments.folios;
       TRUNCATE fk_orders.detalles; TRUNCATE fk_orders.ordenes_despacho; TRUNCATE fk_orders.outbox; TRUNCATE fk_orders.pedidos;
       TRUNCATE fk_clients.direcciones; TRUNCATE fk_clients.tokens_verificacion; TRUNCATE fk_clients.mensajes_contacto; TRUNCATE fk_clients.correos_pendientes; TRUNCATE fk_clients.clientes;
@@ -76,8 +77,21 @@ async function main() {
       [crypto.randomUUID(), email, nombre, bcrypt.hashSync(await secrets.obtener(ref), 12), rol]);
   }
 
-  console.log(`Base lista: carta (${productos.length} productos) y cuentas del local (admin, despacho, dueño).`);
-  console.log("  contraseñas: ver secrets/seed-admin-password, seed-despacho-password, seed-dueno-password (no se imprimen)");
+  // Cliente de prueba para entrar como cliente (perfil y dirección cifrados igual que un registro real)
+  const [[{ hayCliente }]] = await db.query("SELECT COUNT(*) AS hayCliente FROM fk_auth.cuentas WHERE email = 'cliente@fukusuke.cl'");
+  if (!hayCliente) {
+    const id = crypto.randomUUID();
+    const run = runFicticio(4242);
+    await db.query("INSERT INTO fk_auth.cuentas (cuenta_id, email, nombre, password_hash, rol, email_verificado, estado) VALUES (?,?,?,?, 'CLIENTE', 1, 'ACTIVA')",
+      [id, "cliente@fukusuke.cl", "Cliente de Prueba", bcrypt.hashSync(await secrets.obtener("seed-cliente-base-password"), 12)]);
+    await db.query(`INSERT INTO fk_clients.clientes (cliente_id, cuenta_id, run_cifrado, run_hash, nombre, email, telefono_cifrado, fecha_nac_cifrada, sexo_cifrado) VALUES (?,?,?,?,?,?,?,?,?)`,
+      [id, id, cif.cifrar(run), cif.hash(run), "Cliente de Prueba", "cliente@fukusuke.cl", cif.cifrar("+56 9 1234 5678"), cif.cifrar("2000-01-15"), cif.cifrar("F")]);
+    await db.query("INSERT INTO fk_clients.direcciones (direccion_id, cliente_id, calle_cifrada, numero_cifrado, comuna, provincia, region) VALUES (?,?,?,?, 'Maipú', 'Santiago', 'Metropolitana')",
+      [crypto.randomUUID(), id, cif.cifrar("Av. Pajaritos"), cif.cifrar("1234")]);
+  }
+
+  console.log(`Base lista: carta (${productos.length} productos), cuentas del local (admin, despacho, dueño) y cliente de prueba.`);
+  console.log("  usuarios y contraseñas: npm run cuentas  (las claves están en secrets/, no se imprimen aquí)");
   if (!demo) {
     console.log("  Sin datos ficticios: los clientes y pedidos se crean usando la página.");
     await db.end();

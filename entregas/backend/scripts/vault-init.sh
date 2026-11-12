@@ -11,13 +11,14 @@ declare -A REFS=(
   [orders]="gw-orders-token payments-orders-token gql-orders-read orders-inventory-token orders-clients-token analytics-ingest-token db-orders"
   [clients]="gw-clients-token orders-clients-token payments-clients-token clients-auth-token mail-api-key-clients rut-encryption-key db-clients"
   [payments]="gw-payments-token gql-payments-read payments-orders-token payments-clients-token servipag-api-key servipag-webhook-secret mail-api-key-payments db-payments"
-  [analytics]="gw-analytics-token analytics-ingest-token db-analytics"
+  [analytics]="gw-analytics-token analytics-ingest-token mongo-analytics"
+  [audit]="gw-audit-token mongo-audit"
   [graphql]="gw-graphql-token gql-orders-read gql-inventory-read gql-payments-read"
-  [gateway]="gw-auth-token gw-inventory-token gw-orders-token gw-clients-token gw-payments-token gw-analytics-token gw-graphql-token servipag-webhook-secret tls-gateway-cert tls-gateway-key"
+  [gateway]="gw-auth-token gw-inventory-token gw-orders-token gw-clients-token gw-payments-token gw-analytics-token gw-graphql-token gw-audit-token audit-ip-key servipag-webhook-secret tls-gateway-cert tls-gateway-key"
 )
 for f in secrets/*; do
   [ -f "$f" ] || continue
-  ref=$(basename "$f"); [[ $ref == seed-* || $ref == vault-root-token || $ref == db-root ]] && continue
+  ref=$(basename "$f"); [[ $ref == seed-* || $ref == vault-root-token || $ref == db-root || $ref == mongo-root ]] && continue
   $V kv put "secret/fukusuke/$ref" value="$(cat "$f")" >/dev/null
 done
 $V auth enable approle >/dev/null 2>&1 || true

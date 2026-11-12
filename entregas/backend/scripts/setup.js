@@ -1,8 +1,8 @@
 // Preparación en un solo paso:  npm run setup
 //  1) crea .env desde .env.example (si no existe)
 //  2) genera secretos de desarrollo en ./secrets (si no existen)
-//  3) crea las 6 bases de datos y sus usuarios en MySQL/MariaDB
-//  4) carga la carta real y las cuentas del local (sin datos ficticios)
+//  3) crea las bases y usuarios por servicio: 5 en MySQL/MariaDB y 2 en MongoDB (analytics y bitácora)
+//  4) carga la carta real, las cuentas del local y un cliente de prueba; escribe CUENTAS.txt (fuera de git)
 //     --demo  agrega los datos FICTICIOS de prueba (para npm test, prueba de carga e informe)
 //     --reset borra TODOS los datos antes de cargar
 const fs = require("fs");
@@ -25,7 +25,8 @@ const paso = (titulo, script, args = []) => {
   if (r.status !== 0) process.exit(r.status || 1);
 };
 paso("Secretos de desarrollo (carpeta secrets/, NO se sube a git)", "gen-secrets.js");
-paso("Bases de datos y usuarios por servicio", "init-db.js");
+paso("Bases de datos y usuarios por servicio (MySQL + MongoDB)", "init-db.js");
 paso(process.argv.includes("--demo") ? "Carta, cuentas del local y datos FICTICIOS de prueba" : "Carta y cuentas del local (sin datos ficticios)",
   "seed.js", ["--reset", "--demo"].filter((a) => process.argv.includes(a)));
+paso("Usuarios y contraseñas para entrar a la página", "cuentas.js");
 console.log("\n✔ Listo. Ahora ejecuta:  npm start");

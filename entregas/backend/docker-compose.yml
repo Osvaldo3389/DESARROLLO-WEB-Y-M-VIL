@@ -1,5 +1,5 @@
 # Fukusuke Sushi-Delivery — backend seguro (Evaluación Unidad 2)
-# Solo el API Gateway publica un puerto (443). Los microservicios y MySQL viven en redes internas.
+# Solo el API Gateway publica un puerto (443). Los microservicios, MySQL y MongoDB viven en redes internas.
 # Los simuladores de proveedores externos (Servipag y correo) publican 8090/8025 solo para desarrollo.
 name: fukusuke
 
@@ -25,15 +25,33 @@ services:
       interval: 5s
       retries: 30
 
-  db-init:   # crea un esquema y un usuario por servicio y aplica migraciones (se ejecuta y termina)
+  mongo:   # MongoDB con control de acceso: analytics (fk_analytics) y bitácora (fk_auditoria), un usuario por servicio
+    image: mongo:8.0
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: fk_admin
+      MONGO_INITDB_ROOT_PASSWORD_FILE: /run/secrets/mongo-root
+    secrets: [mongo-root]
+    volumes: [mongo-data:/data/db]
+    networks: [data]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      retries: 30
+
+  db-init:   # crea esquemas/bases y un usuario por servicio en MySQL y MongoDB y aplica migraciones (se ejecuta y termina)
     build: .
     image: fukusuke/backend:1.0
     command: ["node", "scripts/init-db.js"]
     environment:
       DB_HOST: mysql
-    secrets: [db-root, db-auth, db-inventory, db-orders, db-clients, db-payments, db-analytics]
+      MONGO_HOST: mongo
+      MONGO_ROOT_USER: fk_admin
+    secrets: [db-root, db-auth, db-inventory, db-orders, db-clients, db-payments, mongo-root, mongo-analytics, mongo-audit]
     depends_on:
       mysql:
+        condition: service_healthy
+      mongo:
         condition: service_healthy
     networks: [data]
 
@@ -187,15 +205,31 @@ services:
       GRAPHQL_URL: http://graphql:4000
       MAIL_URL: http://mail-sandbox:8025
       SERVIPAG_URL: http://servipag-sandbox:8090
-      DB_HOST: mysql
+      MONGO_HOST: mongo
       PUBLIC_URL: ${PUBLIC_URL:-https://localhost}
       COBERTURA_COMUNAS: ${COBERTURA_COMUNAS:-Maipú}
       OUTBOX_INTERVAL_MS: ${OUTBOX_INTERVAL_MS:-30000}
       SECRET_PROVIDER: ${SECRET_PROVIDER:-file}
-    secrets: [gw-analytics-token, analytics-ingest-token, db-analytics]
+    secrets: [gw-analytics-token, analytics-ingest-token, mongo-analytics]
     networks: [backend, data]
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8085/health || exit 1"]
+      interval: 10s
+      retries: 5
+
+  audit:   # bitácora de auditoría (MongoDB fk_auditoria); solo el gateway escribe y solo ADMIN lee
+    <<: *servicio
+    command: ["node", "services/audit/index.js"]
+    environment:
+      SERVICE_NAME: audit
+      PORT: "8087"
+      AUTH_URL: http://auth:8086
+      MONGO_HOST: mongo
+      SECRET_PROVIDER: ${SECRET_PROVIDER:-file}
+    secrets: [gw-audit-token, mongo-audit]
+    networks: [backend, data]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8087/health || exit 1"]
       interval: 10s
       retries: 5
 
@@ -240,6 +274,7 @@ services:
       PAYMENTS_URL: http://payments:8084
       ANALYTICS_URL: http://analytics:8085
       GRAPHQL_URL: http://graphql:4000
+      AUDIT_URL: http://audit:8087
       MAIL_URL: http://mail-sandbox:8025
       SERVIPAG_URL: http://servipag-sandbox:8090
       DB_HOST: mysql
@@ -247,7 +282,7 @@ services:
       COBERTURA_COMUNAS: ${COBERTURA_COMUNAS:-Maipú}
       OUTBOX_INTERVAL_MS: ${OUTBOX_INTERVAL_MS:-30000}
       SECRET_PROVIDER: ${SECRET_PROVIDER:-file}
-    secrets: [gw-auth-token, gw-inventory-token, gw-orders-token, gw-clients-token, gw-payments-token, gw-analytics-token, gw-graphql-token, servipag-webhook-secret, tls-gateway-cert, tls-gateway-key]
+    secrets: [gw-auth-token, gw-inventory-token, gw-orders-token, gw-clients-token, gw-payments-token, gw-analytics-token, gw-graphql-token, gw-audit-token, audit-ip-key, servipag-webhook-secret, tls-gateway-cert, tls-gateway-key]
     ports: ["443:8443"]          # ÚNICO puerto publicado del backend
     networks: [edge, backend, proveedores]
     depends_on:
@@ -257,6 +292,7 @@ services:
       clients: { condition: service_healthy }
       payments: { condition: service_healthy }
       analytics: { condition: service_healthy }
+      audit: { condition: service_healthy }
       graphql: { condition: service_healthy }
       frontend: { condition: service_started }
 
@@ -301,17 +337,18 @@ services:
 networks:
   edge: {}                       # gateway y frontend
   backend: { internal: true }    # microservicios: sin salida ni entrada externa
-  data: { internal: true }       # MySQL: solo servicios con credencial propia
+  data: { internal: true }       # MySQL y MongoDB: solo servicios con credencial propia
   proveedores: {}                # salida hacia proveedores externos (pagos y correo)
 
 volumes:
   mysql-data: {}
+  mongo-data: {}
 
 secrets:   # se generan con: npm run secrets   (carpeta ./secrets, ignorada por git)
   analytics-ingest-token: { file: ./secrets/analytics-ingest-token }
+  audit-ip-key: { file: ./secrets/audit-ip-key }
   auth-jwt-private-key: { file: ./secrets/auth-jwt-private-key }
   clients-auth-token: { file: ./secrets/clients-auth-token }
-  db-analytics: { file: ./secrets/db-analytics }
   db-auth: { file: ./secrets/db-auth }
   db-clients: { file: ./secrets/db-clients }
   db-inventory: { file: ./secrets/db-inventory }
@@ -322,6 +359,7 @@ secrets:   # se generan con: npm run secrets   (carpeta ./secrets, ignorada por 
   gql-orders-read: { file: ./secrets/gql-orders-read }
   gql-payments-read: { file: ./secrets/gql-payments-read }
   gw-analytics-token: { file: ./secrets/gw-analytics-token }
+  gw-audit-token: { file: ./secrets/gw-audit-token }
   gw-auth-token: { file: ./secrets/gw-auth-token }
   gw-clients-token: { file: ./secrets/gw-clients-token }
   gw-graphql-token: { file: ./secrets/gw-graphql-token }
@@ -329,6 +367,9 @@ secrets:   # se generan con: npm run secrets   (carpeta ./secrets, ignorada por 
   gw-orders-token: { file: ./secrets/gw-orders-token }
   gw-payments-token: { file: ./secrets/gw-payments-token }
   mail-api-key-clients: { file: ./secrets/mail-api-key-clients }
+  mongo-analytics: { file: ./secrets/mongo-analytics }
+  mongo-audit: { file: ./secrets/mongo-audit }
+  mongo-root: { file: ./secrets/mongo-root }
   mail-api-key-payments: { file: ./secrets/mail-api-key-payments }
   orders-clients-token: { file: ./secrets/orders-clients-token }
   orders-inventory-token: { file: ./secrets/orders-inventory-token }

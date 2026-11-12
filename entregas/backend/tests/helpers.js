@@ -22,7 +22,7 @@ class Navegador {
       if (maxAge || v === "") delete this.cookies[k]; else this.cookies[k] = v;
     }
   }
-  async req(method, ruta, { body, headers = {}, raw, sinCsrf, registrar = true } = {}) {
+  async req(method, ruta, { body, headers = {}, raw, sinCsrf, registrar = true, binario = false } = {}) {
     if (!this.cookies.fk_csrf && method !== "GET") await this.req("GET", "/api/v1/products?page=1&size=1", { registrar: false });
     const h = { ...headers };
     if (body !== undefined || raw !== undefined) h["Content-Type"] = h["Content-Type"] || "application/json";
@@ -32,10 +32,13 @@ class Navegador {
     const t0 = Date.now();
     const r = await fetch(BASE + ruta, { method, headers: h, body: raw !== undefined ? raw : body !== undefined ? JSON.stringify(body) : undefined, redirect: "manual" });
     this.guardarCookies(r);
-    const text = await r.text();
+    const esArchivo = binario && r.status === 200;
+    const buffer = esArchivo ? Buffer.from(await r.arrayBuffer()) : null;
+    const text = esArchivo ? "" : await r.text();
     let json = null; try { json = JSON.parse(text); } catch { /* no json */ }
-    const out = { status: r.status, body: json, headers: r.headers, ms: Date.now() - t0, correlationId: r.headers.get("x-correlation-id") };
-    if (registrar) evidencias.push({ quien: this.nombre, method, ruta: ruta.length > 90 ? ruta.slice(0, 87) + "..." : ruta, status: r.status, resumen: resumir(json, text) });
+    const out = { status: r.status, body: json, buffer, headers: r.headers, ms: Date.now() - t0, correlationId: r.headers.get("x-correlation-id") };
+    const resumen = esArchivo ? `[archivo ${r.headers.get("content-type")}, ${buffer.length} bytes]` : resumir(json, text);
+    if (registrar) evidencias.push({ quien: this.nombre, method, ruta: ruta.length > 90 ? ruta.slice(0, 87) + "..." : ruta, status: r.status, resumen });
     return out;
   }
   async login(email, password) {
@@ -65,6 +68,20 @@ async function db() {
   }
   return pool;
 }
+
+// MongoDB (analytics y bitácora) con la cuenta administradora, solo para comprobar lo guardado
+let mongoCliente;
+async function mongo(base) {
+  if (!mongoCliente) {
+    require("../shared/env");
+    const { MongoClient } = require("mongodb");
+    const { uriMongo } = require("../shared/mongo");
+    mongoCliente = new MongoClient(process.env.MONGO_ROOT_URI || uriMongo({}), { serverSelectionTimeoutMS: 4000 });
+    await mongoCliente.connect();
+  }
+  return mongoCliente.db(base);
+}
+const cerrarMongo = async () => { if (mongoCliente) await mongoCliente.close(); };
 
 async function correoDe(destinatario) {
   for (let i = 0; i < 20; i++) {
@@ -97,4 +114,4 @@ function guardar() {
 }
 const espera = (ms) => new Promise((s) => setTimeout(s, ms));
 
-module.exports = { BASE, Navegador, registrar, secreto, db, correoDe, firmarWebhook, runValido, guardar, espera, evidencias, resultados };
+module.exports = { BASE, Navegador, registrar, secreto, db, mongo, cerrarMongo, correoDe, firmarWebhook, runValido, guardar, espera, evidencias, resultados };
