@@ -74,6 +74,7 @@ with sync_playwright() as p:
 
     # 3-5. Registro, correo de verificación (sandbox) y activación
     email = f"ui.{int(time.time())}@example.com"
+    usuario = f"ui{int(time.time())}"
     page.goto(f"{BASE}/registro.php")
     page.click("button[data-bs-target='#tab-registro']")
     page.fill("#reg-run", run_valido(40000000 + int(time.time()) % 9000000))
@@ -82,12 +83,13 @@ with sync_playwright() as p:
     page.fill("#reg-nacimiento", "1998-07-15")
     page.select_option("#reg-sexo", "F")
     page.fill("#correo-registro", email)
+    page.fill("#reg-usuario", usuario)
     page.fill("#reg-telefono", "+56 9 8765 4321")
     page.fill("#reg-password", "ClaveSegura2026")
     page.click("#tab-registro button.btn-principal")
     page.wait_for_selector("#mensaje-validacion:has-text('Te enviamos un correo')")
     captura(page, "03_registro.png")
-    paso("Registro S03 desde registro.php", True, email)
+    paso("Registro S03 desde registro.php (con nombre de usuario)", True, f"{email} · @{usuario}")
 
     time.sleep(0.8)
     page.goto(MAIL + "/")
@@ -98,8 +100,8 @@ with sync_playwright() as p:
     captura(page, "05_correo_confirmado.png")
     paso("Verificación de correo S04 (RF11)", True)
 
-    # 6. Login y armado del carrito
-    login(page, email, "ClaveSegura2026")
+    # 6. Login con el NOMBRE DE USUARIO y armado del carrito
+    login(page, usuario, "ClaveSegura2026")
     paso("Login S05 (cookie HttpOnly)", "menu.php" in page.url, page.url)
     page.wait_for_selector("#lista-productos .tarjeta-producto")
     page.click(".tarjeta-producto:has-text('California Roll') .btn-agregar")
@@ -151,14 +153,14 @@ with sync_playwright() as p:
 
     # 13. Panel de despacho (G02 + S18)
     ctx2, p2 = nuevo_contexto(browser)
-    login(p2, "despacho@fukusuke.cl", secreto("seed-despacho-password"))
+    login(p2, "despacho", secreto("seed-despacho-password"))
     p2.wait_for_selector(".tarjeta-despacho")
     captura(p2, "13_despacho.png")
     paso("Panel de despacho P10 (G02)", "despacho.php" in p2.url, f"{p2.locator('.tarjeta-despacho').count()} pedidos en cola")
 
     # 14-16. Panel de administración
     ctx3, p3 = nuevo_contexto(browser)
-    login(p3, "admin@fukusuke.cl", secreto("seed-admin-password"))
+    login(p3, "admin", secreto("seed-admin-password"))
     p3.wait_for_selector("#tabla-productos tr")
     captura(p3, "14_admin_productos.png")
     p3.click("button[data-bs-target='#tab-depositos']")
@@ -198,13 +200,25 @@ with sync_playwright() as p:
     p3.wait_for_timeout(400)
     captura(p3, "22_admin_bitacora.png")
     paso("Bitácora de auditoría en P11 (S31)", p3.locator("#bitacora tbody tr").count() > 0, f"{p3.locator('#bitacora tbody tr').count()} filas")
+    # 23. Roles y permisos guardados en la BD (S36)
+    p3.click("button[data-bs-target='#tab-roles']")
+    p3.wait_for_selector("#tab-roles.show.active #tabla-roles table tbody tr")
+    p3.wait_for_timeout(300)
+    captura(p3, "23_admin_roles.png", full=True)
+    paso("Roles y permisos desde la BD en P11 (S36)", p3.locator("#tabla-roles tbody tr").count() == 15, f"{p3.locator('#tabla-roles tbody tr').count()} permisos × 4 roles")
+    # 24. Mi cuenta del cliente: usuario, rol y permisos (S34)
+    page.goto(f"{BASE}/cuenta.php")
+    page.wait_for_selector("#lista-permisos li")
+    page.wait_for_timeout(300)
+    captura(page, "24_mi_cuenta.png", full=True)
+    paso("Mi cuenta (S34): usuario, rol y permisos del cliente", page.locator("#lista-permisos li").count() == 7, f"{page.locator('#lista-permisos li').count()} permisos")
 
     # 17-18. Vista móvil (RF15)
     ctx4, p4 = nuevo_contexto(browser, movil=True)
     p4.goto(f"{BASE}/menu.php")
     p4.wait_for_selector("#lista-productos .tarjeta-producto")
     captura(p4, "17_movil_carta.png")
-    login(p4, email, "ClaveSegura2026")
+    login(p4, usuario, "ClaveSegura2026")
     p4.goto(url_boleta)
     p4.wait_for_selector("#sello-boleta:has-text('Pago confirmado')", timeout=20000)
     captura(p4, "18_movil_boleta.png", full=True)

@@ -37,7 +37,7 @@ async function verifyUserToken(token, jwks) {
   const key = await jwks.getKey(decoded.header.kid);
   try {
     const p = jwt.verify(token, key, { algorithms: ["RS256"], issuer: ISSUER, audience: AUDIENCE });
-    return { sub: p.sub, rol: p.rol, nombre: p.nombre, token };
+    return { sub: p.sub, rol: p.rol, nombre: p.nombre, usuario: p.usr || null, permisos: Array.isArray(p.per) ? p.per : [], cc: p.cc === 1, token };
   } catch (err) {
     const e = E.unauthorized(err.name === "TokenExpiredError" ? "Sesión expirada" : "Token inválido");
     if (err.name === "TokenExpiredError") e.code = "TOKEN_EXPIRED";

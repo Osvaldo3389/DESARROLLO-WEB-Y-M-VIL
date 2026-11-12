@@ -159,7 +159,14 @@ async function main() {
       }
       if (ruta.access === "jwt") {
         if (!user) return enviar(res, 401, errorJson("UNAUTHORIZED", "Debes iniciar sesión"));
+        req.fkUser = user;
+        // contraseña temporal: hasta cambiarla solo puede ver su cuenta, cambiar la clave y cerrar sesión
+        if (user.cc && !ruta.cambioClave) return enviar(res, 403, errorJson("PASSWORD_CHANGE_REQUIRED", "Debes cambiar tu contraseña temporal antes de continuar"));
+        // permisos del rol, leídos de la BD (fk_auth.rol_permisos) al iniciar o renovar la sesión
+        if (ruta.permiso && !(user.permisos || []).includes(ruta.permiso)) return enviar(res, 403, errorJson("FORBIDDEN", "No autorizado"));
         if (ruta.roles && !ruta.roles.includes(user.rol)) return enviar(res, 403, errorJson("FORBIDDEN", "No autorizado"));
+      } else if (user && user.cc) {
+        user = null; // ruta pública: con clave temporal pendiente se atiende como anónimo
       }
     }
     req.rol = user ? user.rol : "ANONIMO";

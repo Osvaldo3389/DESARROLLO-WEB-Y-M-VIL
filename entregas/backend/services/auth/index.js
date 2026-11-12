@@ -10,6 +10,7 @@ const { serviceAuth, allowCallers, userContext, requireUser, ISSUER, AUDIENCE } 
 const { E } = require("../../shared/errors");
 const { isEmail, isStr, isUUID, assertObject } = require("../../shared/validate");
 const { sha256, tokenAleatorio } = require("../../shared/cifrado");
+const { esUsuario, usuarioLibre, claveTemporal } = require("../../shared/usuarios");
 
 const ACCESS_TTL = 15 * 60;            // 15 min
 const REFRESH_TTL = 7 * 24 * 3600;     // 7 días
@@ -43,11 +44,22 @@ async function main() {
   const cookie = (name, value, maxAge, pathAttr) =>
     `${name}=${value}; Path=${pathAttr}; Max-Age=${maxAge}; HttpOnly; Secure; SameSite=Strict`;
 
-  function emitirAccess(c) {
-    return jwt.sign({ rol: c.rol, nombre: c.nombre }, privateKey, {
+  // Permisos del rol guardados en la BD (fk_auth.rol_permisos). Van en el JWT: el gateway autoriza cada ruta con ellos.
+  async function permisosDe(conn, rol) {
+    const [rows] = await conn.query("SELECT permiso FROM rol_permisos WHERE rol = ? ORDER BY permiso", [rol]);
+    return rows.map((r) => r.permiso);
+  }
+  async function emitirAccess(conn, c) {
+    const claims = { rol: c.rol, nombre: c.nombre, usr: c.usuario || undefined, per: await permisosDe(conn, c.rol) };
+    if (c.debe_cambiar_clave) claims.cc = 1; // contraseña temporal: el gateway solo deja ver la cuenta y cambiar la clave
+    return jwt.sign(claims, privateKey, {
       algorithm: "RS256", keyid: kid, subject: c.cuenta_id, issuer: ISSUER, audience: AUDIENCE, expiresIn: ACCESS_TTL,
     });
   }
+  const revocarSesiones = (conn, cuentaId) => conn.query("UPDATE refresh_tokens SET revocado = 1 WHERE cuenta_id = ? AND revocado = 0", [cuentaId]);
+  const sesionDTO = (c) => ({ nombre: c.nombre, rol: c.rol, usuario: c.usuario, debeCambiarClave: !!c.debe_cambiar_clave });
+  const existeUsuario = async (u) => { const [[x]] = await pool.query("SELECT 1 AS si FROM cuentas WHERE usuario = ?", [u]); return !!x; };
+  const esDuplicadoUsuario = (e) => e.code === "ER_DUP_ENTRY" && /uq_cuentas_usuario|'usuario'/.test(e.sqlMessage || e.message || "");
   async function emitirRefresh(conn, cuentaId, familia) {
     const rt = tokenAleatorio(32);
     await conn.query("INSERT INTO refresh_tokens (token_hash, cuenta_id, familia, expira_en) VALUES (?,?,?, DATE_ADD(UTC_TIMESTAMP(), INTERVAL ? SECOND))",
@@ -62,12 +74,14 @@ async function main() {
     return m ? m[1] : null;
   };
 
-  // R05 — S05 iniciar sesión
+  // R05 — S05 iniciar sesión con nombre de usuario o correo (campo "usuario"; "email" se acepta por compatibilidad)
   app.post("/login", allowCallers("gateway"), h(async (req, res) => {
     assertObject(req.body);
-    const { email, password } = req.body;
-    if (!isEmail(email) || !isStr(password, 1, 200)) throw E.unauthorized("Credenciales inválidas");
-    const [[c]] = await pool.query("SELECT * FROM cuentas WHERE email = ?", [email.toLowerCase()]);
+    const { password } = req.body;
+    const id = String(req.body.usuario || req.body.email || "").trim().toLowerCase();
+    const porCorreo = id.includes("@");
+    if ((porCorreo ? !isEmail(id) : !esUsuario(id)) || !isStr(password, 1, 200)) throw E.unauthorized("Credenciales inválidas");
+    const [[c]] = await pool.query(`SELECT * FROM cuentas WHERE ${porCorreo ? "email" : "usuario"} = ?`, [id]);
     // mismo mensaje y costo de cómputo si la cuenta no existe (evita enumeración)
     const hash = c && c.password_hash ? c.password_hash : HASH_FICTICIO;
     if (c && c.bloqueado_hasta && new Date(c.bloqueado_hasta + "Z") > new Date()) throw E.tooMany("Cuenta bloqueada temporalmente. Intenta más tarde.");
@@ -83,10 +97,15 @@ async function main() {
     }
     if (!c.email_verificado) throw E.forbidden("Debes confirmar tu correo antes de ingresar");
     if (c.estado !== "ACTIVA") throw E.forbidden("Cuenta no habilitada");
-    await pool.query("UPDATE cuentas SET intentos_fallidos = 0, bloqueado_hasta = NULL WHERE cuenta_id = ?", [c.cuenta_id]);
-    const rt = await emitirRefresh(pool, c.cuenta_id, crypto.randomUUID());
-    setSesion(res, emitirAccess(c), rt);
-    res.json({ nombre: c.nombre, rol: c.rol });
+    const rt = await tx(pool, async (conn) => {
+      await conn.query("UPDATE cuentas SET intentos_fallidos = 0, bloqueado_hasta = NULL, ultimo_acceso = UTC_TIMESTAMP() WHERE cuenta_id = ?", [c.cuenta_id]);
+      // Sesión única para el personal (como ConviData): entrar en otro equipo cierra la sesión anterior, que ya no se
+      // puede renovar (su acceso vence en ≤ 15 min). Los clientes pueden tener la página abierta en varios equipos.
+      if (c.rol !== "CLIENTE") await revocarSesiones(conn, c.cuenta_id);
+      return emitirRefresh(conn, c.cuenta_id, crypto.randomUUID());
+    });
+    setSesion(res, await emitirAccess(pool, c), rt);
+    res.json(sesionDTO(c));
   }));
 
   // R20 — renovar sesión con rotación; reutilización => revoca toda la familia
@@ -108,8 +127,8 @@ async function main() {
       return { c, nuevo };
     });
     if (out.reuse) throw E.unauthorized("Sesión revocada por reutilización de token");
-    setSesion(res, emitirAccess(out.c), out.nuevo);
-    res.json({ nombre: out.c.nombre, rol: out.c.rol });
+    setSesion(res, await emitirAccess(pool, out.c), out.nuevo);
+    res.json(sesionDTO(out.c));
   }));
 
   app.post("/logout", allowCallers("gateway"), h(async (req, res) => {
@@ -119,22 +138,72 @@ async function main() {
     res.status(204).end();
   }));
 
+  // S33 — cambiar la contraseña propia (obligatorio si es temporal). Revoca las demás sesiones y entrega una nueva.
+  app.post("/password", allowCallers("gateway"), requireUser(), h(async (req, res) => {
+    assertObject(req.body);
+    const { actual, nueva } = req.body;
+    if (!isStr(actual, 1, 200)) throw E.badRequest("Ingresa tu contraseña actual");
+    const [[c]] = await pool.query("SELECT * FROM cuentas WHERE cuenta_id = ?", [req.user.sub]);
+    if (!c || c.estado !== "ACTIVA" || !c.password_hash) throw E.unauthorized("Sesión inválida");
+    if (!(await bcrypt.compare(actual, c.password_hash))) throw E.badRequest("La contraseña actual no es correcta", { campos: ["actual"] });
+    const bajo = String(nueva || "").toLowerCase();
+    if (!isStr(nueva, 10, 200) || nueva === actual || (c.usuario && bajo.includes(c.usuario)) || bajo === c.email)
+      throw E.badRequest("La nueva contraseña debe tener al menos 10 caracteres, ser distinta de la actual y no contener tu usuario", { campos: ["nueva"] });
+    const hash = await bcrypt.hash(nueva, BCRYPT_COSTO);
+    const rt = await tx(pool, async (conn) => {
+      await conn.query("UPDATE cuentas SET password_hash = ?, debe_cambiar_clave = 0, clave_cambiada_en = UTC_TIMESTAMP() WHERE cuenta_id = ?", [hash, c.cuenta_id]);
+      await revocarSesiones(conn, c.cuenta_id);
+      return emitirRefresh(conn, c.cuenta_id, crypto.randomUUID());
+    });
+    const actualizada = { ...c, debe_cambiar_clave: 0 };
+    setSesion(res, await emitirAccess(pool, actualizada), rt);
+    res.json(sesionDTO(actualizada));
+  }));
+
+  // S34 — mi cuenta: usuario, rol y permisos actuales (desde la BD)
+  app.get("/me", allowCallers("gateway"), requireUser(), h(async (req, res) => {
+    const [[c]] = await pool.query(`SELECT c.cuenta_id, c.usuario, c.nombre, c.email, c.rol, c.debe_cambiar_clave, c.ultimo_acceso, c.clave_cambiada_en,
+      r.nombre AS rol_nombre, r.tipo FROM cuentas c JOIN roles r ON r.rol = c.rol WHERE c.cuenta_id = ?`, [req.user.sub]);
+    if (!c) throw E.notFound();
+    const [detalle] = await pool.query("SELECT p.permiso, p.descripcion FROM rol_permisos rp JOIN permisos p ON p.permiso = rp.permiso WHERE rp.rol = ? ORDER BY p.permiso", [c.rol]);
+    res.json({ cuentaId: c.cuenta_id, usuario: c.usuario, nombre: c.nombre, email: c.email, rol: c.rol, rolNombre: c.rol_nombre, tipo: c.tipo,
+      permisos: detalle.map((x) => x.permiso), detallePermisos: detalle, debeCambiarClave: !!c.debe_cambiar_clave,
+      ultimoAcceso: c.ultimo_acceso, claveCambiadaEn: c.clave_cambiada_en });
+  }));
+
+  // S36 — roles y permisos guardados en la BD (solo lectura; se ven en el panel admin)
+  app.get("/roles", allowCallers("gateway"), requireUser("ADMIN"), h(async (req, res) => {
+    const [roles] = await pool.query("SELECT rol, nombre, tipo, descripcion FROM roles ORDER BY FIELD(tipo, 'CLIENTE', 'TRABAJADOR', 'JEFE'), rol");
+    const [permisos] = await pool.query("SELECT permiso, descripcion FROM permisos ORDER BY permiso");
+    const [rp] = await pool.query("SELECT rol, permiso FROM rol_permisos");
+    const [cuentas] = await pool.query("SELECT rol, COUNT(*) AS n FROM cuentas WHERE estado = 'ACTIVA' GROUP BY rol");
+    res.json({
+      roles: roles.map((r) => ({ ...r, cuentasActivas: Number((cuentas.find((x) => x.rol === r.rol) || { n: 0 }).n),
+        permisos: rp.filter((x) => x.rol === r.rol).map((x) => x.permiso).sort() })),
+      permisos,
+    });
+  }));
+
   // ---- Contratos internos (solo clients) ----
   app.post("/internal/accounts", allowCallers("clients"), h(async (req, res) => {
     assertObject(req.body);
     const { email, password, nombre } = req.body;
+    const usuarioPedido = req.body.usuario ? String(req.body.usuario).trim().toLowerCase() : null;
     if (!isEmail(email) || !isStr(nombre, 2, 120)) throw E.badRequest("Datos de cuenta inválidos");
+    if (usuarioPedido !== null && !esUsuario(usuarioPedido)) throw E.badRequest("Nombre de usuario inválido (3 a 30: letras minúsculas, números, punto, guion o guion bajo)", { campos: ["usuario"] });
     if (password !== null && password !== undefined && !isStr(password, 10, 200)) throw E.badRequest("Contraseña inválida");
     const cuentaId = crypto.randomUUID();
     const passwordHash = password ? await bcrypt.hash(password, BCRYPT_COSTO) : null;
+    const usuario = usuarioPedido || await usuarioLibre(email, existeUsuario);
     try {
-      await pool.query("INSERT INTO cuentas (cuenta_id, email, nombre, password_hash, rol) VALUES (?,?,?,?, 'CLIENTE')",
-        [cuentaId, email.toLowerCase(), nombre.trim(), passwordHash]);
+      await pool.query("INSERT INTO cuentas (cuenta_id, email, usuario, nombre, password_hash, rol) VALUES (?,?,?,?,?, 'CLIENTE')",
+        [cuentaId, email.toLowerCase(), usuario, nombre.trim(), passwordHash]);
     } catch (e) {
+      if (esDuplicadoUsuario(e)) throw E.conflict("Ese nombre de usuario ya está en uso", "USUARIO_EN_USO");
       if (e.code === "ER_DUP_ENTRY") throw E.conflict("Cuenta ya registrada");
       throw e;
     }
-    res.status(201).json({ cuentaId });
+    res.status(201).json({ cuentaId, usuario });
   }));
 
   app.delete("/internal/accounts/:id", allowCallers("clients"), h(async (req, res) => {
@@ -154,40 +223,64 @@ async function main() {
     res.json({ estado: "ACTIVO" });
   }));
 
-  // ---- CU2 Mantenedor de usuarios del personal (S26–S28, solo ADMIN) ----
+  // ---- CU2 Mantenedor de usuarios del personal (S27–S29 y S35, solo ADMIN) ----
   const ROLES_PERSONAL = ["ADMIN", "DESPACHO", "DUENO"];
-  const usuarioDTO = (c) => ({ cuentaId: c.cuenta_id, nombre: c.nombre, email: c.email, rol: c.rol, estado: c.estado, creadoEn: c.creado_en });
-  const revocarSesiones = (conn, cuentaId) => conn.query("UPDATE refresh_tokens SET revocado = 1 WHERE cuenta_id = ? AND revocado = 0", [cuentaId]);
+  const usuarioDTO = (c) => ({ cuentaId: c.cuenta_id, usuario: c.usuario, nombre: c.nombre, email: c.email, rol: c.rol, estado: c.estado,
+    debeCambiarClave: !!c.debe_cambiar_clave, ultimoAcceso: c.ultimo_acceso, creadoEn: c.creado_en });
 
-  // S26 — listar usuarios del personal (nunca devuelve hashes)
+  // S27 — listar usuarios del personal (nunca devuelve hashes)
   app.get("/users", allowCallers("gateway"), requireUser("ADMIN"), h(async (req, res) => {
-    const [rows] = await pool.query("SELECT cuenta_id, nombre, email, rol, estado, creado_en FROM cuentas WHERE rol IN ('ADMIN','DESPACHO','DUENO') ORDER BY rol, nombre");
+    const [rows] = await pool.query("SELECT cuenta_id, usuario, nombre, email, rol, estado, debe_cambiar_clave, ultimo_acceso, creado_en FROM cuentas WHERE rol IN ('ADMIN','DESPACHO','DUENO') ORDER BY rol, nombre");
     res.json({ items: rows.map(usuarioDTO) });
   }));
 
-  // S27 — crear usuario del personal con contraseña inicial definida por el administrador (hash bcrypt; no se devuelve)
+  // S28 — crear usuario del personal con nombre de usuario y contraseña TEMPORAL (como ConviData): si el administrador no
+  // escribe una, se genera y se muestra una sola vez; en el primer ingreso el usuario debe cambiarla.
   app.post("/users", allowCallers("gateway"), requireUser("ADMIN"), h(async (req, res) => {
     assertObject(req.body);
     const { nombre, email, rol, password } = req.body;
+    const usuarioPedido = req.body.usuario ? String(req.body.usuario).trim().toLowerCase() : null;
     const err = [];
     if (!isStr(nombre, 2, 120)) err.push("nombre");
     if (!isEmail(email)) err.push("email");
     if (!ROLES_PERSONAL.includes(rol)) err.push("rol");
-    if (!isStr(password, 10, 200)) err.push("password");
+    if (usuarioPedido !== null && !esUsuario(usuarioPedido)) err.push("usuario");
+    if (password !== undefined && password !== null && password !== "" && !isStr(password, 10, 200)) err.push("password");
     if (err.length) throw E.badRequest("Datos de usuario inválidos", { campos: err });
+    const generada = !password;
+    const clave = generada ? claveTemporal() : password;
     const cuentaId = crypto.randomUUID();
+    const usuario = usuarioPedido || await usuarioLibre(email, existeUsuario);
     try {
-      await pool.query("INSERT INTO cuentas (cuenta_id, email, nombre, password_hash, rol, email_verificado, estado) VALUES (?,?,?,?,?,1,'ACTIVA')",
-        [cuentaId, email.toLowerCase(), nombre.trim(), await bcrypt.hash(password, BCRYPT_COSTO), rol]);
+      await pool.query("INSERT INTO cuentas (cuenta_id, email, usuario, nombre, password_hash, rol, email_verificado, estado, debe_cambiar_clave) VALUES (?,?,?,?,?,?,1,'ACTIVA',1)",
+        [cuentaId, email.toLowerCase(), usuario, nombre.trim(), await bcrypt.hash(clave, BCRYPT_COSTO), rol]);
     } catch (e) {
+      if (esDuplicadoUsuario(e)) throw E.conflict("Ese nombre de usuario ya está en uso", "USUARIO_EN_USO");
       if (e.code === "ER_DUP_ENTRY") throw E.conflict("Ya existe una cuenta con ese correo");
       throw e;
     }
     const [[c]] = await pool.query("SELECT * FROM cuentas WHERE cuenta_id = ?", [cuentaId]);
-    res.status(201).json(usuarioDTO(c));
+    res.status(201).json({ ...usuarioDTO(c), ...(generada ? { claveTemporal: clave } : {}) });
   }));
 
-  // S28 — cambiar rol o habilitar/deshabilitar; deshabilitar revoca todas las sesiones de esa cuenta
+  // S35 — restablecer la contraseña de un usuario del personal: nueva clave temporal (se muestra una vez), desbloquea la
+  // cuenta, cierra sus sesiones y le exige cambiarla al entrar.
+  app.post("/users/:id/reset-password", allowCallers("gateway"), requireUser("ADMIN"), h(async (req, res) => {
+    if (!isUUID(req.params.id)) throw E.badRequest("id inválido");
+    if (req.params.id === req.user.sub) throw E.conflict("Para tu propia cuenta usa Cambiar contraseña");
+    const clave = claveTemporal();
+    const hash = await bcrypt.hash(clave, BCRYPT_COSTO);
+    const c = await tx(pool, async (conn) => {
+      const [[x]] = await conn.query("SELECT * FROM cuentas WHERE cuenta_id = ? AND rol IN ('ADMIN','DESPACHO','DUENO') FOR UPDATE", [req.params.id]);
+      if (!x) throw E.notFound("Usuario no encontrado");
+      await conn.query("UPDATE cuentas SET password_hash = ?, debe_cambiar_clave = 1, intentos_fallidos = 0, bloqueado_hasta = NULL WHERE cuenta_id = ?", [hash, x.cuenta_id]);
+      await revocarSesiones(conn, x.cuenta_id);
+      return x;
+    });
+    res.json({ cuentaId: c.cuenta_id, usuario: c.usuario, claveTemporal: clave, debeCambiarClave: true });
+  }));
+
+  // S29 — cambiar rol o habilitar/deshabilitar; deshabilitar revoca todas las sesiones de esa cuenta
   app.patch("/users/:id", allowCallers("gateway"), requireUser("ADMIN"), h(async (req, res) => {
     if (!isUUID(req.params.id)) throw E.badRequest("id inválido");
     assertObject(req.body);

@@ -55,8 +55,8 @@
                         <h4 class="mb-3">Ingresa a tu cuenta</h4>
                         <form onsubmit="return iniciarSesion(event)">
                             <div class="mb-3">
-                                <label class="form-label">Correo electrónico</label>
-                                <input type="email" id="login-email" class="form-control" autocomplete="username" required>
+                                <label class="form-label">Nombre de usuario o correo</label>
+                                <input type="text" id="login-email" class="form-control" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="ej.: jperez o jperez@correo.cl" required>
                             </div>
                             <div class="mb-3">
                                 <label class="form-label">Contraseña</label>
@@ -121,6 +121,12 @@
                                 <div class="form-text">Validaremos que tu correo exista y esté activo antes de habilitar la cuenta.</div>
                             </div>
                             <div class="mb-3">
+                                <label class="form-label">Nombre de usuario</label>
+                                <input type="text" id="reg-usuario" class="form-control" pattern="[a-z0-9][a-z0-9._\-]{2,29}" maxlength="30" autocomplete="username"
+                                    autocapitalize="none" spellcheck="false" placeholder="ej.: jperez" oninput="this.value = this.value.toLowerCase()" required>
+                                <div class="form-text">Con este nombre (o con tu correo) vas a entrar. De 3 a 30 caracteres: minúsculas, números, punto o guion.</div>
+                            </div>
+                            <div class="mb-3">
                                 <label class="form-label">Teléfono</label>
                                 <input type="tel" id="reg-telefono" class="form-control" placeholder="+56 9 ____ ____" required>
                             </div>
@@ -156,7 +162,7 @@
             msg.classList.add("d-none");
             try {
                 const s = await Sesion.iniciar(document.getElementById("login-email").value.trim(), document.getElementById("login-password").value);
-                window.location = s.rol === "CLIENTE" ? (params.get("volver") || "menu.php") : Sesion.destinoPorRol(s.rol);
+                window.location = s.debeCambiarClave ? Sesion.destino(s) : s.rol === "CLIENTE" ? (params.get("volver") || "menu.php") : Sesion.destinoPorRol(s.rol);
             } catch (err) {
                 msg.classList.remove("d-none");
                 msg.textContent = err.message;
@@ -174,11 +180,11 @@
             mensaje.textContent = "Enviando registro…";
             try {
                 const r = await Api.pedir("POST", "/clients", {
-                    run: v("reg-run"), nombre: v("reg-nombre"), email: v("correo-registro"), password: document.getElementById("reg-password").value,
+                    run: v("reg-run"), nombre: v("reg-nombre"), email: v("correo-registro"), usuario: v("reg-usuario").toLowerCase(), password: document.getElementById("reg-password").value,
                     telefono: v("reg-telefono"), fechaNacimiento: v("reg-nacimiento"), sexo: v("reg-sexo"),
                     direccion: { calle: m[1].trim(), numero: m[2], comuna: v("reg-comuna"), provincia: v("reg-provincia"), region: v("reg-region") },
                 });
-                mensaje.textContent = "Te enviamos un correo a " + r.email + " para confirmar que existe. Abre el enlace para activar tu cuenta.";
+                mensaje.textContent = "Te enviamos un correo a " + r.email + " para confirmar que existe. Abre el enlace para activar tu cuenta. Tu usuario para entrar es: " + r.usuario;
                 e.target.reset();
             } catch (err) {
                 mensaje.classList.add("alerta-error");

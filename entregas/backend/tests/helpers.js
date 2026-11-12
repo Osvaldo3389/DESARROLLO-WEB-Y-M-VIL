@@ -41,9 +41,10 @@ class Navegador {
     if (registrar) evidencias.push({ quien: this.nombre, method, ruta: ruta.length > 90 ? ruta.slice(0, 87) + "..." : ruta, status: r.status, resumen });
     return out;
   }
-  async login(email, password) {
-    const r = await this.req("POST", "/api/v1/auth/login", { body: { email, password } });
-    if (r.status !== 200) throw new Error(`login ${email} → ${r.status}`);
+  // usuario: nombre de usuario o correo (el Auth Service acepta ambos)
+  async login(usuario, password) {
+    const r = await this.req("POST", "/api/v1/auth/login", { body: { usuario, password } });
+    if (r.status !== 200) throw new Error(`login ${usuario} → ${r.status}`);
     return r;
   }
 }

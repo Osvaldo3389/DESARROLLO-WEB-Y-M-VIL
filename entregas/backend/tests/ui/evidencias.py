@@ -103,7 +103,7 @@ with sync_playwright() as p:
     pg = br.new_page(viewport={"width": 1000, "height": 400}, device_scale_factor=2)
     for nombre, cmds in bloques.items():
         cuerpo = "".join(f"<div class='c'>{html.escape(c)}</div>{html.escape(o)}\n\n" for c, o in cmds)
-        pg.set_content(f"<style>{CSS}</style><div class='t'><div class='b'>Terminal · entorno de pruebas Fukusuke (Ubuntu 24.04, Node 22, MySQL 8.0)</div><pre>{cuerpo.rstrip()}</pre></div>")
+        pg.set_content(f"<style>{CSS}</style><div class='t'><div class='b'>Terminal · entorno de pruebas Fukusuke (Ubuntu 24.04, Node 22, MySQL 8.0, MongoDB 8.3)</div><pre>{cuerpo.rstrip()}</pre></div>")
         pg.locator(".t").screenshot(path=os.path.join(OUT, nombre + ".png"))
         print("captura", nombre)
     br.close()

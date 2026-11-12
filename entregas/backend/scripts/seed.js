@@ -11,6 +11,7 @@ const bcrypt = require("bcryptjs");
 const { createSecretProvider } = require("../shared/secrets");
 const { crearCifrador } = require("../shared/cifrado");
 const { conexionAdmin } = require("./mysql-admin");
+const { usuarioLibre } = require("../shared/usuarios");
 
 const CATEGORIAS = ["rolls", "temaki", "sashimi", "combos", "entradas", "bebidas"];
 const PRODUCTOS = [
@@ -34,6 +35,16 @@ function runFicticio(n) {
   for (let i = cuerpo.length - 1; i >= 0; i--) { suma += Number(cuerpo[i]) * mult; mult = mult === 7 ? 2 : mult + 1; }
   const res = 11 - (suma % 11);
   return cuerpo + (res === 11 ? "0" : res === 10 ? "K" : String(res));
+}
+
+// Cuentas creadas antes de existir el nombre de usuario: se les asigna uno a partir del correo (sin repetir)
+async function asignarUsuariosFaltantes(db) {
+  const [sin] = await db.query("SELECT cuenta_id, email FROM fk_auth.cuentas WHERE usuario IS NULL");
+  for (const c of sin) {
+    const existe = async (u) => { const [[x]] = await db.query("SELECT 1 AS si FROM fk_auth.cuentas WHERE usuario = ?", [u]); return !!x; };
+    await db.query("UPDATE fk_auth.cuentas SET usuario = ? WHERE cuenta_id = ?", [await usuarioLibre(c.email, existe), c.cuenta_id]);
+  }
+  if (sin.length) console.log(`  nombre de usuario asignado a ${sin.length} cuenta(s) que no tenían`);
 }
 
 async function main() {
@@ -65,16 +76,20 @@ async function main() {
   const [productos] = await db.query("SELECT producto_id AS id, nombre, precio FROM fk_inventory.productos ORDER BY nombre");
 
   // Personal del local
+  // (usuario = nombre para entrar; también se puede entrar con el correo)
   const personal = [
-    ["admin@fukusuke.cl", "Administración Fukusuke", "ADMIN", "seed-admin-password"],
-    ["despacho@fukusuke.cl", "Encargado de Despacho", "DESPACHO", "seed-despacho-password"],
-    ["dueno@fukusuke.cl", "Dueño Fukusuke", "DUENO", "seed-dueno-password"],
+    ["admin@fukusuke.cl", "admin", "Administración Fukusuke", "ADMIN", "seed-admin-password"],
+    ["despacho@fukusuke.cl", "despacho", "Encargado de Despacho", "DESPACHO", "seed-despacho-password"],
+    ["dueno@fukusuke.cl", "dueno", "Dueño Fukusuke", "DUENO", "seed-dueno-password"],
   ];
-  for (const [email, nombre, rol, ref] of personal) {
+  for (const [email, usuario, nombre, rol, ref] of personal) {
     const [[{ existe }]] = await db.query("SELECT COUNT(*) AS existe FROM fk_auth.cuentas WHERE email = ?", [email]);
-    if (existe) continue;
-    await db.query("INSERT INTO fk_auth.cuentas (cuenta_id, email, nombre, password_hash, rol, email_verificado, estado) VALUES (?,?,?,?,?,1,'ACTIVA')",
-      [crypto.randomUUID(), email, nombre, bcrypt.hashSync(await secrets.obtener(ref), 12), rol]);
+    if (existe) {
+      await db.query("UPDATE fk_auth.cuentas SET usuario = ? WHERE email = ? AND usuario IS NULL AND NOT EXISTS (SELECT 1 FROM (SELECT usuario FROM fk_auth.cuentas WHERE usuario = ?) t)", [usuario, email, usuario]);
+      continue;
+    }
+    await db.query("INSERT INTO fk_auth.cuentas (cuenta_id, email, usuario, nombre, password_hash, rol, email_verificado, estado) VALUES (?,?,?,?,?,?,1,'ACTIVA')",
+      [crypto.randomUUID(), email, usuario, nombre, bcrypt.hashSync(await secrets.obtener(ref), 12), rol]);
   }
 
   // Cliente de prueba para entrar como cliente (perfil y dirección cifrados igual que un registro real)
@@ -82,14 +97,16 @@ async function main() {
   if (!hayCliente) {
     const id = crypto.randomUUID();
     const run = runFicticio(4242);
-    await db.query("INSERT INTO fk_auth.cuentas (cuenta_id, email, nombre, password_hash, rol, email_verificado, estado) VALUES (?,?,?,?, 'CLIENTE', 1, 'ACTIVA')",
-      [id, "cliente@fukusuke.cl", "Cliente de Prueba", bcrypt.hashSync(await secrets.obtener("seed-cliente-base-password"), 12)]);
+    await db.query("INSERT INTO fk_auth.cuentas (cuenta_id, email, usuario, nombre, password_hash, rol, email_verificado, estado) VALUES (?,?,?,?,?, 'CLIENTE', 1, 'ACTIVA')",
+      [id, "cliente@fukusuke.cl", "cliente", "Cliente de Prueba", bcrypt.hashSync(await secrets.obtener("seed-cliente-base-password"), 12)]);
     await db.query(`INSERT INTO fk_clients.clientes (cliente_id, cuenta_id, run_cifrado, run_hash, nombre, email, telefono_cifrado, fecha_nac_cifrada, sexo_cifrado) VALUES (?,?,?,?,?,?,?,?,?)`,
       [id, id, cif.cifrar(run), cif.hash(run), "Cliente de Prueba", "cliente@fukusuke.cl", cif.cifrar("+56 9 1234 5678"), cif.cifrar("2000-01-15"), cif.cifrar("F")]);
     await db.query("INSERT INTO fk_clients.direcciones (direccion_id, cliente_id, calle_cifrada, numero_cifrado, comuna, provincia, region) VALUES (?,?,?,?, 'Maipú', 'Santiago', 'Metropolitana')",
       [crypto.randomUUID(), id, cif.cifrar("Av. Pajaritos"), cif.cifrar("1234")]);
   }
 
+  await db.query("UPDATE fk_auth.cuentas SET usuario = 'cliente' WHERE email = 'cliente@fukusuke.cl' AND usuario IS NULL AND NOT EXISTS (SELECT 1 FROM (SELECT usuario FROM fk_auth.cuentas WHERE usuario = 'cliente') t)");
+  await asignarUsuariosFaltantes(db);
   console.log(`Base lista: carta (${productos.length} productos), cuentas del local (admin, despacho, dueño) y cliente de prueba.`);
   console.log("  usuarios y contraseñas: npm run cuentas  (las claves están en secrets/, no se imprimen aquí)");
   if (!demo) {
@@ -112,7 +129,8 @@ async function main() {
     const dirId = crypto.randomUUID();
     const calle = CALLES[i % CALLES.length];
     const numero = String(100 + (i * 37) % 3900);
-    await db.query("INSERT INTO fk_auth.cuentas (cuenta_id, email, nombre, password_hash, rol, email_verificado, estado) VALUES (?,?,?,?, 'CLIENTE', 1, 'ACTIVA')", [id, email, nombre, hashCliente]);
+    await db.query("INSERT INTO fk_auth.cuentas (cuenta_id, email, usuario, nombre, password_hash, rol, email_verificado, estado) VALUES (?,?,?,?,?, 'CLIENTE', 1, 'ACTIVA')",
+      [id, email, email.split("@")[0], nombre, hashCliente]);
     await db.query(`INSERT INTO fk_clients.clientes (cliente_id, cuenta_id, run_cifrado, run_hash, nombre, email, telefono_cifrado, fecha_nac_cifrada, sexo_cifrado) VALUES (?,?,?,?,?,?,?,?,?)`,
       [id, id, cif.cifrar(run), cif.hash(run), nombre, email, cif.cifrar(`+56 9 ${String(10000000 + i).slice(0, 4)} ${String(1000 + i)}`), cif.cifrar("1995-05-10"), cif.cifrar(i % 2 ? "M" : "F")]);
     await db.query("INSERT INTO fk_clients.direcciones (direccion_id, cliente_id, calle_cifrada, numero_cifrado, comuna, provincia, region) VALUES (?,?,?,?, 'Maipú', 'Santiago', 'Metropolitana')",

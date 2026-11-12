@@ -1,6 +1,8 @@
 // Prueba de humo SIN datos ficticios: recorre el sistema con las cuentas reales del local y el cliente de prueba
 // (cliente@fukusuke.cl) y revisa que MongoDB tenga las bases que se ven en Compass. Deja 1 pedido pagado de ese cliente.
 // Requiere el sistema levantado (npm run start:bg o iniciar.bat).   Uso:  npm run humo
+// Nota: entra como admin y dueño; como el personal tiene sesión única, si tenías abierta esa cuenta en el navegador
+// tendrás que volver a ingresar.
 const { RAIZ } = require("../shared/env");
 const path = require("path");
 const crypto = require("crypto");
@@ -25,9 +27,9 @@ async function main() {
   paso("Carta pública (R01)", carta.status === 200 && carta.body.items.length > 0, `${carta.body && carta.body.items ? carta.body.items.length : 0} productos`);
 
   const cliente = new H.Navegador("CLIENTE");
-  await cliente.login("cliente@fukusuke.cl", H.secreto("seed-cliente-base-password"));
+  await cliente.login("cliente", H.secreto("seed-cliente-base-password"));
   const me = await cliente.req("GET", "/api/v1/clients/me");
-  paso("Entrar como cliente (cliente@fukusuke.cl)", me.status === 200, me.body && me.body.nombre);
+  paso("Entrar como cliente con su nombre de usuario (cliente)", me.status === 200, me.body && me.body.nombre);
   const prod = carta.body.items.find((p) => p.nombre === "California Roll") || carta.body.items[0];
   const ped = await cliente.req("POST", "/api/v1/orders", { body: { items: [{ productoId: prod.id, cantidad: 1 }], direccionId: me.body.direcciones[0].direccionId },
     headers: { "Idempotency-Key": crypto.randomUUID() } });
@@ -42,7 +44,7 @@ async function main() {
   paso("Descargar boleta en PDF (R34)", boleta.status === 200 && boleta.buffer.subarray(0, 5).toString() === "%PDF-", boleta.headers.get("content-disposition"));
 
   const dueno = new H.Navegador("DUENO");
-  await dueno.login("dueno@fukusuke.cl", H.secreto("seed-dueno-password"));
+  await dueno.login("dueno", H.secreto("seed-dueno-password"));
   const hoy = new Date().toISOString().slice(0, 10);
   const desde = new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10);
   let rep = null;
@@ -58,10 +60,16 @@ async function main() {
     `${pdf.buffer ? pdf.buffer.length : 0} B y ${xlsx.buffer ? xlsx.buffer.length : 0} B`);
 
   const admin = new H.Navegador("ADMIN");
-  await admin.login("admin@fukusuke.cl", H.secreto("seed-admin-password"));
+  await admin.login("admin", H.secreto("seed-admin-password"));
   let ev = null;
   for (let i = 0; i < 10 && !ev; i++) { await espera(500); const a = await admin.req("GET", `/api/v1/audit?correlationId=${ped.correlationId}`); ev = a.body && a.body.items[0]; }
   paso("Bitácora: el pedido quedó registrado (R32, MongoDB fk_auditoria)", !!ev && ev.ruta === "R06", ev && `${ev.metodo} ${ev.path} → ${ev.status} ${ev.resultado} (${ev.actor.rol})`);
+
+  const roles = await admin.req("GET", "/api/v1/roles");
+  const clienteBitacora = await cliente.req("GET", "/api/v1/audit?size=1");
+  const resumenRoles = roles.body && roles.body.roles ? roles.body.roles.map((r) => `${r.nombre} ${r.permisos.length}`).join(" · ") : "";
+  paso("Roles y permisos desde la BD (R38): el cliente no ve la bitácora", roles.status === 200 && roles.body.roles.length === 4 && clienteBitacora.status === 403,
+    `${resumenRoles}; cliente → bitácora ${clienteBitacora.status}`);
 
   const ventas = await (await H.mongo("fk_analytics")).collection("eventos").countDocuments();
   const bitacora = await (await H.mongo("fk_auditoria")).collection("eventos").countDocuments();

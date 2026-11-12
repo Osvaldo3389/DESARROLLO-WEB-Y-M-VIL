@@ -8,10 +8,10 @@ const path = require("path");
 const { createSecretProvider } = require("../shared/secrets");
 
 const CUENTAS = [
-  { usuario: "admin@fukusuke.cl", rol: "ADMIN (trabajador)", pagina: "admin.php — productos, clientes, usuarios, depósitos, reporte y bitácora", ref: "seed-admin-password" },
-  { usuario: "despacho@fukusuke.cl", rol: "DESPACHO (trabajador)", pagina: "despacho.php — cola de pedidos pagados", ref: "seed-despacho-password" },
-  { usuario: "dueno@fukusuke.cl", rol: "DUEÑO (trabajador)", pagina: "admin.php#reporte — reporte de ventas y descargas", ref: "seed-dueno-password" },
-  { usuario: "cliente@fukusuke.cl", rol: "CLIENTE", pagina: "menu.php — carta, carrito, pago y boleta (con dirección en Maipú)", ref: "seed-cliente-base-password" },
+  { correo: "admin@fukusuke.cl", rol: "ADMIN — Trabajador: administrador del local", pagina: "admin.php — productos, clientes, usuarios, roles, depósitos, reporte y bitácora", ref: "seed-admin-password" },
+  { correo: "despacho@fukusuke.cl", rol: "DESPACHO — Trabajador de cocina y despacho", pagina: "despacho.php — cola de pedidos pagados", ref: "seed-despacho-password" },
+  { correo: "dueno@fukusuke.cl", rol: "DUENO — Jefe (dueño)", pagina: "admin.php — reporte de ventas, descargas PDF/Excel y bitácora", ref: "seed-dueno-password" },
+  { correo: "cliente@fukusuke.cl", rol: "CLIENTE — Cliente", pagina: "menu.php — carta, carrito, pago y boleta (con dirección en Maipú)", ref: "seed-cliente-base-password" },
 ];
 
 async function main() {
@@ -27,27 +27,32 @@ async function main() {
   try {
     const { conexionAdmin } = require("./mysql-admin");
     const db = await conexionAdmin(secrets);
-    const [rows] = await db.query("SELECT email, estado FROM fk_auth.cuentas WHERE email IN (?)", [CUENTAS.map((c) => c.usuario)]);
-    estados = Object.fromEntries(rows.map((r) => [r.email, r.estado]));
+    const [rows] = await db.query("SELECT email, usuario, estado FROM fk_auth.cuentas WHERE email IN (?)", [CUENTAS.map((c) => c.correo)]);
+    estados = Object.fromEntries(rows.map((r) => [r.email, r]));
     await db.end();
   } catch { estados = null; }
 
   const lineas = [
     "FUKUSUKE — USUARIOS PARA ENTRAR A LA PÁGINA (https://localhost:8443 → Ingresar)",
+    "Se entra con el NOMBRE DE USUARIO o con el CORREO, más la contraseña. Las credenciales se guardan en MySQL",
+    "(fk_auth.cuentas: la contraseña solo como hash bcrypt) y lo que puede hacer cada rol está en fk_auth.rol_permisos.",
     "Archivo local generado por `npm run cuentas`. NO se sube a git. Las contraseñas son las INICIALES:",
-    "si alguien las cambia desde la página, valen las nuevas.",
+    "si alguien las cambia desde la página (Mi cuenta → Cambiar contraseña), valen las nuevas.",
     "",
   ];
   for (const f of filas) {
-    const estado = estados ? (estados[f.usuario] || "NO EXISTE (ejecuta npm run seed)") : "(MySQL apagado: no se pudo revisar)";
+    const fila = estados ? estados[f.correo] : null;
+    const estado = estados ? (fila ? fila.estado : "NO EXISTE (ejecuta npm run seed)") : "(MySQL apagado: no se pudo revisar)";
     lineas.push(`${f.rol}`);
-    lineas.push(`  Usuario:    ${f.usuario}`);
+    lineas.push(`  Usuario:    ${fila && fila.usuario ? fila.usuario : "(se asigna con npm run setup)"}`);
+    lineas.push(`  Correo:     ${f.correo}`);
     lineas.push(`  Contraseña: ${f.clave}`);
     lineas.push(`  Entra a:    ${f.pagina}`);
     lineas.push(`  Estado:     ${estado}`);
     lineas.push("");
   }
-  lineas.push("Clientes nuevos: se registran en la página (registro.php); el correo de verificación llega a http://localhost:8025");
+  lineas.push("Clientes nuevos: se registran en la página (registro.php) eligiendo su nombre de usuario; el correo de verificación llega a http://localhost:8025");
+  lineas.push("Trabajadores nuevos: los crea el ADMIN en Panel → Usuarios con una contraseña TEMPORAL que se debe cambiar al primer ingreso.");
   const texto = lineas.join("\n");
   fs.writeFileSync(path.join(RAIZ, "CUENTAS.txt"), texto.replace(/\n/g, "\r\n") + "\r\n");
   console.log(texto);

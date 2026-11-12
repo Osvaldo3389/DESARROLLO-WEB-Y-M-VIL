@@ -1,6 +1,7 @@
 // Cliente de la API de Fukusuke (todas las llamadas pasan por el API Gateway, mismo origen).
 // La sesión vive en cookies HttpOnly (el JavaScript no puede leer los tokens).
-// Este archivo solo guarda en sessionStorage el nombre y el rol para pintar el menú.
+// Este archivo solo guarda en sessionStorage el nombre, el usuario y el rol para pintar el menú (los permisos
+// reales los decide el servidor con fk_auth.rol_permisos; ocultar un botón no es control de acceso).
 const Api = (() => {
     const BASE = "/api/v1";
     const CATEGORIAS = { rolls: "Rolls", temaki: "Temaki", sashimi: "Sashimi", combos: "Combos", entradas: "Entradas", bebidas: "Bebidas" };
@@ -25,6 +26,10 @@ const Api = (() => {
                 headers: { "Content-Type": "application/json", "X-CSRF-Token": leerCookie("fk_csrf") }, body: "{}" });
             if (rr.ok) return pedir(method, ruta, body, headers, false);
             Sesion.limpiar();
+        }
+        // contraseña temporal pendiente: el gateway solo deja usar "Mi cuenta" hasta cambiarla
+        if (r.status === 403 && data && data.error && data.error.code === "PASSWORD_CHANGE_REQUIRED" && !location.pathname.endsWith("cuenta.php")) {
+            window.location = "cuenta.php?cambiar=1";
         }
         if (!r.ok) {
             const e = new Error((data && data.error && data.error.message) || ("Error " + r.status));
@@ -80,10 +85,11 @@ const Sesion = {
     actual() {
         try { return JSON.parse(sessionStorage.getItem("fukusukeSesion")); } catch (e) { return null; }
     },
-    guardar(s) { sessionStorage.setItem("fukusukeSesion", JSON.stringify({ nombre: s.nombre, rol: s.rol })); },
+    guardar(s) { sessionStorage.setItem("fukusukeSesion", JSON.stringify({ nombre: s.nombre, rol: s.rol, usuario: s.usuario, debeCambiarClave: !!s.debeCambiarClave })); },
     limpiar() { sessionStorage.removeItem("fukusukeSesion"); sessionStorage.removeItem("fukusukePedido"); },
-    async iniciar(email, password) {
-        const s = await Api.pedir("POST", "/auth/login", { email, password });
+    // se entra con nombre de usuario o con correo
+    async iniciar(usuario, password) {
+        const s = await Api.pedir("POST", "/auth/login", { usuario, password });
         this.guardar(s);
         return s;
     },
@@ -95,6 +101,7 @@ const Sesion = {
     destinoPorRol(rol) {
         return { ADMIN: "admin.php", DUENO: "admin.php#reporte", DESPACHO: "despacho.php" }[rol] || "menu.php";
     },
+    destino(s) { return s.debeCambiarClave ? "cuenta.php?cambiar=1" : this.destinoPorRol(s.rol); },
 };
 
 const escapar = (t) => String(t == null ? "" : t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -107,6 +114,10 @@ document.addEventListener("DOMContentLoaded", () => {
     boton.textContent = "Salir (" + s.nombre.split(" ")[0] + ")";
     boton.href = "#";
     boton.addEventListener("click", (e) => { e.preventDefault(); Sesion.cerrar(); });
+    const cuenta = document.createElement("li");
+    cuenta.className = "nav-item";
+    cuenta.innerHTML = '<a class="nav-link" href="cuenta.php">Mi cuenta</a>';
+    boton.parentElement.parentElement.insertBefore(cuenta, boton.parentElement);
     if (s.rol !== "CLIENTE") {
         const li = document.createElement("li");
         li.className = "nav-item";

@@ -10,6 +10,7 @@ const { E } = require("../../shared/errors");
 const log = require("../../shared/log");
 const V = require("../../shared/validate");
 const { crearCifrador, sha256, tokenAleatorio } = require("../../shared/cifrado");
+const { esUsuario } = require("../../shared/usuarios");
 
 const SEXOS = ["F", "M", "X"];
 const AUTH = process.env.AUTH_URL || "http://auth:8086";
@@ -68,6 +69,7 @@ async function main() {
     if (!V.isStr(b.nombre, 2, 120)) err.push("nombre");
     if (!V.isEmail(b.email)) err.push("email");
     if (!esPresencial && !V.isStr(b.password, 10, 200)) err.push("password");
+    if (b.usuario !== undefined && b.usuario !== null && b.usuario !== "" && !esUsuario(String(b.usuario).trim().toLowerCase())) err.push("usuario");
     if (!V.isStr(b.telefono, 8, 20) || !/^\+?[\d\s]{8,20}$/.test(b.telefono)) err.push("telefono");
     if (!V.isDate(b.fechaNacimiento)) err.push("fechaNacimiento");
     if (!SEXOS.includes(b.sexo)) err.push("sexo");
@@ -88,7 +90,9 @@ async function main() {
     if (dup) throw E.conflict("No fue posible registrar con esos datos");
 
     const r = await callService(`${AUTH}/internal/accounts`, { method: "POST", token: clientsAuthToken, correlationId: req.correlationId,
-      body: { email: b.email, nombre: b.nombre, password: presencial ? null : b.password } });
+      body: { email: b.email, nombre: b.nombre, usuario: b.usuario ? String(b.usuario).trim().toLowerCase() : undefined, password: presencial ? null : b.password } });
+    // el nombre de usuario es público (se elige al registrarse), así que avisar que está tomado no revela datos personales
+    if (r.status === 409 && r.body && r.body.error && r.body.error.code === "USUARIO_EN_USO") throw E.conflict("Ese nombre de usuario ya está en uso, elige otro", "USUARIO_EN_USO");
     if (r.status === 409) throw E.conflict("No fue posible registrar con esos datos");
     if (r.status !== 201) throw E.unavailable("No fue posible crear la cuenta");
     const cuentaId = r.body.cuentaId;
@@ -113,7 +117,7 @@ async function main() {
     const enlace = `${PUBLIC_URL}/registro.php?verificar=${token}`;
     await encolarCorreo(b.email, "Confirma tu correo — Fukusuke Sushi-Delivery",
       `Hola ${b.nombre}. Para activar tu cuenta abre este enlace (vence en 24 horas): ${enlace}`);
-    res.status(201).json({ clienteId: cuentaId, email: b.email.toLowerCase(), estado: "PENDIENTE_VERIFICACION" });
+    res.status(201).json({ clienteId: cuentaId, email: b.email.toLowerCase(), usuario: r.body.usuario, estado: "PENDIENTE_VERIFICACION" });
   }));
 
   // S04 — confirmar correo con token de un solo uso

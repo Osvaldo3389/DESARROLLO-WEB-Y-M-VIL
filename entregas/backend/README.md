@@ -63,16 +63,32 @@ npm run cuentas      # vuelve a mostrar los usuarios y contraseñas
 | Logs de cada servicio | carpeta `.run/logs/` |
 | Bases MongoDB (ventas para reportes y bitácora) | MongoDB Compass → `mongodb://localhost:27017` → `fk_analytics` y `fk_auditoria` |
 
-**Cuentas para entrar** (las contraseñas se generan al instalar; míralas en `CUENTAS.txt` o con `npm run cuentas`):
+**Cuentas para entrar** — se entra con el **nombre de usuario o el correo** + contraseña (las contraseñas se generan al
+instalar; míralas en `CUENTAS.txt` o con `npm run cuentas`):
 
-| Usuario | Rol | Qué puede hacer |
-|---|---|---|
-| `admin@fukusuke.cl` | Trabajador — ADMIN | Panel admin: productos, depósitos, clientes, usuarios, reporte y **bitácora** |
-| `despacho@fukusuke.cl` | Trabajador — DESPACHO | Panel de despacho: cambiar estados de los pedidos |
-| `dueno@fukusuke.cl` | Trabajador — DUEÑO | Reporte de ventas y **descarga en PDF / Excel** |
-| `cliente@fukusuke.cl` | CLIENTE (de prueba) | Comprar, pagar y **descargar su boleta en PDF** |
+| Usuario | Correo | Tipo · rol | Qué puede hacer |
+|---|---|---|---|
+| `cliente` | cliente@fukusuke.cl | Cliente · CLIENTE | Comprar, pagar, ver y **descargar su boleta en PDF** (solo lo suyo) |
+| `despacho` | despacho@fukusuke.cl | Trabajador · DESPACHO | Panel de despacho: cola de pedidos y estados |
+| `admin` | admin@fukusuke.cl | Trabajador · ADMIN | Panel admin: productos, depósitos, clientes, usuarios, **roles y permisos**, reporte y **bitácora** |
+| `dueno` | dueno@fukusuke.cl | Jefe · DUENO | Reporte de ventas, **descarga en PDF / Excel** y bitácora |
 
-Más clientes se registran desde la página (Registro); el correo de verificación llega a la bandeja http://localhost:8025.
+Más clientes se registran desde la página (Registro, eligiendo su nombre de usuario); el correo de verificación llega a la
+bandeja http://localhost:8025. Los trabajadores nuevos los crea el ADMIN (*Panel → Usuarios*).
+
+### Cómo funcionan los roles, permisos y credenciales (ideas tomadas de ConviData)
+
+* **Todo queda en la base de datos MySQL `fk_auth`:** `cuentas` (usuario, correo, contraseña **solo como hash bcrypt**, rol,
+  estado, intentos fallidos, último acceso, si debe cambiar la clave), `roles` (Cliente, Trabajador, Jefe), `permisos` y
+  `rol_permisos` (qué puede hacer cada rol). En *Panel → Roles y permisos* se ve la tabla completa.
+* **Cómo se aplica:** al entrar, el Auth Service lee los permisos del rol y los pone en el token; el API Gateway revisa el
+  permiso de cada ruta (`gateway/routes.js`) y responde **403** si falta; además cada servicio vuelve a revisar el rol. Si se
+  quita un permiso en `rol_permisos`, el rol lo pierde en su próxima renovación de sesión (máx. 15 min).
+* **Contraseña temporal:** el ADMIN crea al trabajador con una clave temporal (si no escribe una, el sistema la genera y la
+  muestra una sola vez). En el primer ingreso todo responde *"Debes cambiar tu contraseña temporal"* hasta cambiarla en
+  **Mi cuenta**. El ADMIN también puede **Restablecer** la contraseña (desbloquea y cierra sesiones).
+* **Bloqueo:** 5 intentos fallidos bloquean la cuenta 15 minutos. **Sesión única** para el personal: entrar en otro equipo
+  cierra la sesión anterior.
 
 ### Si algo falla
 
@@ -110,7 +126,7 @@ Más clientes se registran desde la página (Registro); el correo de verificaci�
 * Cada servicio tiene **su esquema y su usuario de base de datos** (MySQL: solo SELECT/INSERT/UPDATE/DELETE sobre su esquema; MongoDB: rol `readWrite` solo sobre su base) y recibe **solo los secretos que necesita**. Las cuentas administradoras (root de MySQL y de MongoDB) solo las usa `npm run setup`.
 * **Persistencia mixta:** pedidos, pagos, inventario, clientes y cuentas siguen en MySQL (transacciones); las ventas para reportes y la bitácora van a MongoDB (documentos, agregaciones, borrado automático de la bitácora a los 180 días con un índice TTL).
 * **Bitácora:** el gateway registra cada acción que cambia datos, cada descarga y cada rechazo (401/403/429) con ruta, resultado, actor (id y rol) y la IP *hasheada*; sin datos personales. El ADMIN la ve en *Panel admin → Bitácora*.
-* Rutas públicas: lista explícita R01–R34 en `gateway/routes.js` (todo lo demás responde 404/405). Nuevas: R32 bitácora, R33 reporte en PDF/Excel, R34 boleta en PDF.
+* Rutas públicas: lista explícita R01–R38 en `gateway/routes.js` (todo lo demás responde 404/405); cada ruta con sesión pide un **permiso** que sale de `fk_auth.rol_permisos`. Nuevas: R32 bitácora, R33 reporte en PDF/Excel, R34 boleta en PDF, R35 cambiar contraseña, R36 mi cuenta, R37 restablecer contraseña, R38 roles y permisos.
 * Compatible con **MySQL 8** y **MariaDB 10.4+** (la de XAMPP).
 
 ## Puesta en marcha con Docker (opcional)
@@ -134,7 +150,7 @@ Las pruebas automáticas usan **datos ficticios de prueba** (lo que pide la paut
 ```bash
 npm run seed:demo    # carga los datos ficticios de prueba (una vez)
 npm run start:bg     # levanta todo en segundo plano
-npm test             # integración + seguridad (T01–T18, V1–V13) → tests/resultados/resultados.json
+npm test             # integración + seguridad (T01–T19, V1–V14) → tests/resultados/resultados.json
 npm stop
 ```
 
@@ -160,7 +176,7 @@ Opcionales: `python tests/ui/flujo_ui.py` (recorrido en el navegador con Playwri
 | `node scripts/start.js --solo <servicio>` | (Re)iniciar un solo servicio (ej. `inventory`) |
 | `npm test` | Pruebas de integración y seguridad |
 | `npm run humo` / `probar.bat` | Prueba rápida de punta a punta sin datos ficticios (requiere el sistema corriendo) |
-| `npm run cuentas` | Muestra los usuarios y contraseñas iniciales y reescribe `CUENTAS.txt` |
+| `npm run cuentas` | Muestra los usuarios (nombre de usuario y correo) y contraseñas iniciales y reescribe `CUENTAS.txt` |
 
 ## Secretos
 

@@ -56,8 +56,8 @@ async function main() {
     res.status(202).json({ recibidos: validos.length, descartados: lote.length - validos.length });
   }));
 
-  // S31 — consultar la bitácora (solo ADMIN). Filtros: desde/hasta (AAAA-MM-DD), ruta, actorId, resultado.
-  app.get("/audit", allowCallers("gateway"), requireUser("ADMIN"), h(async (req, res) => {
+  // S31 — consultar la bitácora (ADMIN y el jefe/DUENO). Filtros: desde/hasta (AAAA-MM-DD), ruta, actorId, resultado.
+  app.get("/audit", allowCallers("gateway"), requireUser("ADMIN", "DUENO"), h(async (req, res) => {
     const q = req.query;
     const filtro = {};
     if (q.desde || q.hasta) {

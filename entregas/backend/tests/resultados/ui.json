@@ -6,9 +6,9 @@
       "detalle": "11 productos"
     },
     {
-      "paso": "Registro S03 desde registro.php",
+      "paso": "Registro S03 desde registro.php (con nombre de usuario)",
       "ok": true,
-      "detalle": "ui.1794521169@example.com"
+      "detalle": "ui.1794523414@example.com · @ui1794523414"
     },
     {
       "paso": "Verificación de correo S04 (RF11)",
@@ -28,17 +28,17 @@
     {
       "paso": "Boleta descargada en PDF (S32)",
       "ok": true,
-      "detalle": "boleta-B-000003.pdf"
+      "detalle": "boleta-B-000012.pdf"
     },
     {
       "paso": "Pago Servipag sandbox → boleta (G01 + S13)",
       "ok": true,
-      "detalle": "N° B-000003"
+      "detalle": "N° B-000012"
     },
     {
       "paso": "Panel de despacho P10 (G02)",
       "ok": true,
-      "detalle": "3 pedidos en cola"
+      "detalle": "12 pedidos en cola"
     },
     {
       "paso": "Panel de administración P11 (S01 todos, S21, S19)",
@@ -61,6 +61,16 @@
       "detalle": "25 filas"
     },
     {
+      "paso": "Roles y permisos desde la BD en P11 (S36)",
+      "ok": true,
+      "detalle": "15 permisos × 4 roles"
+    },
+    {
+      "paso": "Mi cuenta (S34): usuario, rol y permisos del cliente",
+      "ok": true,
+      "detalle": "7 permisos"
+    },
+    {
       "paso": "Vista móvil 390 px (RF15) con APIs reales",
       "ok": true,
       "detalle": ""
@@ -80,16 +90,21 @@
     },
     {
       "metodo": "GET",
-      "url": "/api/v1/payments/1ee6194c-5182-4e1d-bf9e-d97d34fc22de/boleta",
+      "url": "/api/v1/payments/f111006d-60d4-401e-863c-e4a0d96bbc35/boleta",
       "status": 200
     },
     {
       "metodo": "GET",
-      "url": "/api/v1/payments/1ee6194c-5182-4e1d-bf9e-d97d34fc22de/boleta/pdf",
+      "url": "/api/v1/payments/f111006d-60d4-401e-863c-e4a0d96bbc35/boleta/pdf",
+      "status": 200
+    },
+    {
+      "metodo": "GET",
+      "url": "/api/v1/auth/me",
       "status": 200
     }
   ],
-  "boleta_pdf": "boleta-B-000003.pdf",
+  "boleta_pdf": "boleta-B-000012.pdf",
   "reporte_descargas": [
     "reporte-ventas_2026-10-14_2026-11-12.pdf",
     "reporte-ventas_2026-10-14_2026-11-12.xlsx"

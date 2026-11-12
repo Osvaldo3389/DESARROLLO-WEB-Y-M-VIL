@@ -49,7 +49,8 @@
                 <li class="nav-item solo-admin"><button class="nav-link" id="btn-tab-usuarios" data-bs-toggle="pill" data-bs-target="#tab-usuarios" type="button">Usuarios</button></li>
                 <li class="nav-item solo-admin"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-pedidos" type="button">Pedidos</button></li>
                 <li class="nav-item"><button class="nav-link" id="btn-tab-reporte" data-bs-toggle="pill" data-bs-target="#tab-reporte" type="button">Reporte de ventas</button></li>
-                <li class="nav-item solo-admin"><button class="nav-link" id="btn-tab-bitacora" data-bs-toggle="pill" data-bs-target="#tab-bitacora" type="button">Bitácora</button></li>
+                <li class="nav-item"><button class="nav-link" id="btn-tab-bitacora" data-bs-toggle="pill" data-bs-target="#tab-bitacora" type="button">Bitácora</button></li>
+                <li class="nav-item solo-admin"><button class="nav-link" id="btn-tab-roles" data-bs-toggle="pill" data-bs-target="#tab-roles" type="button">Roles y permisos</button></li>
             </ul>
             <div class="tab-content">
                 <div class="tab-pane fade show active" id="tab-productos">
@@ -118,7 +119,7 @@
                     <div class="row g-4">
                         <div class="col-lg-8">
                             <div class="table-responsive"><table class="table table-sm align-middle panel-tabla">
-                                <thead><tr><th>Usuario</th><th>Rol</th><th>Habilitado</th></tr></thead>
+                                <thead><tr><th>Usuario</th><th>Rol</th><th>Habilitado</th><th>Contraseña</th></tr></thead>
                                 <tbody id="tabla-usuarios"></tbody></table></div>
                         </div>
                         <div class="col-lg-4">
@@ -127,8 +128,11 @@
                                 <form onsubmit="return crearUsuario(event)">
                                     <input class="form-control mb-2" id="nu-nombre" placeholder="Nombre" required>
                                     <input class="form-control mb-2" id="nu-email" type="email" placeholder="Correo" required>
-                                    <select class="form-select mb-2" id="nu-rol"><option value="DESPACHO">Despacho / cocina</option><option value="ADMIN">Administración</option><option value="DUENO">Dueño</option></select>
-                                    <input class="form-control mb-2" id="nu-password" type="password" minlength="10" placeholder="Contraseña inicial (mín. 10)" autocomplete="new-password" required>
+                                    <input class="form-control mb-2" id="nu-usuario" placeholder="Nombre de usuario (ej.: jperez)" pattern="[a-z0-9][a-z0-9._\-]{2,29}" maxlength="30"
+                                        autocapitalize="none" spellcheck="false" oninput="this.value = this.value.toLowerCase()" required>
+                                    <select class="form-select mb-2" id="nu-rol"><option value="DESPACHO">Trabajador de cocina y despacho</option><option value="ADMIN">Administrador del local (trabajador)</option><option value="DUENO">Jefe (dueño)</option></select>
+                                    <input class="form-control mb-1" id="nu-password" type="password" minlength="10" placeholder="Contraseña temporal (opcional)" autocomplete="new-password">
+                                    <div class="form-text mb-2">Si la dejas vacía se genera una. En su primer ingreso el usuario debe cambiarla.</div>
                                     <button class="btn-principal w-100" style="color:#fff;">Crear usuario</button>
                                 </form>
                             </div>
@@ -171,6 +175,10 @@
                         <button type="button" class="btn btn-outline-success" id="btn-rep-xlsx" onclick="exportarReporte('xlsx')">Descargar Excel</button>
                     </form>
                     <div id="reporte"></div>
+                </div>
+                <div class="tab-pane fade" id="tab-roles">
+                    <p class="small text-muted">Lo que puede hacer cada rol. Se guarda en MySQL (<code>fk_auth.roles</code>, <code>fk_auth.permisos</code> y <code>fk_auth.rol_permisos</code>): al iniciar o renovar la sesión el Auth Service pone los permisos del rol en el token y el API Gateway revisa el permiso de cada ruta; además cada servicio vuelve a revisar el rol. Si se quita un permiso en la base, ese rol lo pierde en su próxima renovación de sesión (máx. 15 min).</p>
+                    <div id="tabla-roles"></div>
                 </div>
                 <div class="tab-pane fade" id="tab-bitacora">
                     <p class="text-muted small mb-2">Quién hizo qué y cuándo: cambios de datos, accesos a datos personales, descargas y rechazos de seguridad.
@@ -328,16 +336,43 @@
             } catch (e) { mostrarAviso(e.message, true); }
         }
 
-        // ---- Mantenedor de usuarios del personal (CU2: S27 listar, S28 crear, S29 rol/estado) ----
-        const ROLES = { ADMIN: "Administración", DESPACHO: "Despacho / cocina", DUENO: "Dueño" };
+        // ---- Mantenedor de usuarios del personal (CU2: S27 listar, S28 crear, S29 rol/estado, S35 restablecer contraseña) ----
+        const ROLES = { DESPACHO: "Trabajador: cocina y despacho", ADMIN: "Trabajador: administrador", DUENO: "Jefe (dueño)" };
+        const fechaCorta = (f) => f ? new Date(String(f).replace(" ", "T") + (String(f).endsWith("Z") ? "" : "Z")).toLocaleString("es-CL", { dateStyle: "short", timeStyle: "short" }) : "nunca";
         async function cargarUsuarios() {
             const r = await Api.pedir("GET", "/users");
             document.getElementById("tabla-usuarios").innerHTML = r.items.map(u => `<tr>
-                <td>${escapar(u.nombre)}<div class="small text-muted">${escapar(u.email)}</div></td>
+                <td>${escapar(u.nombre)}<div class="small"><strong>@${escapar(u.usuario || "—")}</strong> · <span class="text-muted">${escapar(u.email)}</span></div>
+                    <div class="small text-muted">Último acceso: ${fechaCorta(u.ultimoAcceso)}</div></td>
                 <td><select class="form-select form-select-sm" onchange="modificarUsuario('${u.cuentaId}', { rol: this.value })">
                     ${Object.keys(ROLES).map(k => `<option value="${k}" ${k === u.rol ? "selected" : ""}>${ROLES[k]}</option>`).join("")}</select></td>
                 <td><div class="form-check form-switch"><input class="form-check-input" type="checkbox" ${u.estado === "ACTIVA" ? "checked" : ""}
-                    onchange="modificarUsuario('${u.cuentaId}', { estado: this.checked ? 'ACTIVA' : 'BLOQUEADA' })"></div></td></tr>`).join("");
+                    onchange="modificarUsuario('${u.cuentaId}', { estado: this.checked ? 'ACTIVA' : 'BLOQUEADA' })"></div></td>
+                <td>${u.debeCambiarClave ? '<span class="badge text-bg-warning mb-1">Temporal</span><br>' : ""}
+                    <button class="btn btn-sm btn-outline-secondary" type="button" onclick="restablecerClave('${u.cuentaId}', '${(u.usuario || "").replace(/[^a-z0-9._-]/g, "")}')">Restablecer</button></td></tr>`).join("");
+        }
+        async function restablecerClave(id, quien) {
+            try {
+                const r = await Api.pedir("POST", "/users/" + id + "/reset-password", {});
+                mostrarAviso(`Nueva contraseña temporal de @${quien}: ${r.claveTemporal} — se muestra solo esta vez; entrégala en persona. Al entrar deberá cambiarla (sus sesiones se cerraron y la cuenta quedó desbloqueada).`);
+            } catch (e) { mostrarAviso(e.message, true); }
+            cargarUsuarios();
+        }
+
+        // ---- Roles y permisos guardados en la BD (S36) ----
+        const TIPOS = { CLIENTE: "Cliente", TRABAJADOR: "Trabajador", JEFE: "Jefe" };
+        async function cargarRoles() {
+            const c = document.getElementById("tabla-roles");
+            try {
+                const r = await Api.pedir("GET", "/roles");
+                c.innerHTML = `<div class="table-responsive"><table class="table table-sm align-middle panel-tabla">
+                    <thead><tr><th>Permiso</th>${r.roles.map(x => `<th class="text-center">${escapar(x.nombre)}<div class="small fw-normal">${TIPOS[x.tipo] || x.tipo} · ${x.cuentasActivas} cuenta(s)</div></th>`).join("")}</tr></thead><tbody>
+                    ${r.permisos.map(p => `<tr><td><code>${escapar(p.permiso)}</code><div class="small text-muted">${escapar(p.descripcion)}</div></td>
+                        ${r.roles.map(x => `<td class="text-center">${x.permisos.includes(p.permiso) ? "✔" : '<span class="text-muted">—</span>'}</td>`).join("")}</tr>`).join("")}
+                    </tbody></table></div>
+                    <div class="row g-3">${r.roles.map(x => `<div class="col-md-6 col-lg-3"><div class="tarjeta-formulario h-100"><strong>${escapar(x.nombre)}</strong>
+                        <div class="small text-muted">${escapar(x.rol)} · ${TIPOS[x.tipo] || x.tipo}</div><p class="small mb-0 mt-1">${escapar(x.descripcion)}</p></div></div>`).join("")}</div>`;
+            } catch (e) { c.innerHTML = `<p class="text-muted">${escapar(e.message)}</p>`; }
         }
         async function modificarUsuario(id, cambio) {
             try {
@@ -350,8 +385,11 @@
             e.preventDefault();
             const v = (id) => document.getElementById(id).value.trim();
             try {
-                const u = await Api.pedir("POST", "/users", { nombre: v("nu-nombre"), email: v("nu-email"), rol: v("nu-rol"), password: document.getElementById("nu-password").value });
-                mostrarAviso(`Usuario ${u.email} creado con rol ${ROLES[u.rol]}. Entrégale la contraseña inicial en persona.`);
+                const clave = document.getElementById("nu-password").value;
+                const u = await Api.pedir("POST", "/users", { nombre: v("nu-nombre"), email: v("nu-email"), usuario: v("nu-usuario"), rol: v("nu-rol"), ...(clave ? { password: clave } : {}) });
+                mostrarAviso(`Usuario @${u.usuario} (${u.email}) creado como ${ROLES[u.rol]}. ` + (u.claveTemporal
+                    ? `Contraseña temporal: ${u.claveTemporal} — se muestra solo esta vez; entrégala en persona.`
+                    : "Entrégale la contraseña temporal en persona.") + " En su primer ingreso deberá cambiarla.");
                 e.target.reset();
                 cargarUsuarios();
             } catch (err) { mostrarAviso(err.message, true); }
@@ -467,6 +505,7 @@
             document.querySelectorAll(".solo-admin").forEach(x => x.remove());
             document.getElementById("btn-tab-reporte").click();
             cargarReporte();
+            document.getElementById("btn-tab-bitacora").addEventListener("shown.bs.tab", () => cargarBitacora());
         } else {
             cargarProductos().catch(e => mostrarAviso(e.message, true));
             cargarDepositos().catch(() => {});
@@ -474,6 +513,7 @@
             cargarUsuarios().catch(() => {});
             cargarReporte();
             document.getElementById("btn-tab-bitacora").addEventListener("shown.bs.tab", () => cargarBitacora());
+            document.getElementById("btn-tab-roles").addEventListener("shown.bs.tab", () => cargarRoles());
             if (location.hash === "#reporte") document.getElementById("btn-tab-reporte").click();
         }
     </script>

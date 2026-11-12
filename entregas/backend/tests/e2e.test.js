@@ -300,7 +300,7 @@ describe("Fukusuke backend — integración y seguridad", { concurrency: false }
     assert.ok(ok);
   });
 
-  it("T18 — bitácora de auditoría en MongoDB: registra cambios y rechazos, solo ADMIN la lee, sin datos personales", async () => {
+  it("T18 — bitácora de auditoría en MongoDB: registra cambios y rechazos, solo ADMIN y el jefe la leen, sin datos personales", async () => {
     // una escritura (crear pedido) y un rechazo (CLIENTE intenta leer la bitácora)
     const p = estado.productos.find((x) => x.nombre === "Temaki Salmón");
     const ped = await clienteA.req("POST", "/api/v1/orders", { body: { items: [{ productoId: p.id, cantidad: 1 }], direccionId: estado.dirA },
@@ -315,8 +315,12 @@ describe("Fukusuke backend — integración y seguridad", { concurrency: false }
     }
     const lista = await admin.req("GET", "/api/v1/audit?ruta=R06&size=5");
     const docs = await (await H.mongo("fk_auditoria")).collection("eventos").find({}).limit(500).toArray();
+    // solo los campos de la lista blanca (sin cuerpos, cookies, tokens, correo, RUN ni dirección) y ningún valor con
+    // forma de correo o de RUN. (El path puede decir /auth/password: es el nombre de la ruta, no una contraseña.)
+    const CAMPOS = ["_id", "ts", "correlationId", "ruta", "metodo", "path", "recursoId", "status", "resultado", "motivo", "duracionMs", "actor", "ipHash"];
+    const soloCampos = docs.every((d) => Object.keys(d).every((k) => CAMPOS.includes(k)) && (!d.actor || Object.keys(d.actor).every((k) => ["id", "rol"].includes(k))));
     const texto = JSON.stringify(docs);
-    const sinDatosPersonales = docs.length > 0 && !/password|contrasena|@|"run"|calle|"body"|"email"/i.test(texto);
+    const sinDatosPersonales = docs.length > 0 && soloCampos && !/@|\b\d{1,2}\.?\d{3}\.?\d{3}-[\dkK]\b|calle|"body"|"email"|"password"|"cookie"/i.test(texto);
     const ok = ped.status === 201 && escritura && escritura.ruta === "R06" && escritura.status === 201 && escritura.resultado === "OK" &&
       escritura.actor.rol === "CLIENTE" && escritura.actor.id === jwt.decode(clienteA.cookies.fk_at).sub &&
       prohibido.status === 403 && rechazo && rechazo.resultado === "RECHAZADO" && rechazo.motivo === "FORBIDDEN" &&
@@ -386,25 +390,107 @@ describe("Fukusuke backend — integración y seguridad", { concurrency: false }
 
   it("T15 — mantenedor de usuarios del personal (RF10/CU2): listar, crear, cambiar rol y deshabilitar", async () => {
     const lista = await admin.req("GET", "/api/v1/users");
-    const sinHash = lista.status === 200 && lista.body.items.some((u) => u.email === "admin@fukusuke.cl") && !JSON.stringify(lista.body).includes("password");
-    const email = `cocina.${Date.now()}@fukusuke.cl`;
-    const nuevo = await admin.req("POST", "/api/v1/users", { body: { nombre: "Cocina Turno Noche", email, rol: "DESPACHO", password: "ClaveSegura2026" } });
+    const sinHash = lista.status === 200 && lista.body.items.some((u) => u.email === "admin@fukusuke.cl" && u.usuario === "admin") && !JSON.stringify(lista.body).includes("password");
+    const ts = Date.now();
+    const email = `cocina.${ts}@fukusuke.cl`;
+    const usuario = `cocina${ts}`.slice(0, 30);
+    const nuevo = await admin.req("POST", "/api/v1/users", { body: { nombre: "Cocina Turno Noche", email, usuario, rol: "DESPACHO", password: "ClaveSegura2026" } });
     const dup = await admin.req("POST", "/api/v1/users", { body: { nombre: "Duplicado", email, rol: "DESPACHO", password: "ClaveSegura2026" } });
+    const dupUsuario = await admin.req("POST", "/api/v1/users", { body: { nombre: "Otro", email: `otro.${email}`, usuario, rol: "DESPACHO" } });
     const malRol = await admin.req("POST", "/api/v1/users", { body: { nombre: "Rol inválido", email: `x.${email}`, rol: "CLIENTE", password: "ClaveSegura2026" } });
+    // entra con su NOMBRE DE USUARIO; la contraseña inicial es temporal: hasta cambiarla no puede trabajar
     const cocina = new H.Navegador("DESPACHO nuevo");
-    await cocina.login(email, "ClaveSegura2026");
+    const login = await cocina.login(usuario, "ClaveSegura2026");
+    const colaAntes = await cocina.req("GET", "/api/v1/orders/dispatch-queue?first=5");
+    const cambio = await cocina.req("POST", "/api/v1/auth/password", { body: { actual: "ClaveSegura2026", nueva: "CocinaNueva-2026" } });
     const cola = await cocina.req("GET", "/api/v1/orders/dispatch-queue?first=5");
     const rol = await admin.req("PATCH", `/api/v1/users/${nuevo.body.cuentaId}`, { body: { rol: "DUENO" } });
     const refreshTrasRol = await cocina.req("POST", "/api/v1/auth/refresh", { body: {} });
     const bloq = await admin.req("PATCH", `/api/v1/users/${nuevo.body.cuentaId}`, { body: { estado: "BLOQUEADA" } });
-    const loginBloq = await new H.Navegador("DESPACHO bloqueado").req("POST", "/api/v1/auth/login", { body: { email, password: "ClaveSegura2026" } });
+    const loginBloq = await new H.Navegador("DESPACHO bloqueado").req("POST", "/api/v1/auth/login", { body: { usuario, password: "CocinaNueva-2026" } });
     const yo = lista.body.items.find((u) => u.email === "admin@fukusuke.cl");
     const propio = await admin.req("PATCH", `/api/v1/users/${yo.cuentaId}`, { body: { estado: "BLOQUEADA" } });
-    const ok = sinHash && nuevo.status === 201 && nuevo.body.rol === "DESPACHO" && dup.status === 409 && malRol.status === 400 && cola.status === 200 &&
+    const ok = sinHash && nuevo.status === 201 && nuevo.body.rol === "DESPACHO" && nuevo.body.usuario === usuario && nuevo.body.debeCambiarClave === true &&
+      !("claveTemporal" in nuevo.body) && dup.status === 409 && dupUsuario.status === 409 && malRol.status === 400 &&
+      login.body.debeCambiarClave === true && colaAntes.status === 403 && colaAntes.body.error.code === "PASSWORD_CHANGE_REQUIRED" &&
+      cambio.status === 200 && cambio.body.debeCambiarClave === false && cola.status === 200 &&
       rol.status === 200 && rol.body.rol === "DUENO" && refreshTrasRol.status === 401 && bloq.body.estado === "BLOQUEADA" && loginBloq.status === 403 && propio.status === 409;
-    H.registrar("T15", "Mantenedor de usuarios del personal (RF10/CU2, S27–S29)",
-      "listar 200 sin hashes; crear 201 (correo repetido 409, rol CLIENTE 400); el nuevo DESPACHO entra a la cola; cambio de rol revoca sesión; BLOQUEADA impide login (403); ADMIN no se deshabilita a sí mismo (409)",
-      `${lista.status}; ${nuevo.status} (${dup.status}, ${malRol.status}); cola ${cola.status}; rol ${rol.body.rol}, refresh ${refreshTrasRol.status}; ${bloq.body.estado}, login ${loginBloq.status}; propio ${propio.status}`, ok);
+    H.registrar("T15", "Mantenedor de usuarios del personal (RF10/CU2, S27–S29, S33)",
+      "listar 200 sin hashes y con nombre de usuario; crear 201 con contraseña temporal (correo o usuario repetido 409, rol CLIENTE 400); entra con su usuario pero la cola responde 403 PASSWORD_CHANGE_REQUIRED hasta cambiar la clave (200) y luego 200; cambio de rol revoca sesión; BLOQUEADA impide login (403); ADMIN no se deshabilita a sí mismo (409)",
+      `${lista.status}; ${nuevo.status} @${nuevo.body.usuario} temporal=${nuevo.body.debeCambiarClave} (${dup.status}, ${dupUsuario.status}, ${malRol.status}); cola ${colaAntes.status} ${colaAntes.body.error && colaAntes.body.error.code} → cambio ${cambio.status} → cola ${cola.status}; rol ${rol.body.rol}, refresh ${refreshTrasRol.status}; ${bloq.body.estado}, login ${loginBloq.status}; propio ${propio.status}`, ok);
+    assert.ok(ok);
+  });
+
+  it("T19 — cuentas por rol (cliente, trabajador, jefe): usuario y contraseña en la BD, permisos del rol, clave temporal, restablecer y sesión única", async () => {
+    const ts = Date.now();
+    const usuario = `jefe${ts}`.slice(0, 30);
+    // el ADMIN crea al jefe sin escribir contraseña: el sistema genera una temporal y la muestra una sola vez
+    const creado = await admin.req("POST", "/api/v1/users", { body: { nombre: "Jefe de Prueba", email: `jefe.${ts}@fukusuke.cl`, usuario, rol: "DUENO" } });
+    const temporal = creado.body.claveTemporal;
+    const fila = (await (await H.db()).query("SELECT usuario, rol, password_hash, debe_cambiar_clave FROM fk_auth.cuentas WHERE usuario = ?", [usuario]))[0][0];
+    const guardadaConHash = !!fila && /^\$2[aby]\$12\$/.test(fila.password_hash) && !fila.password_hash.includes(temporal) && fila.debe_cambiar_clave === 1;
+    const jefe = new H.Navegador("JEFE (DUENO)");
+    const login = await jefe.login(usuario, temporal);
+    const meTemporal = await jefe.req("GET", "/api/v1/auth/me");
+    const reporteAntes = await jefe.req("GET", "/api/v1/reports/sales?desde=2026-11-01&hasta=2026-11-02");
+    const conUsuario = await jefe.req("POST", "/api/v1/auth/password", { body: { actual: temporal, nueva: `${usuario}-2026xx` } });
+    const cambio = await jefe.req("POST", "/api/v1/auth/password", { body: { actual: temporal, nueva: "JefeSeguro-2026" } });
+    const me = await jefe.req("GET", "/api/v1/auth/me");
+    const reporte = await jefe.req("GET", "/api/v1/reports/sales?desde=2026-11-01&hasta=2026-11-02");
+    const bitacora = await jefe.req("GET", "/api/v1/audit?size=1");
+    const usuarios = await jefe.req("GET", "/api/v1/users");
+    const productos = await jefe.req("POST", "/api/v1/products", { body: { nombre: "No debería", descripcion: "x", categoriaId: 1, precio: 1000, imagen: "img/gyozas.jpg", disponible: true } });
+    const rolesAdmin = await admin.req("GET", "/api/v1/roles");
+    const rolesJefe = await jefe.req("GET", "/api/v1/roles");
+    const meCliente = await clienteA.req("GET", "/api/v1/auth/me");
+    // sesión única del personal: entrar en otro equipo deja la sesión anterior sin poder renovarse
+    const otroEquipo = new H.Navegador("JEFE en otro equipo");
+    await otroEquipo.login(`jefe.${ts}@fukusuke.cl`, "JefeSeguro-2026");
+    const refreshViejo = await jefe.req("POST", "/api/v1/auth/refresh", { body: {} });
+    // restablecer contraseña (ADMIN): la anterior deja de servir y la nueva temporal exige cambio
+    const reset = await admin.req("POST", `/api/v1/users/${creado.body.cuentaId}/reset-password`, { body: {} });
+    const loginViejo = await new H.Navegador("JEFE clave vieja").req("POST", "/api/v1/auth/login", { body: { usuario, password: "JefeSeguro-2026" } });
+    const loginReset = await new H.Navegador("JEFE clave restablecida").req("POST", "/api/v1/auth/login", { body: { usuario, password: reset.body.claveTemporal } });
+    estado.jefe = { usuario, clave: reset.body.claveTemporal, cuentaId: creado.body.cuentaId };
+    const perm = (me.body.permisos || []).join(",");
+    const roles = rolesAdmin.body && rolesAdmin.body.roles ? rolesAdmin.body.roles.map((r) => `${r.rol}:${r.tipo}:${r.permisos.length}`).join(" ") : "";
+    const ok = creado.status === 201 && typeof temporal === "string" && temporal.length === 12 && guardadaConHash &&
+      login.status === 200 && login.body.usuario === usuario && login.body.debeCambiarClave === true &&
+      meTemporal.status === 200 && meTemporal.body.tipo === "JEFE" && reporteAntes.status === 403 &&
+      conUsuario.status === 400 && cambio.status === 200 && me.body.debeCambiarClave === false && perm === "bitacora.ver,reportes.descargar,reportes.ver" &&
+      reporte.status === 200 && bitacora.status === 200 && usuarios.status === 403 && productos.status === 403 &&
+      rolesAdmin.status === 200 && roles === "CLIENTE:CLIENTE:7 ADMIN:TRABAJADOR:12 DESPACHO:TRABAJADOR:2 DUENO:JEFE:3" && rolesJefe.status === 403 &&
+      meCliente.status === 200 && meCliente.body.tipo === "CLIENTE" && !meCliente.body.permisos.includes("reportes.ver") &&
+      refreshViejo.status === 401 && reset.status === 200 && reset.body.claveTemporal.length === 12 && loginViejo.status === 401 &&
+      loginReset.status === 200 && loginReset.body.debeCambiarClave === true;
+    H.registrar("T19", "Cuentas por rol con usuario y contraseña en la BD (ConviData: clave temporal, cambio obligatorio, restablecer, sesión única)",
+      "crear jefe sin clave → temporal de 12 caracteres, guardada solo como hash bcrypt; entra con su usuario; con clave temporal todo lo demás 403; nueva clave con el usuario adentro 400; tras el cambio: permisos del rol desde la BD (reportes y bitácora 200; usuarios y productos 403); roles 200 solo ADMIN; sesión única; restablecer invalida la clave anterior",
+      `crear ${creado.status} (hash ${guardadaConHash}); login ${login.status} temporal=${login.body.debeCambiarClave}; reporte ${reporteAntes.status}; clave con usuario ${conUsuario.status}; cambio ${cambio.status}; permisos ${perm}; reporte ${reporte.status}, bitácora ${bitacora.status}, usuarios ${usuarios.status}, productos ${productos.status}; roles ${rolesAdmin.status} [${roles}] / jefe ${rolesJefe.status}; me cliente ${meCliente.body.tipo}; sesión anterior refresh ${refreshViejo.status}; reset ${reset.status}, clave vieja ${loginViejo.status}, temporal ${loginReset.status}`, ok);
+    assert.ok(ok);
+  });
+
+  it("V14 — los permisos se leen de la BD: quitar un permiso al rol lo bloquea en su próxima sesión, aunque el rol siga igual", async () => {
+    const db = await H.db();
+    const jefe = new H.Navegador("JEFE (permiso quitado)");
+    await jefe.login(estado.jefe.usuario, estado.jefe.clave);
+    await jefe.req("POST", "/api/v1/auth/password", { body: { actual: estado.jefe.clave, nueva: "JefeSeguro-2027" } });
+    const url = "/api/v1/reports/sales/export?desde=2026-11-01&hasta=2026-11-02&formato=xlsx";
+    const antes = await jefe.req("GET", url, { binario: true });
+    await db.query("DELETE FROM fk_auth.rol_permisos WHERE rol = 'DUENO' AND permiso = 'reportes.descargar'");
+    let sinPermiso, refresco, devuelto, verSigue;
+    try {
+      refresco = await jefe.req("POST", "/api/v1/auth/refresh", { body: {} });
+      sinPermiso = await jefe.req("GET", url, { binario: true });
+      verSigue = await jefe.req("GET", "/api/v1/reports/sales?desde=2026-11-01&hasta=2026-11-02");
+    } finally {
+      await db.query("INSERT IGNORE INTO fk_auth.rol_permisos (rol, permiso) VALUES ('DUENO', 'reportes.descargar')");
+    }
+    await jefe.req("POST", "/api/v1/auth/refresh", { body: {} });
+    devuelto = await jefe.req("GET", url, { binario: true });
+    const ok = antes.status === 200 && refresco.status === 200 && sinPermiso.status === 403 && devuelto.status === 200 && verSigue.status === 200;
+    H.registrar("V14", "Privilegios por rol guardados en la BD (fk_auth.rol_permisos)",
+      "con el permiso 200; se borra reportes.descargar del rol DUENO → tras renovar la sesión 403 (ver reporte sigue 200); se restituye → 200",
+      `${antes.status} → sin permiso ${sinPermiso.status} (ver ${verSigue.status}) → restituido ${devuelto.status}`, ok);
     assert.ok(ok);
   });
 

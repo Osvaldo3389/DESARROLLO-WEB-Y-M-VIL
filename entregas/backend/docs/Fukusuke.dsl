@@ -9,9 +9,9 @@ workspace "Fukusuke" "Caso 19 - Fukusuke Sushi-Delivery: modelo C4 del backend i
     model {
         visitante = person "Visitante" "Persona que consulta la carta sin iniciar sesion."
         cliente = person "Cliente" "Persona registrada y verificada que hace pedidos, paga y consulta sus boletas."
-        administrador = person "Administrador" "Personal del local: carta, clientes, usuarios, depositos y anulaciones."
+        administrador = person "Administrador" "Personal del local: carta, clientes, usuarios, depositos, anulaciones y bitacora."
         despacho = person "Encargado de despacho" "Personal del local que atiende la cola de pedidos pagados."
-        dueno = person "Dueno" "Recibe el reporte de ventas por periodo."
+        dueno = person "Dueno" "Recibe el reporte de ventas por periodo (en pantalla, PDF o Excel)."
 
         servipag = softwareSystem "Servipag" "Pasarela de pagos externa. En desarrollo y pruebas se usa un simulador (sandbox/servipag)." {
             tags "SistemaExterno"
@@ -27,17 +27,17 @@ workspace "Fukusuke" "Caso 19 - Fukusuke Sushi-Delivery: modelo C4 del backend i
                 tags "Frontend"
             }
 
-            apiGateway = container "API Gateway" "Unico punto de entrada HTTPS; lista explicita de rutas R01-R31; tambien sirve el frontend." "Node.js 22 (gateway/)" {
+            apiGateway = container "API Gateway" "Unico punto de entrada HTTPS; lista explicita de rutas R01-R38; registra la bitacora; tambien sirve el frontend." "Node.js 22 (gateway/)" {
                 tags "Gateway"
 
                 // C3 - Componentes internos del API Gateway.
                 httpEntry = component "Adaptador HTTPS" "Termina TLS, asigna X-Correlation-Id, lee cookies y sirve el frontend (solo GET/HEAD)." "gateway/index.js" {
                     tags "EntradaC3"
                 }
-                routeTable = component "Tabla de rutas R01-R31" "Verbo + ruta externa -> servicio y ruta interna. Lo que no esta en la lista responde 404/405." "gateway/routes.js" {
+                routeTable = component "Tabla de rutas R01-R38" "Verbo + ruta externa -> servicio y ruta interna. Lo que no esta en la lista responde 404/405." "gateway/routes.js" {
                     tags "AplicacionC3"
                 }
-                identityFilter = component "Filtro de identidad y permisos" "Verifica JWT RS256 con la JWKS, rol por ruta y CSRF de doble envio; descarta cabeceras de identidad del navegador." "verifyUserToken + roles" {
+                identityFilter = component "Filtro de identidad y permisos" "Verifica JWT RS256 con la JWKS, el permiso que pide cada ruta (viene del JWT, leido de rol_permisos), bloquea todo salvo Mi cuenta si la contrasena es temporal, y CSRF de doble envio; descarta cabeceras de identidad del navegador." "verifyUserToken + permisos" {
                     tags "ControlC3"
                 }
                 limiter = component "Limites de la solicitud" "Rate limit por IP o usuario, tamano maximo de cuerpo, Idempotency-Key obligatoria en R06 y R10, cache de 60 s de la carta anonima." "permitir() + cache" {
@@ -49,25 +49,28 @@ workspace "Fukusuke" "Caso 19 - Fukusuke Sushi-Delivery: modelo C4 del backend i
                 gwSecrets = component "Cliente de secretos" "Obtiene por referencia los tokens gw-<servicio> y el secreto del webhook." "shared/secrets.js" {
                     tags "IntegracionC3"
                 }
+                auditBuffer = component "Registro de bitacora" "Al terminar cada solicitud que cambia datos, descarga un archivo o es rechazada (401/403/429) arma un evento sin datos personales (IP con HMAC) y lo envia por lotes a audit." "res.on(finish) + cola en memoria" {
+                    tags "IntegracionC3"
+                }
                 errorMapper = component "Traductor de errores" "Responde 503/504 y errores controlados {error:{code,message}} sin detalles internos." "errorJson()" {
                     tags "ErrorC3"
                 }
             }
 
-            authService = container "Auth Service" "Login, refresh rotativo, logout, JWKS y cuentas del personal (S27-S29)." "Node.js 22 + Express" {
+            authService = container "Auth Service" "Login con usuario o correo, refresh rotativo, logout, JWKS, cuentas del personal (S27-S29), contrasena temporal y cambio obligatorio (S33, S35), mi cuenta (S34) y roles y permisos guardados en la BD (S36)." "Node.js 22 + Express" {
                 tags "Seguridad"
 
                 // C3 - Componentes internos del Auth Service.
-                identityApi = component "API de identidad" "/login, /refresh, /logout, /.well-known/jwks.json, /users e /internal/accounts." "Express" {
+                identityApi = component "API de identidad" "/login, /refresh, /logout, /password, /me, /roles, /.well-known/jwks.json, /users (+ reset-password) e /internal/accounts." "Express" {
                     tags "EntradaC3"
                 }
-                credentialsVerifier = component "Verificador de credenciales" "bcrypt con sal; bloqueo temporal tras 5 intentos fallidos; exige correo verificado." "bcryptjs" {
+                credentialsVerifier = component "Verificador de credenciales" "Busca por nombre de usuario o correo; bcrypt con sal; bloqueo temporal tras 5 intentos fallidos; exige correo verificado; politica de la nueva contrasena." "bcryptjs" {
                     tags "ControlC3"
                 }
-                sessionManager = component "Gestor de sesiones" "Emite JWT RS256 de 15 min y refresh token rotativo (solo su hash en BD); revoca al deshabilitar o cambiar rol." "jsonwebtoken" {
+                sessionManager = component "Gestor de sesiones" "Emite JWT RS256 de 15 min con rol y permisos del rol (rol_permisos) y marca de contrasena temporal; refresh token rotativo (solo su hash en BD); sesion unica del personal; revoca al deshabilitar, cambiar rol o contrasena." "jsonwebtoken" {
                     tags "AplicacionC3"
                 }
-                identityRepo = component "Repositorio de identidades" "Cuentas, roles, estados y refresh tokens." "mysql2" {
+                identityRepo = component "Repositorio de identidades" "Tablas cuentas (usuario, correo, hash bcrypt, rol, estado, ultimo acceso, debe cambiar clave), roles, permisos, rol_permisos y refresh tokens." "mysql2" {
                     tags "PersistenciaC3"
                 }
                 authSecrets = component "Cliente de secretos" "Obtiene la clave privada de firma y la credencial de su base de datos." "shared/secrets.js" {
@@ -117,15 +120,19 @@ workspace "Fukusuke" "Caso 19 - Fukusuke Sushi-Delivery: modelo C4 del backend i
                 tags "Privado"
             }
 
-            payments = container "payments" "Inicio de pago idempotente, aviso firmado del proveedor, depositos, cajero virtual y boletas (S10-S14)." "Node.js 22 + Express" {
+            payments = container "payments" "Inicio de pago idempotente, aviso firmado del proveedor, depositos, cajero virtual y boletas, tambien en PDF (S10-S14, S32)." "Node.js 22 + Express + pdfkit" {
                 tags "Privado"
             }
 
-            analytics = container "analytics" "Reporte de ventas por periodo sin datos personales (S19)." "Node.js 22 + Express" {
+            analytics = container "analytics" "Reporte de ventas por periodo sin datos personales (S19) y su descarga en PDF o Excel (S30)." "Node.js 22 + Express + pdfkit + exceljs" {
                 tags "Analitica"
             }
 
-            dbAuth = container "Datos de identidad" "Esquema fk_auth (usuario propio de auth)." "MySQL 8 / MariaDB 10.4" {
+            audit = container "audit" "Bitacora de acciones (trazabilidad): recibe los eventos del gateway y los muestra al ADMIN con filtros (S31)." "Node.js 22 + Express" {
+                tags "Analitica"
+            }
+
+            dbAuth = container "Datos de identidad" "Esquema fk_auth (usuario propio de auth): cuentas con usuario y hash bcrypt, roles, permisos y rol_permisos." "MySQL 8 / MariaDB 10.4" {
                 tags "BaseDatos"
             }
             dbInventory = container "Datos de inventario" "Esquema fk_inventory." "MySQL 8 / MariaDB 10.4" {
@@ -140,7 +147,10 @@ workspace "Fukusuke" "Caso 19 - Fukusuke Sushi-Delivery: modelo C4 del backend i
             dbPayments = container "Datos de pagos" "Esquema fk_payments." "MySQL 8 / MariaDB 10.4" {
                 tags "BaseDatos"
             }
-            dbAnalytics = container "Datos de analitica" "Esquema fk_analytics (sin datos personales)." "MySQL 8 / MariaDB 10.4" {
+            dbAnalytics = container "Datos de analitica" "Base fk_analytics: un documento por evento de venta (sin datos personales); el reporte se calcula con agregaciones." "MongoDB 8 / 9" {
+                tags "BaseDatos"
+            }
+            dbAudit = container "Datos de bitacora" "Base fk_auditoria: un documento por accion (ruta, resultado, actor id y rol, IP con HMAC); indice TTL de 180 dias." "MongoDB 8 / 9" {
                 tags "BaseDatos"
             }
 
@@ -197,7 +207,8 @@ workspace "Fukusuke" "Caso 19 - Fukusuke Sushi-Delivery: modelo C4 del backend i
         sistema.apiGateway -> sistema.orders "Enruta operaciones de pedidos" "HTTP/JSON + token de servicio"
         sistema.apiGateway -> sistema.clients "Enruta registro, perfil y mantenedor de clientes" "HTTP/JSON + token de servicio"
         sistema.apiGateway -> sistema.payments "Enruta pagos, avisos del proveedor y boletas" "HTTP/JSON + token de servicio"
-        sistema.apiGateway -> sistema.analytics "Enruta el reporte de ventas" "HTTP/JSON + token de servicio"
+        sistema.apiGateway -> sistema.analytics "Enruta el reporte de ventas y su descarga" "HTTP/JSON + token de servicio"
+        sistema.apiGateway -> sistema.audit "Envia la bitacora por lotes y enruta su consulta" "HTTP/JSON + token de servicio"
         sistema.apiGateway -> sistema.graphqlGateway "Enruta POST /graphql" "HTTP/GraphQL + token de servicio"
         sistema.apiGateway -> sistema.secretManager "Obtiene sus tokens de servicio" "Docker secrets / Vault"
         sistema.authService -> sistema.secretManager "Obtiene la clave de firma y su credencial de BD" "Docker secrets / Vault"
@@ -206,6 +217,7 @@ workspace "Fukusuke" "Caso 19 - Fukusuke Sushi-Delivery: modelo C4 del backend i
         sistema.clients -> sistema.secretManager "Obtiene sus credenciales y claves de cifrado" "Docker secrets / Vault"
         sistema.payments -> sistema.secretManager "Obtiene la clave del comercio y su credencial de BD" "Docker secrets / Vault"
         sistema.analytics -> sistema.secretManager "Obtiene su credencial de BD" "Docker secrets / Vault"
+        sistema.audit -> sistema.secretManager "Obtiene su credencial de BD" "Docker secrets / Vault"
         sistema.graphqlGateway -> sistema.secretManager "Obtiene sus tokens de lectura" "Docker secrets / Vault"
         sistema.orders -> sistema.inventory "Consulta precio y disponibilidad" "HTTP/JSON"
         sistema.orders -> sistema.clients "Obtiene la direccion de entrega" "HTTP/JSON"
@@ -217,12 +229,13 @@ workspace "Fukusuke" "Caso 19 - Fukusuke Sushi-Delivery: modelo C4 del backend i
         sistema.clients -> correo "Envia el enlace de verificacion" "HTTPS"
         sistema.payments -> correo "Envia la boleta (RF8)" "HTTPS"
         sistema.clients -> sistema.authService "Crea y actualiza cuentas de clientes" "HTTP/JSON"
-        sistema.authService -> sistema.dbAuth "Lee y escribe cuentas y sesiones" "SQL (usuario propio)"
+        sistema.authService -> sistema.dbAuth "Lee y escribe cuentas, roles, permisos y sesiones" "SQL (usuario propio)"
         sistema.inventory -> sistema.dbInventory "Lee y escribe la carta" "SQL (usuario propio)"
         sistema.orders -> sistema.dbOrders "Lee y escribe pedidos y claves de idempotencia" "SQL (usuario propio)"
         sistema.clients -> sistema.dbClients "Lee y escribe perfiles y direcciones" "SQL (usuario propio)"
         sistema.payments -> sistema.dbPayments "Lee y escribe pagos y boletas" "SQL (usuario propio)"
-        sistema.analytics -> sistema.dbAnalytics "Lee y escribe agregados de ventas" "SQL (usuario propio)"
+        sistema.analytics -> sistema.dbAnalytics "Guarda eventos de venta y calcula el reporte" "MongoDB (usuario propio, readWrite)"
+        sistema.audit -> sistema.dbAudit "Guarda y consulta eventos de la bitacora" "MongoDB (usuario propio, readWrite)"
         sistema.graphqlGateway -> sistema.orders "Consulta pedidos y la cola autorizados" "HTTP/JSON"
         sistema.graphqlGateway -> sistema.inventory "Consulta productos (un lote por pedido)" "HTTP/JSON"
         sistema.graphqlGateway -> sistema.payments "Consulta el estado del pago y la boleta" "HTTP/JSON"
@@ -245,6 +258,9 @@ workspace "Fukusuke" "Caso 19 - Fukusuke Sushi-Delivery: modelo C4 del backend i
         sistema.apiGateway.routeDispatcher -> sistema.analytics "Reenvia el reporte" "HTTP/JSON"
         sistema.apiGateway.routeDispatcher -> sistema.graphqlGateway "Reenvia operaciones GraphQL registradas" "HTTP/GraphQL"
         sistema.apiGateway.routeDispatcher -> sistema.apiGateway.errorMapper "Informa timeout o destino caido"
+        sistema.apiGateway.routeDispatcher -> sistema.apiGateway.auditBuffer "Informa ruta, estado y actor al terminar"
+        sistema.apiGateway.identityFilter -> sistema.apiGateway.auditBuffer "Informa rechazos 401/403"
+        sistema.apiGateway.auditBuffer -> sistema.audit "Envia eventos por lotes (POST /internal/events)" "HTTP/JSON + token de servicio"
         sistema.apiGateway.identityFilter -> sistema.apiGateway.errorMapper "Informa rechazo 401/403"
         sistema.apiGateway.errorMapper -> sistema.frontend "Devuelve error controlado" "HTTPS"
 
@@ -345,17 +361,21 @@ workspace "Fukusuke" "Caso 19 - Fukusuke Sushi-Delivery: modelo C4 del backend i
                         containerInstance sistema.clients
                         containerInstance sistema.payments
                         containerInstance sistema.analytics
+                        containerInstance sistema.audit
                     }
                 }
                 data = deploymentNode "Red data" "internal: true; solo servicios con credencial propia." "Red Docker" {
                     tags "ZonaDatos"
-                    mysql = deploymentNode "mysql" "Un esquema y un usuario por servicio; volumen mysql-data." "mysql:8.0" {
+                    mysql = deploymentNode "mysql" "Un esquema y un usuario por servicio; volumen mysql-data." "mysql:8.4" {
                         containerInstance sistema.dbAuth
                         containerInstance sistema.dbInventory
                         containerInstance sistema.dbOrders
                         containerInstance sistema.dbClients
                         containerInstance sistema.dbPayments
+                    }
+                    mongo = deploymentNode "mongo" "Una base y un usuario por servicio (readWrite solo en su base); volumen mongo-data." "mongo:8.0" {
                         containerInstance sistema.dbAnalytics
+                        containerInstance sistema.dbAudit
                     }
                 }
                 secretos = deploymentNode "Docker secrets" "Montados por servicio en /run/secrets (Vault + AppRole opcional)." "Docker secrets" {
@@ -374,14 +394,14 @@ workspace "Fukusuke" "Caso 19 - Fukusuke Sushi-Delivery: modelo C4 del backend i
         // DESARROLLO LOCAL: Windows + XAMPP, sin Docker (instalar.bat / iniciar.bat).
         // Todos los procesos escuchan solo en 127.0.0.1; la separacion es por credenciales, no por red.
         local = deploymentEnvironment "Desarrollo_Local" {
-            pc = deploymentNode "PC del equipo" "Windows con Node.js 22 y XAMPP." "Windows 10/11" {
+            pc = deploymentNode "PC del equipo" "Windows con Node.js 22+, XAMPP y MongoDB." "Windows 10/11" {
                 tags "ZonaLocal"
                 navegadorLocal = infrastructureNode "Navegador" "Abre https://localhost:8443." "Chrome / Edge / Opera"
                 gwLocal = deploymentNode "Proceso gateway" "127.0.0.1:8443; sirve la pagina v1.1 de la carpeta web/." "Node.js 22 (scripts/start.js)" {
                     containerInstance sistema.apiGateway
                     containerInstance sistema.frontend
                 }
-                procesos = deploymentNode "Procesos privados" "auth 8086, inventory 8081, orders 8082, clients 8083, payments 8084, analytics 8085, graphql 4000 (solo 127.0.0.1)." "Node.js 22" {
+                procesos = deploymentNode "Procesos privados" "auth 8086, inventory 8081, orders 8082, clients 8083, payments 8084, analytics 8085, audit 8087, graphql 4000 (solo 127.0.0.1)." "Node.js 22" {
                     containerInstance sistema.authService
                     containerInstance sistema.graphqlGateway
                     containerInstance sistema.inventory
@@ -389,6 +409,7 @@ workspace "Fukusuke" "Caso 19 - Fukusuke Sushi-Delivery: modelo C4 del backend i
                     containerInstance sistema.clients
                     containerInstance sistema.payments
                     containerInstance sistema.analytics
+                    containerInstance sistema.audit
                 }
                 xampp = deploymentNode "MariaDB de XAMPP" "127.0.0.1:3306; esquemas fk_* con un usuario por servicio (npm run setup)." "MariaDB 10.4 (XAMPP)" {
                     containerInstance sistema.dbAuth
@@ -396,7 +417,10 @@ workspace "Fukusuke" "Caso 19 - Fukusuke Sushi-Delivery: modelo C4 del backend i
                     containerInstance sistema.dbOrders
                     containerInstance sistema.dbClients
                     containerInstance sistema.dbPayments
+                }
+                mongoLocal = deploymentNode "MongoDB Server" "127.0.0.1:27017; servicio de Windows; bases fk_analytics y fk_auditoria con un usuario por servicio (npm run setup); se revisan con MongoDB Compass." "MongoDB Community 9.0" {
                     containerInstance sistema.dbAnalytics
+                    containerInstance sistema.dbAudit
                 }
                 carpetaSecretos = deploymentNode "Carpeta secrets/" "Generada por npm run setup; ignorada por git." "SecretProvider file" {
                     containerInstance sistema.secretManager
@@ -629,6 +653,20 @@ workspace "Fukusuke" "Caso 19 - Fukusuke Sushi-Delivery: modelo C4 del backend i
             autoLayout lr
         }
 
+        dynamic sistema "D_F05_Bitacora" "Prueba T18: el pedido queda en la bitacora y un rechazo 403 tambien, sin datos personales." {
+            title "F05 - Bitacora de acciones (T18)"
+            1: cliente -> sistema.frontend "Confirma el pedido (P04)"
+            2: sistema.frontend -> sistema.apiGateway "POST /api/v1/orders (R06)" "HTTPS"
+            3: sistema.apiGateway -> sistema.orders "Crea el pedido" "HTTP/JSON"
+            4: sistema.orders -> sistema.apiGateway "201 pedido creado" "HTTP/JSON"
+            5: sistema.apiGateway -> sistema.audit "Lote de eventos: R06 201 OK, actor CLIENTE, IP con HMAC" "HTTP/JSON + token de servicio"
+            6: sistema.audit -> sistema.dbAudit "Inserta los eventos (TTL 180 dias)" "MongoDB (usuario propio, readWrite)"
+            7: administrador -> sistema.frontend "Abre Panel admin -> Bitacora"
+            8: sistema.frontend -> sistema.apiGateway "GET /api/v1/audit?ruta=R06 (R32)" "HTTPS"
+            9: sistema.apiGateway -> sistema.audit "Consulta con filtros (solo ADMIN)" "HTTP/JSON + token de servicio"
+            autoLayout lr
+        }
+
         // VISTAS DE DESPLIEGUE.
         deployment sistema pruebas "DEP_Pruebas_Docker" "docker compose: redes edge, backend, data y proveedores." {
             title "Despliegue - Pruebas integradas (docker compose)"
@@ -636,8 +674,8 @@ workspace "Fukusuke" "Caso 19 - Fukusuke Sushi-Delivery: modelo C4 del backend i
             autoLayout lr
         }
 
-        deployment sistema local "DEP_Local_XAMPP" "Windows + XAMPP: como se ejecuta en el PC del equipo." {
-            title "Despliegue - Desarrollo local (Windows + XAMPP)"
+        deployment sistema local "DEP_Local_XAMPP" "Windows + XAMPP + MongoDB: como se ejecuta en el PC del equipo." {
+            title "Despliegue - Desarrollo local (Windows + XAMPP + MongoDB)"
             include *
             autoLayout lr
         }
