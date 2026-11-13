@@ -28,7 +28,7 @@ enum MetodoPago { SERVIPAG DEPOSITO }
 
 const OPERACIONES = {
   ResumenPedido: {
-    roles: ["CLIENTE", "ADMIN"],
+    permiso: "pedidos.ver",
     query: `query ResumenPedido($pedidoId: ID!) {
   resumenPedido(pedidoId: $pedidoId) {
     pedidoId estado total creadoEn
@@ -38,7 +38,7 @@ const OPERACIONES = {
 }`,
   },
   ColaDespacho: {
-    roles: ["DESPACHO", "ADMIN"],
+    permiso: "despacho.gestionar",
     query: `query ColaDespacho($first: Int, $after: String) {
   colaDespacho(first: $first, after: $after) {
     hasNextPage endCursor

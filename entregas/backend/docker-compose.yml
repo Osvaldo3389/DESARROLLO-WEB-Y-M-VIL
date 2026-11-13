@@ -75,7 +75,7 @@ services:
       COBERTURA_COMUNAS: ${COBERTURA_COMUNAS:-Maipú}
       OUTBOX_INTERVAL_MS: ${OUTBOX_INTERVAL_MS:-30000}
       SECRET_PROVIDER: ${SECRET_PROVIDER:-file}
-    secrets: [auth-jwt-private-key, gw-auth-token, clients-auth-token, db-auth]
+    secrets: [auth-jwt-private-key, gw-auth-token, clients-auth-token, mail-api-key-auth, db-auth]
     networks: [backend, data]
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8086/health || exit 1"]
@@ -320,7 +320,7 @@ services:
     environment:
       SERVICE_NAME: mail-sandbox
       PORT: "8025"
-    secrets: [mail-api-key-clients, mail-api-key-payments]
+    secrets: [mail-api-key-clients, mail-api-key-payments, mail-api-key-auth]
     ports: ["8025:8025"]
     networks: [proveedores]
 
@@ -366,6 +366,7 @@ secrets:   # se generan con: npm run secrets   (carpeta ./secrets, ignorada por 
   gw-inventory-token: { file: ./secrets/gw-inventory-token }
   gw-orders-token: { file: ./secrets/gw-orders-token }
   gw-payments-token: { file: ./secrets/gw-payments-token }
+  mail-api-key-auth: { file: ./secrets/mail-api-key-auth }
   mail-api-key-clients: { file: ./secrets/mail-api-key-clients }
   mongo-analytics: { file: ./secrets/mongo-analytics }
   mongo-audit: { file: ./secrets/mongo-audit }

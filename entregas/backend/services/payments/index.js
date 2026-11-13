@@ -5,18 +5,18 @@ const express = require("express");
 const { createApp, finish, listen, h } = require("../../shared/service");
 const { createSecretProvider } = require("../../shared/secrets");
 const { createPool, tx } = require("../../shared/db");
-const { serviceAuth, allowCallers, createJwks, userContext, requireUser, safeEqual } = require("../../shared/auth");
+const { serviceAuth, allowCallers, createJwks, userContext, safeEqual, requirePermiso } = require("../../shared/auth");
 const { callService } = require("../../shared/http");
 const { E } = require("../../shared/errors");
 const log = require("../../shared/log");
 const V = require("../../shared/validate");
 const { sha256 } = require("../../shared/cifrado");
 const D = require("../../shared/documentos");
+const { crearCorreo, html } = require("../../shared/correo");
 
 const ORDERS = process.env.ORDERS_URL || "http://orders:8082";
 const CLIENTS = process.env.CLIENTS_URL || "http://clients:8083";
 const SERVIPAG = process.env.SERVIPAG_URL || "http://servipag-sandbox:8090";
-const MAIL = process.env.MAIL_URL || "http://mail-sandbox:8025";
 const PUBLIC_URL = process.env.PUBLIC_URL || "https://localhost";
 const TOLERANCIA_SEG = 300;
 const iso = (v) => (v ? new Date(String(v).replace(" ", "T") + "Z").toISOString() : null);
@@ -37,7 +37,7 @@ async function main() {
   const cliToken = await secrets.obtener("payments-clients-token");
   const servipagKey = await secrets.obtener("servipag-api-key");
   const webhookSecret = await secrets.obtener("servipag-webhook-secret");
-  const mailKey = await secrets.obtener("mail-api-key-payments");
+  const correo = await crearCorreo(secrets, { refSandbox: "mail-api-key-payments" });
   const tokens = [
     { caller: "gateway", value: await secrets.obtener("gw-payments-token") },
     { caller: "graphql", value: await secrets.obtener("gql-payments-read") },
@@ -97,10 +97,12 @@ async function main() {
     (async () => {
       const c = await callService(`${CLIENTS}/internal/clients/${boleta.pago.cliente_id}/contacto`, { token: cliToken });
       if (c.status !== 200) return;
-      const lineas = boleta.items.map((i) => `${i.cantidad} x ${i.nombre} = $${i.subtotal}`).join("\n");
-      const r = await callService(`${MAIL}/api/send`, { method: "POST", token: mailKey, body: { to: c.body.email,
-        subject: `Boleta ${boleta.folio} — Fukusuke Sushi-Delivery`, text: `Hola ${c.body.nombre}, gracias por tu compra.\n${lineas}\nTotal: $${boleta.pago.monto}\nCajero Virtual 01` } });
-      if (r.status === 202) await pool.query("UPDATE boletas SET enviada_por_correo = 1 WHERE folio = ?", [boleta.folio]);
+      const lineas = boleta.items.map((i) => `${i.cantidad} x ${i.nombre} = $${i.subtotal}`);
+      const r = await correo.enviar({ to: c.body.email, subject: `Boleta ${boleta.folio} — Fukusuke Sushi-Delivery`,
+        text: `Hola ${c.body.nombre}, gracias por tu compra.\n${lineas.join("\n")}\nTotal: $${boleta.pago.monto}\nCajero Virtual 01`,
+        html: html(`Boleta ${boleta.folio}`, [`Hola ${c.body.nombre}, gracias por tu compra.`, ...lineas, `Total: $${boleta.pago.monto}`,
+          "Cajero Virtual 01. También puedes descargarla en PDF desde la página (Mis pedidos → Boleta)."]) });
+      if (r.ok) await pool.query("UPDATE boletas SET enviada_por_correo = 1 WHERE folio = ?", [boleta.folio]);
     })().catch(() => log.warn("boleta no enviada por correo", { folio: boleta.folio }));
     return boleta.folio;
   }
@@ -132,7 +134,7 @@ async function main() {
   app.use(serviceAuth(tokens), userContext(jwks));
 
   // S10 — iniciar pago (idempotente). El monto lo entrega orders, nunca el navegador.
-  app.post("/payments", allowCallers("gateway"), requireUser("CLIENTE"), h(async (req, res) => {
+  app.post("/payments", allowCallers("gateway"), requirePermiso("pagos.pagar"), h(async (req, res) => {
     const key = req.headers["idempotency-key"];
     if (!V.isUUID(key)) throw E.badRequest("Idempotency-Key (UUID) es obligatoria");
     V.assertObject(req.body);
@@ -175,7 +177,7 @@ async function main() {
   }));
 
   // S12 — confirmación manual de depósito (ADMIN)
-  app.post("/payments/:id/confirmacion", allowCallers("gateway"), requireUser("ADMIN"), h(async (req, res) => {
+  app.post("/payments/:id/confirmacion", allowCallers("gateway"), requirePermiso("pagos.confirmar_deposito"), h(async (req, res) => {
     const id = V.requireUUID(req.params.id);
     V.assertObject(req.body);
     const { numeroOperacion, fechaDeposito } = req.body;
@@ -195,7 +197,7 @@ async function main() {
   }));
 
   // Lista de depósitos pendientes para P11 (ADMIN)
-  app.get("/payments/pendientes", allowCallers("gateway"), requireUser("ADMIN"), h(async (req, res) => {
+  app.get("/payments/pendientes", allowCallers("gateway"), requirePermiso("pagos.confirmar_deposito"), h(async (req, res) => {
     const [rows] = await pool.query("SELECT pago_id, pedido_id, monto, creado_en FROM pagos WHERE metodo = 'DEPOSITO' AND estado = 'PENDIENTE' ORDER BY creado_en LIMIT 50");
     res.json(rows.map((r) => ({ pagoId: r.pago_id, pedidoId: r.pedido_id, monto: r.monto, referencia: r.pago_id.slice(0, 8).toUpperCase(), creadoEn: iso(r.creado_en) })));
   }));
@@ -204,7 +206,7 @@ async function main() {
     items: typeof b.items === "string" ? JSON.parse(b.items) : b.items, total: b.monto_total, metodoPago: b.metodo });
 
   // S13 — boleta (dueño o ADMIN)
-  app.get("/payments/:id/boleta", allowCallers("gateway"), requireUser("CLIENTE", "ADMIN"), h(async (req, res) => {
+  app.get("/payments/:id/boleta", allowCallers("gateway"), requirePermiso("boletas.ver"), h(async (req, res) => {
     const id = V.requireUUID(req.params.id);
     const [[pago]] = await pool.query("SELECT * FROM pagos WHERE pago_id = ?", [id]);
     if (!pago || (req.user.rol === "CLIENTE" && pago.cliente_id !== req.user.sub)) throw E.notFound("Pago no encontrado");
@@ -214,7 +216,7 @@ async function main() {
   }));
 
   // S32 — la misma boleta en PDF (dueño o ADMIN), como la descarga de documentos de ConviData
-  app.get("/payments/:id/boleta/pdf", allowCallers("gateway"), requireUser("CLIENTE", "ADMIN"), h(async (req, res) => {
+  app.get("/payments/:id/boleta/pdf", allowCallers("gateway"), requirePermiso("boletas.ver"), h(async (req, res) => {
     const id = V.requireUUID(req.params.id);
     const [[pago]] = await pool.query("SELECT * FROM pagos WHERE pago_id = ?", [id]);
     if (!pago || (req.user.rol === "CLIENTE" && pago.cliente_id !== req.user.sub)) throw E.notFound("Pago no encontrado");
@@ -237,7 +239,7 @@ async function main() {
   }));
 
   // Interno (graphql, solo lectura): estado de pago de un pedido, con verificación de propiedad
-  app.get("/internal/payments/by-order/:pedidoId", allowCallers("graphql"), requireUser("CLIENTE", "ADMIN"), h(async (req, res) => {
+  app.get("/internal/payments/by-order/:pedidoId", allowCallers("graphql"), requirePermiso("pedidos.ver"), h(async (req, res) => {
     const pedidoId = V.requireUUID(req.params.pedidoId, "pedidoId");
     const [rows] = await pool.query("SELECT p.*, b.folio FROM pagos p LEFT JOIN boletas b ON b.pago_id = p.pago_id WHERE p.pedido_id = ? ORDER BY (p.estado='APROBADO') DESC, p.creado_en DESC LIMIT 1", [pedidoId]);
     const p = rows[0];

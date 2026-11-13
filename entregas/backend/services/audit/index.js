@@ -8,7 +8,7 @@ process.env.SERVICE_NAME = process.env.SERVICE_NAME || "audit";
 const { createApp, finish, listen, h } = require("../../shared/service");
 const { createSecretProvider } = require("../../shared/secrets");
 const { conectarMongo } = require("../../shared/mongo");
-const { serviceAuth, allowCallers, createJwks, userContext, requireUser } = require("../../shared/auth");
+const { serviceAuth, allowCallers, createJwks, userContext, requirePermiso } = require("../../shared/auth");
 const { E } = require("../../shared/errors");
 const V = require("../../shared/validate");
 
@@ -57,7 +57,7 @@ async function main() {
   }));
 
   // S31 — consultar la bitácora (ADMIN y el jefe/DUENO). Filtros: desde/hasta (AAAA-MM-DD), ruta, actorId, resultado.
-  app.get("/audit", allowCallers("gateway"), requireUser("ADMIN", "DUENO"), h(async (req, res) => {
+  app.get("/audit", allowCallers("gateway"), requirePermiso("bitacora.ver"), h(async (req, res) => {
     const q = req.query;
     const filtro = {};
     if (q.desde || q.hasta) {

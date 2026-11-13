@@ -71,6 +71,13 @@ async function main() {
   paso("Roles y permisos desde la BD (R38): el cliente no ve la bitácora", roles.status === 200 && roles.body.roles.length === 4 && clienteBitacora.status === 403,
     `${resumenRoles}; cliente → bitácora ${clienteBitacora.status}`);
 
+  const enCurso = await admin.req("GET", "/api/v1/orders?estado=en_curso&size=50");
+  const mio = enCurso.body && enCurso.body.items ? enCurso.body.items.find((p) => p.pedidoId === ped.body.pedidoId) : null;
+  const clientes = await admin.req("GET", "/api/v1/clients?size=5");
+  const clienteNoLista = await cliente.req("GET", "/api/v1/orders");
+  paso("Pedidos en curso (R39) y lista de clientes (R24) para el personal", enCurso.status === 200 && !!mio && !!mio.cliente && clientes.status === 200 && clienteNoLista.status === 403,
+    `${enCurso.body ? enCurso.body.total : 0} en curso (el nuevo: ${mio ? `${mio.estado}, ${mio.cliente}` : "no aparece"}); clientes ${clientes.body ? clientes.body.total : 0}; cliente → lista 403: ${clienteNoLista.status === 403}`);
+
   const ventas = await (await H.mongo("fk_analytics")).collection("eventos").countDocuments();
   const bitacora = await (await H.mongo("fk_auditoria")).collection("eventos").countDocuments();
   paso("MongoDB listo para Compass", ventas > 0 && bitacora > 0, `fk_analytics.eventos: ${ventas} · fk_auditoria.eventos: ${bitacora}`);
@@ -79,6 +86,8 @@ async function main() {
 
   const fallas = resultados.filter((x) => !x).length;
   console.log(`\n${fallas ? `✖ ${fallas} paso(s) fallaron` : "✔ Todo OK"} (${resultados.length - fallas}/${resultados.length}).`);
+  const resend = require("fs").existsSync(require("path").join(require("path").resolve(process.env.SECRETS_DIR || require("path").join(__dirname, "..", "secrets")), "resend-api-key"));
+  console.log(resend ? "Correos: salen por Resend a la bandeja real (como ConviData)." : "Correos: bandeja de prueba http://localhost:8025 (para correos reales: configurar-correo.bat).");
   console.log("MongoDB Compass: conéctate a mongodb://localhost:27017 y abre fk_analytics → eventos y fk_auditoria → eventos.");
   process.exit(fallas ? 1 : 0);
 }

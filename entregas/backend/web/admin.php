@@ -38,22 +38,22 @@
         <div class="container">
             <div class="seccion-titulo">
                 <h2>Panel de administración</h2>
-                <p>Mantenedores de productos, clientes y usuarios; depósitos, registro presencial, pedidos, reporte de ventas y bitácora.</p>
+                <p>Ves las pestañas que permite tu rol: los permisos se guardan en la base de datos (pestaña Roles y permisos).</p>
             </div>
             <div id="aviso-admin" class="alerta-radio mb-3 d-none"></div>
             <ul class="nav nav-pills mb-4 flex-wrap" role="tablist">
-                <li class="nav-item solo-admin"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tab-productos" type="button">Productos</button></li>
-                <li class="nav-item solo-admin"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-depositos" type="button">Depósitos</button></li>
-                <li class="nav-item solo-admin"><button class="nav-link" id="btn-tab-clientes" data-bs-toggle="pill" data-bs-target="#tab-clientes" type="button">Clientes</button></li>
-                <li class="nav-item solo-admin"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-presencial" type="button">Registro presencial</button></li>
-                <li class="nav-item solo-admin"><button class="nav-link" id="btn-tab-usuarios" data-bs-toggle="pill" data-bs-target="#tab-usuarios" type="button">Usuarios</button></li>
-                <li class="nav-item solo-admin"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-pedidos" type="button">Pedidos</button></li>
-                <li class="nav-item"><button class="nav-link" id="btn-tab-reporte" data-bs-toggle="pill" data-bs-target="#tab-reporte" type="button">Reporte de ventas</button></li>
-                <li class="nav-item"><button class="nav-link" id="btn-tab-bitacora" data-bs-toggle="pill" data-bs-target="#tab-bitacora" type="button">Bitácora</button></li>
-                <li class="nav-item solo-admin"><button class="nav-link" id="btn-tab-roles" data-bs-toggle="pill" data-bs-target="#tab-roles" type="button">Roles y permisos</button></li>
+                <li class="nav-item" data-permiso="pedidos.listar"><button class="nav-link" id="btn-tab-pedidos" data-bs-toggle="pill" data-bs-target="#tab-pedidos" type="button">Pedidos en curso</button></li>
+                <li class="nav-item" data-permiso="productos.administrar"><button class="nav-link" id="btn-tab-productos" data-bs-toggle="pill" data-bs-target="#tab-productos" type="button">Productos</button></li>
+                <li class="nav-item" data-permiso="pagos.confirmar_deposito"><button class="nav-link" id="btn-tab-depositos" data-bs-toggle="pill" data-bs-target="#tab-depositos" type="button">Depósitos</button></li>
+                <li class="nav-item" data-permiso="clientes.ver"><button class="nav-link" id="btn-tab-clientes" data-bs-toggle="pill" data-bs-target="#tab-clientes" type="button">Clientes</button></li>
+                <li class="nav-item" data-permiso="clientes.administrar"><button class="nav-link" id="btn-tab-presencial" data-bs-toggle="pill" data-bs-target="#tab-presencial" type="button">Registro presencial</button></li>
+                <li class="nav-item" data-permiso="usuarios.administrar"><button class="nav-link" id="btn-tab-usuarios" data-bs-toggle="pill" data-bs-target="#tab-usuarios" type="button">Usuarios</button></li>
+                <li class="nav-item" data-permiso="reportes.ver"><button class="nav-link" id="btn-tab-reporte" data-bs-toggle="pill" data-bs-target="#tab-reporte" type="button">Reporte de ventas</button></li>
+                <li class="nav-item" data-permiso="bitacora.ver"><button class="nav-link" id="btn-tab-bitacora" data-bs-toggle="pill" data-bs-target="#tab-bitacora" type="button">Bitácora</button></li>
+                <li class="nav-item" data-permiso="roles.administrar"><button class="nav-link" id="btn-tab-roles" data-bs-toggle="pill" data-bs-target="#tab-roles" type="button">Roles y permisos</button></li>
             </ul>
             <div class="tab-content">
-                <div class="tab-pane fade show active" id="tab-productos">
+                <div class="tab-pane fade" id="tab-productos">
                     <div class="row g-4">
                         <div class="col-lg-8">
                             <div class="table-responsive"><table class="table table-sm align-middle panel-tabla">
@@ -160,6 +160,15 @@
                     </div>
                 </div>
                 <div class="tab-pane fade" id="tab-pedidos">
+                    <div class="d-flex flex-wrap gap-2 mb-3 align-items-end">
+                        <div><label class="form-label small mb-0" for="ped-estado">Mostrar</label>
+                            <select class="form-select" id="ped-estado" onchange="cargarPedidos(1)">
+                                <option value="en_curso">En curso (pagados, en preparación y en camino)</option><option value="PENDIENTE_PAGO">Esperando pago</option>
+                                <option value="ENTREGADO">Entregados</option><option value="ANULADO">Anulados</option><option value="todos">Todos</option></select></div>
+                        <button class="btn btn-outline-dark" type="button" onclick="cargarPedidos(1)">Actualizar</button>
+                    </div>
+                    <div id="lista-pedidos" class="mb-4"></div>
+                    <h6>Buscar un pedido por su ID</h6>
                     <form class="d-flex gap-2 mb-3" style="max-width:560px" onsubmit="return buscarPedido(event)">
                         <input class="form-control" id="bp-id" placeholder="ID del pedido" required>
                         <button class="btn-principal" style="color:#fff;">Buscar</button>
@@ -177,7 +186,7 @@
                     <div id="reporte"></div>
                 </div>
                 <div class="tab-pane fade" id="tab-roles">
-                    <p class="small text-muted">Lo que puede hacer cada rol. Se guarda en MySQL (<code>fk_auth.roles</code>, <code>fk_auth.permisos</code> y <code>fk_auth.rol_permisos</code>): al iniciar o renovar la sesión el Auth Service pone los permisos del rol en el token y el API Gateway revisa el permiso de cada ruta; además cada servicio vuelve a revisar el rol. Si se quita un permiso en la base, ese rol lo pierde en su próxima renovación de sesión (máx. 15 min).</p>
+                    <p class="small text-muted">Lo que puede hacer cada rol. Se guarda en MySQL (<code>fk_auth.roles</code>, <code>fk_auth.permisos</code> y <code>fk_auth.rol_permisos</code>): al iniciar o renovar la sesión el Auth Service pone los permisos del rol en el token, y el API Gateway y cada servicio los exigen. Marca o desmarca y presiona <strong>Guardar</strong> en la columna del rol: rige desde la próxima renovación de sesión de esas cuentas (máx. 15 min). Solo puedes dar o quitar permisos que tú mismo tienes; al rol Cliente no se le pueden dar permisos del personal, y el rol Administrador siempre conserva usuarios y privilegios. Cada cambio queda en la bitácora.</p>
                     <div id="tabla-roles"></div>
                 </div>
                 <div class="tab-pane fade" id="tab-bitacora">
@@ -216,6 +225,7 @@
         function mostrarAviso(t, error) {
             aviso.classList.remove("d-none");
             aviso.classList.toggle("alerta-error", !!error);
+            aviso.classList.toggle("alerta-ok", !error);
             aviso.textContent = t;
             window.scrollTo({ top: 0, behavior: "smooth" });
         }
@@ -283,10 +293,10 @@
             document.getElementById("tabla-clientes").innerHTML = r.items.length ? r.items.map(c => `<tr>
                 <td>${escapar(c.nombre)}<div class="small text-muted">${escapar(c.email)}</div></td><td>${escapar(c.run)}</td><td>${escapar(c.comuna || "")}</td>
                 <td>${ESTADOS_CLIENTE[c.estado] || escapar(c.estado)}</td>
-                <td class="text-nowrap"><button class="btn btn-sm btn-outline-dark" onclick="editarCliente('${c.clienteId}')">Editar</button>
+                <td class="text-nowrap">${permisos.includes("clientes.administrar") ? `<button class="btn btn-sm btn-outline-dark" onclick="editarCliente('${c.clienteId}')">Editar</button>
                     ${c.estado === "INACTIVO" ? `<button class="btn btn-sm btn-outline-dark" onclick="estadoCliente('${c.clienteId}', 'ACTIVO')">Habilitar</button>`
                         : `<button class="btn btn-sm btn-outline-dark" onclick="estadoCliente('${c.clienteId}', 'INACTIVO')">Deshabilitar</button>`}
-                    <button class="btn-anular" onclick="eliminarCliente('${c.clienteId}')">Eliminar datos</button></td></tr>`).join("")
+                    <button class="btn-anular" onclick="eliminarCliente('${c.clienteId}')">Eliminar datos</button>` : '<span class="small text-muted">solo lectura</span>'}</td></tr>`).join("")
                 : '<tr><td colspan="5" class="text-muted">Sin resultados.</td></tr>';
         }
         function buscarClientes(e) { if (e) e.preventDefault(); paginaCli = 1; cargarClientes().catch(err => mostrarAviso(err.message, true)); return false; }
@@ -341,15 +351,20 @@
         const fechaCorta = (f) => f ? new Date(String(f).replace(" ", "T") + (String(f).endsWith("Z") ? "" : "Z")).toLocaleString("es-CL", { dateStyle: "short", timeStyle: "short" }) : "nunca";
         async function cargarUsuarios() {
             const r = await Api.pedir("GET", "/users");
-            document.getElementById("tabla-usuarios").innerHTML = r.items.map(u => `<tr>
+            const puedo = r.rolesGestionables || Object.keys(ROLES);
+            // en "Crear usuario" solo aparecen los roles que puedo asignar (regla: solo lo que uno mismo tiene)
+            document.querySelectorAll("#nu-rol option").forEach(o => { o.disabled = !puedo.includes(o.value); });
+            const sel = document.getElementById("nu-rol");
+            if (sel.selectedOptions[0] && sel.selectedOptions[0].disabled) { const libre = [...sel.options].find(o => !o.disabled); if (libre) sel.value = libre.value; }
+            document.getElementById("tabla-usuarios").innerHTML = r.items.map(u => { const ok = puedo.includes(u.rol); return `<tr>
                 <td>${escapar(u.nombre)}<div class="small"><strong>@${escapar(u.usuario || "—")}</strong> · <span class="text-muted">${escapar(u.email)}</span></div>
                     <div class="small text-muted">Último acceso: ${fechaCorta(u.ultimoAcceso)}</div></td>
-                <td><select class="form-select form-select-sm" onchange="modificarUsuario('${u.cuentaId}', { rol: this.value })">
-                    ${Object.keys(ROLES).map(k => `<option value="${k}" ${k === u.rol ? "selected" : ""}>${ROLES[k]}</option>`).join("")}</select></td>
-                <td><div class="form-check form-switch"><input class="form-check-input" type="checkbox" ${u.estado === "ACTIVA" ? "checked" : ""}
+                <td><select class="form-select form-select-sm" ${ok ? "" : "disabled title=\"Ese rol tiene permisos que tú no tienes\""} onchange="modificarUsuario('${u.cuentaId}', { rol: this.value })">
+                    ${Object.keys(ROLES).map(k => `<option value="${k}" ${k === u.rol ? "selected" : ""} ${puedo.includes(k) ? "" : "disabled"}>${ROLES[k]}</option>`).join("")}</select></td>
+                <td><div class="form-check form-switch"><input class="form-check-input" type="checkbox" ${u.estado === "ACTIVA" ? "checked" : ""} ${ok ? "" : "disabled"}
                     onchange="modificarUsuario('${u.cuentaId}', { estado: this.checked ? 'ACTIVA' : 'BLOQUEADA' })"></div></td>
                 <td>${u.debeCambiarClave ? '<span class="badge text-bg-warning mb-1">Temporal</span><br>' : ""}
-                    <button class="btn btn-sm btn-outline-secondary" type="button" onclick="restablecerClave('${u.cuentaId}', '${(u.usuario || "").replace(/[^a-z0-9._-]/g, "")}')">Restablecer</button></td></tr>`).join("");
+                    ${ok ? `<button class="btn btn-sm btn-outline-secondary" type="button" onclick="restablecerClave('${u.cuentaId}', '${(u.usuario || "").replace(/[^a-z0-9._-]/g, "")}')">Restablecer</button>` : '<span class="small text-muted">solo lectura</span>'}</td></tr>`; }).join("");
         }
         async function restablecerClave(id, quien) {
             try {
@@ -359,20 +374,42 @@
             cargarUsuarios();
         }
 
-        // ---- Roles y permisos guardados en la BD (S36) ----
+        // ---- Roles y permisos guardados en la BD (S36 ver, S38 dar o quitar privilegios) ----
         const TIPOS = { CLIENTE: "Cliente", TRABAJADOR: "Trabajador", JEFE: "Jefe" };
+        const AMBITO = { CLIENTE: "solo cliente", PERSONAL: "solo personal", TODOS: "cliente y personal" };
+        let rolesInfo = null;
+        function editable(info, rol, p) {
+            const r = info.roles.find(x => x.rol === rol);
+            if (!info.puedoAsignar.includes(p.permiso)) return false;                 // solo lo que uno tiene
+            if (r.tipo === "CLIENTE" ? p.ambito === "PERSONAL" : p.ambito === "CLIENTE") return false;
+            if ((info.protegidos[rol] || []).includes(p.permiso) && r.permisos.includes(p.permiso)) return false;
+            return true;
+        }
         async function cargarRoles() {
             const c = document.getElementById("tabla-roles");
             try {
-                const r = await Api.pedir("GET", "/roles");
-                c.innerHTML = `<div class="table-responsive"><table class="table table-sm align-middle panel-tabla">
+                const r = rolesInfo = await Api.pedir("GET", "/roles");
+                c.innerHTML = `<div class="table-responsive"><table class="table table-sm align-middle panel-tabla" id="matriz-roles">
                     <thead><tr><th>Permiso</th>${r.roles.map(x => `<th class="text-center">${escapar(x.nombre)}<div class="small fw-normal">${TIPOS[x.tipo] || x.tipo} · ${x.cuentasActivas} cuenta(s)</div></th>`).join("")}</tr></thead><tbody>
-                    ${r.permisos.map(p => `<tr><td><code>${escapar(p.permiso)}</code><div class="small text-muted">${escapar(p.descripcion)}</div></td>
-                        ${r.roles.map(x => `<td class="text-center">${x.permisos.includes(p.permiso) ? "✔" : '<span class="text-muted">—</span>'}</td>`).join("")}</tr>`).join("")}
+                    ${r.permisos.map(p => `<tr><td><code>${escapar(p.permiso)}</code> <span class="badge text-bg-light">${AMBITO[p.ambito] || ""}</span><div class="small text-muted">${escapar(p.descripcion)}</div></td>
+                        ${r.roles.map(x => `<td class="text-center"><input class="form-check-input" type="checkbox" data-rol="${x.rol}" data-permiso="${escapar(p.permiso)}"
+                            ${x.permisos.includes(p.permiso) ? "checked" : ""} ${editable(r, x.rol, p) ? "" : "disabled"} title="${editable(r, x.rol, p) ? "Puedes cambiarlo" : "No lo puedes cambiar"}"></td>`).join("")}</tr>`).join("")}
+                    <tr><td class="small text-muted">Los casilleros grises no los puedes cambiar.</td>${r.roles.map(x => `<td class="text-center"><button class="btn btn-sm btn-outline-dark" type="button" onclick="guardarRol('${x.rol}')">Guardar</button></td>`).join("")}</tr>
                     </tbody></table></div>
                     <div class="row g-3">${r.roles.map(x => `<div class="col-md-6 col-lg-3"><div class="tarjeta-formulario h-100"><strong>${escapar(x.nombre)}</strong>
                         <div class="small text-muted">${escapar(x.rol)} · ${TIPOS[x.tipo] || x.tipo}</div><p class="small mb-0 mt-1">${escapar(x.descripcion)}</p></div></div>`).join("")}</div>`;
             } catch (e) { c.innerHTML = `<p class="text-muted">${escapar(e.message)}</p>`; }
+        }
+        async function guardarRol(rol) {
+            const marcados = [...document.querySelectorAll(`#matriz-roles input[data-rol="${rol}"]`)].filter(x => x.checked).map(x => x.dataset.permiso);
+            try {
+                const r = await Api.pedir("PUT", `/roles/${rol}/permisos`, { permisos: marcados });
+                const nombre = rolesInfo.roles.find(x => x.rol === rol).nombre;
+                mostrarAviso(r.agregados.length || r.quitados.length
+                    ? `${nombre}: ${r.agregados.length ? "se dio " + r.agregados.join(", ") : ""}${r.agregados.length && r.quitados.length ? " · " : ""}${r.quitados.length ? "se quitó " + r.quitados.join(", ") : ""}. Rige desde su próxima renovación de sesión (máx. 15 min).`
+                    : `${nombre}: sin cambios.`);
+            } catch (e) { mostrarAviso(e.message, true); }
+            cargarRoles();
         }
         async function modificarUsuario(id, cambio) {
             try {
@@ -410,7 +447,30 @@
             return false;
         }
 
-        // ---- Pedidos: anulación posterior al pago (S09 y S08 como ADMIN) ----
+        // ---- Pedidos: detalle y anulación posterior al pago (S09 y S08 con permiso pedidos.anular) ----
+        // ---- Pedidos en curso (S37, permiso pedidos.listar). El nombre del cliente aparece solo con clientes.ver ----
+        const ESTADO_PEDIDO = { PENDIENTE_PAGO: "Esperando pago", PAGADO: "Pagado", EN_PREPARACION: "En preparación", EN_CAMINO: "En camino", ENTREGADO: "Entregado", ANULADO: "Anulado" };
+        let paginaPed = 1;
+        async function cargarPedidos(pagina) {
+            if (pagina) paginaPed = pagina;
+            const c = document.getElementById("lista-pedidos");
+            try {
+                const r = await Api.pedir("GET", `/orders?estado=${encodeURIComponent(document.getElementById("ped-estado").value)}&page=${paginaPed}&size=15`);
+                const conNombre = r.items.some(p => "cliente" in p);
+                c.innerHTML = `<div class="table-responsive"><table class="table table-sm align-middle panel-tabla" id="tabla-pedidos">
+                    <thead><tr><th>Pedido</th><th>Estado</th><th>Pagado / creado</th>${conNombre ? "<th>Cliente</th>" : ""}<th>Comuna</th><th>Ítems</th><th>Total</th><th></th></tr></thead><tbody>
+                    ${r.items.map(p => `<tr><td><code>${escapar(p.pedidoId.slice(0, 8))}</code></td><td>${ESTADO_PEDIDO[p.estado] || escapar(p.estado)}</td>
+                        <td>${new Date(p.pagadoEn || p.creadoEn).toLocaleString("es-CL", { dateStyle: "short", timeStyle: "short" })}</td>
+                        ${conNombre ? `<td>${escapar(p.cliente || "—")}</td>` : ""}<td>${escapar(p.comuna || "")}</td><td>${p.items}</td><td>${formatearCLP(p.total)}</td>
+                        <td><button class="btn btn-sm btn-outline-dark" onclick="verPedido('${p.pedidoId}')">Ver</button></td></tr>`).join("")
+                        || `<tr><td colspan="8" class="text-muted">No hay pedidos en este estado.</td></tr>`}</tbody></table></div>
+                    <div class="d-flex justify-content-between small"><span>${r.total} pedido(s) · página ${r.page} de ${Math.max(1, Math.ceil(r.total / r.size))}</span>
+                    <span>${r.page > 1 ? `<button class="btn btn-sm btn-outline-secondary" onclick="cargarPedidos(${r.page - 1})">Anterior</button>` : ""}
+                    ${r.page * r.size < r.total ? `<button class="btn btn-sm btn-outline-secondary" onclick="cargarPedidos(${r.page + 1})">Siguiente</button>` : ""}</span></div>`;
+            } catch (err) { c.innerHTML = `<p class="text-muted">${escapar(err.message)}</p>`; }
+        }
+        function verPedido(id) { document.getElementById("bp-id").value = id; buscarPedido(); }
+
         async function buscarPedido(e) {
             if (e) e.preventDefault();
             const id = document.getElementById("bp-id").value.trim();
@@ -421,7 +481,7 @@
                     <table class="table table-sm panel-tabla"><thead><tr><th>Producto</th><th>Cant.</th><th>Subtotal</th><th>Estado</th><th></th></tr></thead><tbody>
                     ${p.items.map(i => `<tr><td>${escapar(i.nombre)}</td><td>${i.cantidad}</td><td>${formatearCLP(i.subtotal)}</td>
                         <td>${i.estado}${i.motivo ? " · " + escapar(i.motivo) : ""}</td>
-                        <td>${i.estado === "VIGENTE" ? `<button class="btn-anular" onclick="anularAdmin('${p.pedidoId}', '${i.itemId}')">Anular</button>` : ""}</td></tr>`).join("")}
+                        <td>${i.estado === "VIGENTE" && permisos.includes("pedidos.anular") ? `<button class="btn-anular" onclick="anularAdmin('${p.pedidoId}', '${i.itemId}')">Anular</button>` : ""}</td></tr>`).join("")}
                     </tbody></table>`;
             } catch (err) { c.innerHTML = `<p class="text-muted">${escapar(err.message)}</p>`; }
             return false;
@@ -433,7 +493,7 @@
             catch (e) { mostrarAviso(e.message, true); }
         }
 
-        // ---- Reporte de ventas (S19, DUENO o ADMIN) ----
+        // ---- Reporte de ventas (S19, permiso reportes.ver; descargas S30 con reportes.descargar) ----
         async function cargarReporte(e) {
             if (e) e.preventDefault();
             const desde = document.getElementById("rep-desde").value;
@@ -462,7 +522,7 @@
             catch (err) { mostrarAviso(err.message, true); }
         }
 
-        // ---- Bitácora de auditoría (S31, solo ADMIN) ----
+        // ---- Bitácora de auditoría (S31, permiso bitacora.ver) ----
         let paginaBitacora = 1;
         async function cargarBitacora(e, pagina) {
             if (e) e.preventDefault();
@@ -494,28 +554,29 @@
             return false;
         }
 
-        // ---- inicio según rol ----
+        // ---- inicio según los PERMISOS del rol (vienen de la BD con /auth/me): cada pestaña exige su permiso ----
         document.getElementById("np-categoria").innerHTML = CATS.map((c, i) => `<option value="${i + 1}">${Api.CATEGORIAS[c]}</option>`).join("");
         document.getElementById("np-imagen").innerHTML = IMGS.map(i => `<option>${i}</option>`).join("");
         document.getElementById("rep-hasta").value = new Date().toISOString().slice(0, 10);
         document.getElementById("rep-desde").value = new Date(Date.now() - 29 * 86400000).toISOString().slice(0, 10);
-        if (!s || !["ADMIN", "DUENO"].includes(s.rol)) {
-            document.querySelector(".tab-content").innerHTML = '<p class="text-muted">Ingresa con una cuenta de administración. <a href="registro.php">Ingresar</a></p>';
-        } else if (s.rol === "DUENO") {
-            document.querySelectorAll(".solo-admin").forEach(x => x.remove());
-            document.getElementById("btn-tab-reporte").click();
-            cargarReporte();
-            document.getElementById("btn-tab-bitacora").addEventListener("shown.bs.tab", () => cargarBitacora());
-        } else {
-            cargarProductos().catch(e => mostrarAviso(e.message, true));
-            cargarDepositos().catch(() => {});
-            cargarClientes().catch(() => {});
-            cargarUsuarios().catch(() => {});
-            cargarReporte();
-            document.getElementById("btn-tab-bitacora").addEventListener("shown.bs.tab", () => cargarBitacora());
-            document.getElementById("btn-tab-roles").addEventListener("shown.bs.tab", () => cargarRoles());
-            if (location.hash === "#reporte") document.getElementById("btn-tab-reporte").click();
-        }
+        let permisos = [];
+        const CARGAS = { pedidos: () => cargarPedidos(1), productos: () => cargarProductos(), depositos: () => cargarDepositos(), clientes: () => cargarClientes(),
+            usuarios: () => cargarUsuarios(), reporte: () => cargarReporte(), bitacora: () => cargarBitacora(), roles: () => cargarRoles() };
+        (async () => {
+            const sinAcceso = '<p class="text-muted">Ingresa con una cuenta del personal que tenga permisos de administración. <a href="registro.php">Ingresar</a></p>';
+            let yo = null;
+            try { yo = s ? await Api.pedir("GET", "/auth/me") : null; } catch { yo = null; }
+            permisos = yo ? yo.permisos : [];
+            document.querySelectorAll("li[data-permiso]").forEach(li => { if (!permisos.includes(li.dataset.permiso)) li.remove(); });
+            const tabs = [...document.querySelectorAll(".nav-pills .nav-link")];
+            if (!yo || !tabs.length) { document.querySelector(".tab-content").innerHTML = sinAcceso; return; }
+            tabs.forEach(b => b.addEventListener("shown.bs.tab", () => {
+                const k = b.dataset.bsTarget.replace("#tab-", "");
+                if (CARGAS[k]) Promise.resolve(CARGAS[k]()).catch(e => mostrarAviso(e.message, true));
+            }));
+            const pedido = location.hash ? tabs.find(b => b.dataset.bsTarget === "#tab-" + location.hash.slice(1)) : null;
+            bootstrap.Tab.getOrCreateInstance(pedido || tabs[0]).show();
+        })();
     </script>
 </body>
 </html>

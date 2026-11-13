@@ -1,5 +1,5 @@
 {
-  "fecha": "2026-11-12T22:46:10.798Z",
+  "fecha": "2026-11-13T02:58:10.449Z",
   "resultados": [
     {
       "id": "V1",
@@ -40,7 +40,7 @@
       "id": "T16",
       "caso": "Reintento de pedido sin duplicación (S06)",
       "esperado": "1.º 201; reintento 200 mismo pedidoId (Idempotent-Replayed); 1 pedido creado; misma clave con otro contenido 409; sin clave 400",
-      "obtenido": "201; 200 mismo pedidoId; pedidos 1030→1031; 409; 400",
+      "obtenido": "201; 200 mismo pedidoId; pedidos 1055→1056; 409; 400",
       "ok": true
     },
     {
@@ -75,7 +75,7 @@
       "id": "T06",
       "caso": "Pago Servipag sandbox (RF4/CU6)",
       "esperado": "aviso 200; pedido PAGADO; boleta del cajero virtual",
-      "obtenido": "aviso 200; PAGADO; boleta B-000015",
+      "obtenido": "aviso 200; PAGADO; boleta B-000028",
       "ok": true
     },
     {
@@ -89,21 +89,21 @@
       "id": "T06b",
       "caso": "Boleta enviada por correo (RF8)",
       "esperado": "correo con la boleta en la bandeja del cliente",
-      "obtenido": "recibido: Boleta B-000015 — Fukusuke Sushi-Delivery",
+      "obtenido": "recibido: Boleta B-000028 — Fukusuke Sushi-Delivery",
       "ok": true
     },
     {
       "id": "T08",
       "caso": "Boleta propia vs ajena (RF8, S13, G01)",
       "esperado": "G01 con folio y productos (1 llamada a inventory); ajeno NOT_FOUND; S13 ajeno 404",
-      "obtenido": "folio B-000015; llamadas inventory 1; ajeno NOT_FOUND; S13 404",
+      "obtenido": "folio B-000028; llamadas inventory 1; ajeno NOT_FOUND; S13 404",
       "ok": true
     },
     {
       "id": "T07",
       "caso": "Confirmación de depósito (S12, S21)",
       "esperado": "CLIENTE 403; ADMIN 200 con folio; N° operación repetido 422",
-      "obtenido": "403; 200 B-000016; 422",
+      "obtenido": "403; 200 B-000029; 422",
       "ok": true
     },
     {
@@ -117,14 +117,14 @@
       "id": "T10",
       "caso": "Reporte de ventas (RF9/CU8, S19)",
       "esperado": "200 con agregados sin datos personales; DESPACHO 403; rango > 366 días 400",
-      "obtenido": "200 (1016 pedidos, $17182210); 403; 400",
+      "obtenido": "200 (1029 pedidos, $17321970); 403; 400",
       "ok": true
     },
     {
       "id": "T17",
       "caso": "Exportar a PDF y Excel (reporte S30, boleta S32)",
       "esperado": "reporte PDF y Excel 200 (Excel con el mismo total); CLIENTE 403; formato inválido 400; boleta propia PDF 200, ajena 404, sin sesión 401",
-      "obtenido": "PDF 200 (4126 B); Excel 200 total 17182210 = 17182210; 403; 400; boleta 200/404/401",
+      "obtenido": "PDF 200 (4155 B); Excel 200 total 17321970 = 17321970; 403; 400; boleta 200/404/401",
       "ok": true
     },
     {
@@ -166,14 +166,14 @@
       "id": "T15",
       "caso": "Mantenedor de usuarios del personal (RF10/CU2, S27–S29, S33)",
       "esperado": "listar 200 sin hashes y con nombre de usuario; crear 201 con contraseña temporal (correo o usuario repetido 409, rol CLIENTE 400); entra con su usuario pero la cola responde 403 PASSWORD_CHANGE_REQUIRED hasta cambiar la clave (200) y luego 200; cambio de rol revoca sesión; BLOQUEADA impide login (403); ADMIN no se deshabilita a sí mismo (409)",
-      "obtenido": "200; 201 @cocina1794523561264 temporal=true (409, 409, 400); cola 403 PASSWORD_CHANGE_REQUIRED → cambio 200 → cola 200; rol DUENO, refresh 401; BLOQUEADA, login 403; propio 409",
+      "obtenido": "200; 201 @cocina1794538679071 temporal=true (409, 409, 400); cola 403 PASSWORD_CHANGE_REQUIRED → cambio 200 → cola 200; rol DUENO, refresh 401; BLOQUEADA, login 403; propio 409",
       "ok": true
     },
     {
       "id": "T19",
       "caso": "Cuentas por rol con usuario y contraseña en la BD (ConviData: clave temporal, cambio obligatorio, restablecer, sesión única)",
-      "esperado": "crear jefe sin clave → temporal de 12 caracteres, guardada solo como hash bcrypt; entra con su usuario; con clave temporal todo lo demás 403; nueva clave con el usuario adentro 400; tras el cambio: permisos del rol desde la BD (reportes y bitácora 200; usuarios y productos 403); roles 200 solo ADMIN; sesión única; restablecer invalida la clave anterior",
-      "obtenido": "crear 201 (hash true); login 200 temporal=true; reporte 403; clave con usuario 400; cambio 200; permisos bitacora.ver,reportes.descargar,reportes.ver; reporte 200, bitácora 200, usuarios 403, productos 403; roles 200 [CLIENTE:CLIENTE:7 ADMIN:TRABAJADOR:12 DESPACHO:TRABAJADOR:2 DUENO:JEFE:3] / jefe 403; me cliente CLIENTE; sesión anterior refresh 401; reset 200, clave vieja 401, temporal 200",
+      "esperado": "crear jefe sin clave → temporal de 12 caracteres, guardada solo como hash bcrypt; entra con su usuario; con clave temporal todo lo demás 403; nueva clave con el usuario adentro 400; tras el cambio: permisos del rol desde la BD (reportes, bitácora, usuarios y roles 200; productos 403); sesión única; restablecer invalida la clave anterior",
+      "obtenido": "crear 201 (hash true); login 200 temporal=true; reporte 403; clave con usuario 400; cambio 200; permisos bitacora.ver,pedidos.listar,reportes.descargar,reportes.ver,roles.administrar,usuarios.administrar; reporte 200, bitácora 200, usuarios 200, productos 403; roles 200 [CLIENTE:CLIENTE:7 ADMIN:TRABAJADOR:15 DESPACHO:TRABAJADOR:2 DUENO:JEFE:6] / jefe 200; me cliente CLIENTE; sesión anterior refresh 401; reset 200, clave vieja 401, temporal 200",
       "ok": true
     },
     {
@@ -181,6 +181,27 @@
       "caso": "Privilegios por rol guardados en la BD (fk_auth.rol_permisos)",
       "esperado": "con el permiso 200; se borra reportes.descargar del rol DUENO → tras renovar la sesión 403 (ver reporte sigue 200); se restituye → 200",
       "obtenido": "200 → sin permiso 403 (ver 200) → restituido 200",
+      "ok": true
+    },
+    {
+      "id": "T20",
+      "caso": "Privilegios editables por el ADMIN o el jefe (R38, R40) con reglas anti-escalamiento (también en cuentas: R29–R31, R37)",
+      "esperado": "jefe sin clientes.ver → 403 y no puede dárselo (403); el ADMIN se lo da → tras renovar sesión 200 (y la lista de pedidos trae nombres); al rol CLIENTE no se le da un permiso del personal (400); ADMIN no pierde roles.administrar (409); permiso inventado 400; DESPACHO sin roles.administrar 403; se quita → 403; cambios y rechazos en la bitácora; con cuentas igual: el jefe no crea un ADMIN, no restablece la clave de un ADMIN ni cambia a un DESPACHO (403)",
+      "obtenido": "antes 403; jefe se lo da 403; admin da 200 [clientes.ver] → 200 (pedidos con nombre true); a CLIENTE 400; ADMIN sin roles 409; inventado 400; despacho 403; quitar 200 → 403; bitácora true; roles gestionables ADMIN/DESPACHO/DUENO · DUENO; jefe crea ADMIN 403, restablece ADMIN 403, cambia DESPACHO 403",
+      "ok": true
+    },
+    {
+      "id": "T21",
+      "caso": "Pedidos en curso (S37) y lista de clientes (S22) para el personal",
+      "esperado": "ADMIN: solo PAGADO/EN_PREPARACION/EN_CAMINO con nombre del cliente; jefe: 200 sin nombres (no tiene clientes.ver); filtro por estado; estado inválido 400; CLIENTE y DESPACHO 403; lista de clientes sin búsqueda 200",
+      "obtenido": "en curso 200 (29, estados EN_CAMINO/PAGADO, nombres true); jefe 200 sin nombres true; pendientes 200; inválido 400; cliente 403; despacho 403; clientes 200 (228)",
+      "ok": true
+    },
+    {
+      "id": "T22",
+      "caso": "Correos transaccionales con Resend (como ConviData) o simulador local",
+      "esperado": "con secreto resend-api-key: POST /emails con Bearer, remitente, destinatario en lista, HTML escapado; buzón inexistente 422 (no se reintenta); sin el secreto se usa el simulador",
+      "obtenido": "proveedor resend; envío 202 id re_123; /emails Bearer ✔; HTML escapado true; rebote 422; sin secreto → sandbox",
       "ok": true
     },
     {
@@ -222,7 +243,7 @@
       "id": "T13",
       "caso": "Falla de inventory y recuperación",
       "esperado": "carta 503 sin datos y 200 al reiniciar inventory; pedido 503 y no se crea; G01 con producto null + INVENTORY_UNAVAILABLE",
-      "obtenido": "carta 503 → 200 (11 productos); pedido 503; pedidos 1034→1034; G01 parcial: true",
+      "obtenido": "carta 503 → 200 (11 productos); pedido 503; pedidos 1059→1059; G01 parcial: true",
       "ok": true
     },
     {
@@ -281,7 +302,7 @@
       "method": "POST",
       "ruta": "/api/v1/clients",
       "status": 201,
-      "resumen": "{\"clienteId\":\"c5d34f80-2b7a-4980-bb77-d50534280a4d\",\"email\":\"qa.1794523555125@example.com\",\"usuario\":\"qa.1794523555125\",\"estado\":\"PENDIENTE_VERIFICACION\"}"
+      "resumen": "{\"clienteId\":\"c458587f-e456-422f-8fc4-8f7c4b5ea87b\",\"email\":\"qa.1794538673038@example.com\",\"usuario\":\"qa.1794538673038\",\"estado\":\"PENDIENTE_VERIFICACION\"}"
     },
     {
       "quien": "VISITANTE",
@@ -309,7 +330,7 @@
       "method": "POST",
       "ruta": "/api/v1/clients/email-verification",
       "status": 200,
-      "resumen": "{\"estado\":\"ACTIVO\",\"cuentaId\":\"c5d34f80-2b7a-4980-bb77-d50534280a4d\"}"
+      "resumen": "{\"estado\":\"ACTIVO\",\"cuentaId\":\"c458587f-e456-422f-8fc4-8f7c4b5ea87b\"}"
     },
     {
       "quien": "VISITANTE",
@@ -323,7 +344,7 @@
       "method": "POST",
       "ruta": "/api/v1/clients",
       "status": 201,
-      "resumen": "{\"clienteId\":\"61569006-528c-4152-b7a0-ca681ef4ef9b\",\"email\":\"qa2.1794523555918@example.com\",\"usuario\":\"qa2.1794523555918\",\"estado\":\"PENDIENTE_VERIFICACION\"}"
+      "resumen": "{\"clienteId\":\"a32f278b-a235-4f4a-97d8-ab3e597afdd9\",\"email\":\"qa2.1794538673790@example.com\",\"usuario\":\"qa2.1794538673790\",\"estado\":\"PENDIENTE_VERIFICACION\"}"
     },
     {
       "quien": "VISITANTE",
@@ -337,14 +358,14 @@
       "method": "POST",
       "ruta": "/api/v1/auth/login",
       "status": 200,
-      "resumen": "{\"nombre\":\"Prueba Integración\",\"rol\":\"CLIENTE\",\"usuario\":\"qa.1794523555125\",\"debeCambiarClave\":false}"
+      "resumen": "{\"nombre\":\"Prueba Integración\",\"rol\":\"CLIENTE\",\"usuario\":\"qa.1794538673038\",\"debeCambiarClave\":false}"
     },
     {
       "quien": "CLIENTE A",
       "method": "GET",
       "ruta": "/api/v1/clients/me",
       "status": 200,
-      "resumen": "{\"nombre\":\"Prueba Integración\",\"email\":\"qa.1794523555125@example.com\",\"run\":\"23.***.***-K\",\"direcciones\":[{\"direccionId\":\"e4224a79-7644-45cc-9b41-4ab53c97073..."
+      "resumen": "{\"nombre\":\"Prueba Integración\",\"email\":\"qa.1794538673038@example.com\",\"run\":\"24.***.***-5\",\"direcciones\":[{\"direccionId\":\"a69220e7-4401-41be-bdea-b4a93e2a898..."
     },
     {
       "quien": "VISITANTE",
@@ -358,21 +379,21 @@
       "method": "POST",
       "ruta": "/api/v1/orders",
       "status": 201,
-      "resumen": "{\"pedidoId\":\"f3f6e3c2-b44b-4aab-8089-8a9b713a1206\",\"estado\":\"PENDIENTE_PAGO\",\"total\":13470,\"creadoEn\":\"2026-11-12T22:45:56.922Z\",\"pagadoEn\":null,\"comuna\":\"Ma..."
+      "resumen": "{\"pedidoId\":\"b8618f9f-c624-41ac-abf8-36df0bfea4e7\",\"estado\":\"PENDIENTE_PAGO\",\"total\":13470,\"creadoEn\":\"2026-11-13T02:57:54.767Z\",\"pagadoEn\":null,\"comuna\":\"Ma..."
     },
     {
       "quien": "CLIENTE A",
       "method": "POST",
       "ruta": "/api/v1/orders",
       "status": 201,
-      "resumen": "{\"pedidoId\":\"5fd4867d-48ce-4304-bfae-9bda20b5f2a2\",\"estado\":\"PENDIENTE_PAGO\",\"total\":5990,\"creadoEn\":\"2026-11-12T22:45:56.948Z\",\"pagadoEn\":null,\"comuna\":\"Mai..."
+      "resumen": "{\"pedidoId\":\"2dfce736-43f5-4a74-8db4-5e4023dbe080\",\"estado\":\"PENDIENTE_PAGO\",\"total\":5990,\"creadoEn\":\"2026-11-13T02:57:54.789Z\",\"pagadoEn\":null,\"comuna\":\"Mai..."
     },
     {
       "quien": "CLIENTE A",
       "method": "POST",
       "ruta": "/api/v1/orders",
       "status": 200,
-      "resumen": "{\"pedidoId\":\"5fd4867d-48ce-4304-bfae-9bda20b5f2a2\",\"estado\":\"PENDIENTE_PAGO\",\"total\":5990,\"creadoEn\":\"2026-11-12T22:45:56.948Z\",\"pagadoEn\":null,\"comuna\":\"Mai..."
+      "resumen": "{\"pedidoId\":\"2dfce736-43f5-4a74-8db4-5e4023dbe080\",\"estado\":\"PENDIENTE_PAGO\",\"total\":5990,\"creadoEn\":\"2026-11-13T02:57:54.789Z\",\"pagadoEn\":null,\"comuna\":\"Mai..."
     },
     {
       "quien": "CLIENTE A",
@@ -391,58 +412,58 @@
     {
       "quien": "CLIENTE A (sesión expirada)",
       "method": "GET",
-      "ruta": "/api/v1/orders/f3f6e3c2-b44b-4aab-8089-8a9b713a1206",
+      "ruta": "/api/v1/orders/b8618f9f-c624-41ac-abf8-36df0bfea4e7",
       "status": 401,
       "resumen": "{\"error\":{\"code\":\"TOKEN_EXPIRED\",\"message\":\"Sesión expirada\"}}"
     },
     {
       "quien": "CLIENTE A",
       "method": "PUT",
-      "ruta": "/api/v1/orders/f3f6e3c2-b44b-4aab-8089-8a9b713a1206/items/b738c88d-beac-4ae3-bec5-43bbb...",
+      "ruta": "/api/v1/orders/b8618f9f-c624-41ac-abf8-36df0bfea4e7/items/fce7e00e-d6dc-48f0-b536-55d01...",
       "status": 200,
-      "resumen": "{\"pedidoId\":\"f3f6e3c2-b44b-4aab-8089-8a9b713a1206\",\"estado\":\"PENDIENTE_PAGO\",\"total\":19460,\"creadoEn\":\"2026-11-12T22:45:56.922Z\",\"pagadoEn\":null,\"comuna\":\"Ma..."
+      "resumen": "{\"pedidoId\":\"b8618f9f-c624-41ac-abf8-36df0bfea4e7\",\"estado\":\"PENDIENTE_PAGO\",\"total\":19460,\"creadoEn\":\"2026-11-13T02:57:54.767Z\",\"pagadoEn\":null,\"comuna\":\"Ma..."
     },
     {
       "quien": "CLIENTE A",
       "method": "PATCH",
-      "ruta": "/api/v1/orders/f3f6e3c2-b44b-4aab-8089-8a9b713a1206/items/0b9de682-8ee7-41b6-8a93-3a764...",
+      "ruta": "/api/v1/orders/b8618f9f-c624-41ac-abf8-36df0bfea4e7/items/71864c1d-6a03-4d12-8f9a-c5b0e...",
       "status": 400,
       "resumen": "{\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"El motivo debe tener entre 5 y 200 caracteres\"}}"
     },
     {
       "quien": "CLIENTE A",
       "method": "PATCH",
-      "ruta": "/api/v1/orders/f3f6e3c2-b44b-4aab-8089-8a9b713a1206/items/0b9de682-8ee7-41b6-8a93-3a764...",
+      "ruta": "/api/v1/orders/b8618f9f-c624-41ac-abf8-36df0bfea4e7/items/71864c1d-6a03-4d12-8f9a-c5b0e...",
       "status": 200,
-      "resumen": "{\"pedidoId\":\"f3f6e3c2-b44b-4aab-8089-8a9b713a1206\",\"estado\":\"PENDIENTE_PAGO\",\"total\":17970,\"creadoEn\":\"2026-11-12T22:45:56.922Z\",\"pagadoEn\":null,\"comuna\":\"Ma..."
+      "resumen": "{\"pedidoId\":\"b8618f9f-c624-41ac-abf8-36df0bfea4e7\",\"estado\":\"PENDIENTE_PAGO\",\"total\":17970,\"creadoEn\":\"2026-11-13T02:57:54.767Z\",\"pagadoEn\":null,\"comuna\":\"Ma..."
     },
     {
       "quien": "CLIENTE B",
       "method": "GET",
-      "ruta": "/api/v1/orders/f3f6e3c2-b44b-4aab-8089-8a9b713a1206",
+      "ruta": "/api/v1/orders/b8618f9f-c624-41ac-abf8-36df0bfea4e7",
       "status": 404,
       "resumen": "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"Pedido no encontrado\"}}"
     },
     {
       "quien": "CLIENTE A",
       "method": "GET",
-      "ruta": "/api/v1/orders/f3f6e3c2-b44b-4aab-8089-8a9b713a1206",
+      "ruta": "/api/v1/orders/b8618f9f-c624-41ac-abf8-36df0bfea4e7",
       "status": 200,
-      "resumen": "{\"pedidoId\":\"f3f6e3c2-b44b-4aab-8089-8a9b713a1206\",\"estado\":\"PENDIENTE_PAGO\",\"total\":17970,\"creadoEn\":\"2026-11-12T22:45:56.922Z\",\"pagadoEn\":null,\"comuna\":\"Ma..."
+      "resumen": "{\"pedidoId\":\"b8618f9f-c624-41ac-abf8-36df0bfea4e7\",\"estado\":\"PENDIENTE_PAGO\",\"total\":17970,\"creadoEn\":\"2026-11-13T02:57:54.767Z\",\"pagadoEn\":null,\"comuna\":\"Ma..."
     },
     {
       "quien": "CLIENTE A",
       "method": "POST",
       "ruta": "/api/v1/payments",
       "status": 201,
-      "resumen": "{\"pagoId\":\"521855a4-50ac-4d5b-a30d-939b13914514\",\"estado\":\"PENDIENTE\",\"redirectUrl\":\"http://localhost:8090/pagar/a95c7c1490cf098a71820e5f\"}"
+      "resumen": "{\"pagoId\":\"2394fda7-5c98-43de-a4cc-737dd7fa7c34\",\"estado\":\"PENDIENTE\",\"redirectUrl\":\"http://localhost:8090/pagar/89c1d9fefd47b080d49349ff\"}"
     },
     {
       "quien": "CLIENTE A",
       "method": "POST",
       "ruta": "/api/v1/payments",
       "status": 201,
-      "resumen": "{\"estado\":\"PENDIENTE\",\"pagoId\":\"521855a4-50ac-4d5b-a30d-939b13914514\",\"redirectUrl\":\"http://localhost:8090/pagar/a95c7c1490cf098a71820e5f\"}"
+      "resumen": "{\"estado\":\"PENDIENTE\",\"pagoId\":\"2394fda7-5c98-43de-a4cc-737dd7fa7c34\",\"redirectUrl\":\"http://localhost:8090/pagar/89c1d9fefd47b080d49349ff\"}"
     },
     {
       "quien": "VISITANTE",
@@ -461,23 +482,23 @@
     {
       "quien": "CLIENTE A",
       "method": "GET",
-      "ruta": "/api/v1/orders/f3f6e3c2-b44b-4aab-8089-8a9b713a1206",
+      "ruta": "/api/v1/orders/b8618f9f-c624-41ac-abf8-36df0bfea4e7",
       "status": 200,
-      "resumen": "{\"pedidoId\":\"f3f6e3c2-b44b-4aab-8089-8a9b713a1206\",\"estado\":\"PENDIENTE_PAGO\",\"total\":17970,\"creadoEn\":\"2026-11-12T22:45:56.922Z\",\"pagadoEn\":null,\"comuna\":\"Ma..."
+      "resumen": "{\"pedidoId\":\"b8618f9f-c624-41ac-abf8-36df0bfea4e7\",\"estado\":\"PENDIENTE_PAGO\",\"total\":17970,\"creadoEn\":\"2026-11-13T02:57:54.767Z\",\"pagadoEn\":null,\"comuna\":\"Ma..."
     },
     {
       "quien": "SERVIPAG (sandbox)",
       "method": "POST",
       "ruta": "/api/v1/payments/webhooks/servipag (firmado)",
       "status": 200,
-      "resumen": "transaccion SP-1794523557293-a95c7c APROBADO"
+      "resumen": "transaccion SP-1794538675128-89c1d9 APROBADO"
     },
     {
       "quien": "CLIENTE A",
       "method": "GET",
-      "ruta": "/api/v1/orders/f3f6e3c2-b44b-4aab-8089-8a9b713a1206",
+      "ruta": "/api/v1/orders/b8618f9f-c624-41ac-abf8-36df0bfea4e7",
       "status": 200,
-      "resumen": "{\"pedidoId\":\"f3f6e3c2-b44b-4aab-8089-8a9b713a1206\",\"estado\":\"PAGADO\",\"total\":17970,\"creadoEn\":\"2026-11-12T22:45:56.922Z\",\"pagadoEn\":\"2026-11-12T22:45:57.361Z..."
+      "resumen": "{\"pedidoId\":\"b8618f9f-c624-41ac-abf8-36df0bfea4e7\",\"estado\":\"PAGADO\",\"total\":17970,\"creadoEn\":\"2026-11-13T02:57:54.767Z\",\"pagadoEn\":\"2026-11-13T02:57:55.202Z..."
     },
     {
       "quien": "VISITANTE",
@@ -489,16 +510,16 @@
     {
       "quien": "CLIENTE A",
       "method": "GET",
-      "ruta": "/api/v1/payments/521855a4-50ac-4d5b-a30d-939b13914514/boleta",
+      "ruta": "/api/v1/payments/2394fda7-5c98-43de-a4cc-737dd7fa7c34/boleta",
       "status": 200,
-      "resumen": "{\"folio\":\"B-000015\",\"fechaEmision\":\"2026-11-12T22:45:57.000Z\",\"cajeroVirtual\":\"Cajero Virtual 01\",\"pedidoId\":\"f3f6e3c2-b44b-4aab-8089-8a9b713a1206\",\"items\":[..."
+      "resumen": "{\"folio\":\"B-000028\",\"fechaEmision\":\"2026-11-13T02:57:55.000Z\",\"cajeroVirtual\":\"Cajero Virtual 01\",\"pedidoId\":\"b8618f9f-c624-41ac-abf8-36df0bfea4e7\",\"items\":[..."
     },
     {
       "quien": "CLIENTE A",
       "method": "POST",
       "ruta": "/api/v1/graphql",
       "status": 200,
-      "resumen": "{\"data\":{\"resumenPedido\":{\"pedidoId\":\"f3f6e3c2-b44b-4aab-8089-8a9b713a1206\",\"estado\":\"PAGADO\",\"total\":17970,\"creadoEn\":\"2026-11-12T22:45:56.922Z\",\"items\":[{\"..."
+      "resumen": "{\"data\":{\"resumenPedido\":{\"pedidoId\":\"b8618f9f-c624-41ac-abf8-36df0bfea4e7\",\"estado\":\"PAGADO\",\"total\":17970,\"creadoEn\":\"2026-11-13T02:57:54.767Z\",\"items\":[{\"..."
     },
     {
       "quien": "CLIENTE B",
@@ -510,7 +531,7 @@
     {
       "quien": "CLIENTE B",
       "method": "GET",
-      "ruta": "/api/v1/payments/521855a4-50ac-4d5b-a30d-939b13914514/boleta",
+      "ruta": "/api/v1/payments/2394fda7-5c98-43de-a4cc-737dd7fa7c34/boleta",
       "status": 404,
       "resumen": "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"Pago no encontrado\"}}"
     },
@@ -519,14 +540,14 @@
       "method": "POST",
       "ruta": "/api/v1/orders",
       "status": 201,
-      "resumen": "{\"pedidoId\":\"fe32c41f-671b-48c6-b17a-f845a7d9e5e2\",\"estado\":\"PENDIENTE_PAGO\",\"total\":4990,\"creadoEn\":\"2026-11-12T22:45:57.818Z\",\"pagadoEn\":null,\"comuna\":\"Mai..."
+      "resumen": "{\"pedidoId\":\"e8fb30aa-aafd-49ac-8aa1-b12ce5c1c1f2\",\"estado\":\"PENDIENTE_PAGO\",\"total\":4990,\"creadoEn\":\"2026-11-13T02:57:55.654Z\",\"pagadoEn\":null,\"comuna\":\"Mai..."
     },
     {
       "quien": "CLIENTE A",
       "method": "POST",
       "ruta": "/api/v1/payments",
       "status": 201,
-      "resumen": "{\"pagoId\":\"cd0ca1d6-aab7-4269-8f69-0a9ca4827cf4\",\"estado\":\"PENDIENTE\",\"instruccionesDeposito\":{\"banco\":\"Banco de prueba\",\"cuenta\":\"Cuenta corriente 00-111-22..."
+      "resumen": "{\"pagoId\":\"bd7c906a-19eb-4eba-88d9-b58fff740f89\",\"estado\":\"PENDIENTE\",\"instruccionesDeposito\":{\"banco\":\"Banco de prueba\",\"cuenta\":\"Cuenta corriente 00-111-22..."
     },
     {
       "quien": "ADMIN",
@@ -538,35 +559,35 @@
     {
       "quien": "CLIENTE A",
       "method": "POST",
-      "ruta": "/api/v1/payments/cd0ca1d6-aab7-4269-8f69-0a9ca4827cf4/confirmacion",
+      "ruta": "/api/v1/payments/bd7c906a-19eb-4eba-88d9-b58fff740f89/confirmacion",
       "status": 403,
       "resumen": "{\"error\":{\"code\":\"FORBIDDEN\",\"message\":\"No autorizado\"}}"
     },
     {
       "quien": "ADMIN",
       "method": "POST",
-      "ruta": "/api/v1/payments/cd0ca1d6-aab7-4269-8f69-0a9ca4827cf4/confirmacion",
+      "ruta": "/api/v1/payments/bd7c906a-19eb-4eba-88d9-b58fff740f89/confirmacion",
       "status": 200,
-      "resumen": "{\"pagoId\":\"cd0ca1d6-aab7-4269-8f69-0a9ca4827cf4\",\"estado\":\"APROBADO\",\"folioBoleta\":\"B-000016\"}"
+      "resumen": "{\"pagoId\":\"bd7c906a-19eb-4eba-88d9-b58fff740f89\",\"estado\":\"APROBADO\",\"folioBoleta\":\"B-000029\"}"
     },
     {
       "quien": "CLIENTE A",
       "method": "POST",
       "ruta": "/api/v1/orders",
       "status": 201,
-      "resumen": "{\"pedidoId\":\"007d53cc-4580-4335-8ef5-3a9b3bed27f6\",\"estado\":\"PENDIENTE_PAGO\",\"total\":9980,\"creadoEn\":\"2026-11-12T22:45:57.880Z\",\"pagadoEn\":null,\"comuna\":\"Mai..."
+      "resumen": "{\"pedidoId\":\"74934b41-ad49-4886-9ee4-bc093740f15f\",\"estado\":\"PENDIENTE_PAGO\",\"total\":9980,\"creadoEn\":\"2026-11-13T02:57:55.724Z\",\"pagadoEn\":null,\"comuna\":\"Mai..."
     },
     {
       "quien": "CLIENTE A",
       "method": "POST",
       "ruta": "/api/v1/payments",
       "status": 201,
-      "resumen": "{\"pagoId\":\"88e066e8-a069-45e2-ba60-6895083c0662\",\"estado\":\"PENDIENTE\",\"instruccionesDeposito\":{\"banco\":\"Banco de prueba\",\"cuenta\":\"Cuenta corriente 00-111-22..."
+      "resumen": "{\"pagoId\":\"f99a1abf-a53d-40d9-9f83-26cf51fb28af\",\"estado\":\"PENDIENTE\",\"instruccionesDeposito\":{\"banco\":\"Banco de prueba\",\"cuenta\":\"Cuenta corriente 00-111-22..."
     },
     {
       "quien": "ADMIN",
       "method": "POST",
-      "ruta": "/api/v1/payments/88e066e8-a069-45e2-ba60-6895083c0662/confirmacion",
+      "ruta": "/api/v1/payments/f99a1abf-a53d-40d9-9f83-26cf51fb28af/confirmacion",
       "status": 422,
       "resumen": "{\"error\":{\"code\":\"OPERACION_USADA\",\"message\":\"El número de operación ya fue utilizado\"}}"
     },
@@ -580,16 +601,16 @@
     {
       "quien": "DESPACHO",
       "method": "PATCH",
-      "ruta": "/api/v1/orders/f3f6e3c2-b44b-4aab-8089-8a9b713a1206/estado",
+      "ruta": "/api/v1/orders/b8618f9f-c624-41ac-abf8-36df0bfea4e7/estado",
       "status": 409,
       "resumen": "{\"error\":{\"code\":\"TRANSICION_INVALIDA\",\"message\":\"Transición no permitida: PAGADO → ENTREGADO\"}}"
     },
     {
       "quien": "DESPACHO",
       "method": "PATCH",
-      "ruta": "/api/v1/orders/f3f6e3c2-b44b-4aab-8089-8a9b713a1206/estado",
+      "ruta": "/api/v1/orders/b8618f9f-c624-41ac-abf8-36df0bfea4e7/estado",
       "status": 200,
-      "resumen": "{\"pedidoId\":\"f3f6e3c2-b44b-4aab-8089-8a9b713a1206\",\"estado\":\"EN_PREPARACION\",\"ordenDespacho\":{\"ordenId\":\"dc69958b-af97-4f3b-acf2-131d021a1b08\",\"impresaEn\":\"2..."
+      "resumen": "{\"pedidoId\":\"b8618f9f-c624-41ac-abf8-36df0bfea4e7\",\"estado\":\"EN_PREPARACION\",\"ordenDespacho\":{\"ordenId\":\"84b30e1a-b341-4699-af09-c319b71be45b\",\"impresaEn\":\"2..."
     },
     {
       "quien": "DESPACHO",
@@ -608,21 +629,21 @@
     {
       "quien": "DESPACHO",
       "method": "PATCH",
-      "ruta": "/api/v1/orders/f3f6e3c2-b44b-4aab-8089-8a9b713a1206/estado",
+      "ruta": "/api/v1/orders/b8618f9f-c624-41ac-abf8-36df0bfea4e7/estado",
       "status": 200,
-      "resumen": "{\"pedidoId\":\"f3f6e3c2-b44b-4aab-8089-8a9b713a1206\",\"estado\":\"EN_CAMINO\",\"ordenDespacho\":{\"ordenId\":\"dc69958b-af97-4f3b-acf2-131d021a1b08\",\"impresaEn\":\"2026-1..."
+      "resumen": "{\"pedidoId\":\"b8618f9f-c624-41ac-abf8-36df0bfea4e7\",\"estado\":\"EN_CAMINO\",\"ordenDespacho\":{\"ordenId\":\"84b30e1a-b341-4699-af09-c319b71be45b\",\"impresaEn\":\"2026-1..."
     },
     {
       "quien": "DUENO",
       "method": "GET",
-      "ruta": "/api/v1/reports/sales?desde=2026-10-13&hasta=2026-11-12",
+      "ruta": "/api/v1/reports/sales?desde=2026-10-14&hasta=2026-11-13",
       "status": 200,
-      "resumen": "{\"desde\":\"2026-10-13\",\"hasta\":\"2026-11-12\",\"totalVentas\":17182210,\"cantidadPedidos\":1016,\"ticketPromedio\":16912,\"porDia\":[{\"fecha\":\"2026-10-14\",\"total\":74868..."
+      "resumen": "{\"desde\":\"2026-10-14\",\"hasta\":\"2026-11-13\",\"totalVentas\":17321970,\"cantidadPedidos\":1029,\"ticketPromedio\":16834,\"porDia\":[{\"fecha\":\"2026-10-14\",\"total\":74868..."
     },
     {
       "quien": "DESPACHO",
       "method": "GET",
-      "ruta": "/api/v1/reports/sales?desde=2026-10-13&hasta=2026-11-12",
+      "ruta": "/api/v1/reports/sales?desde=2026-10-14&hasta=2026-11-13",
       "status": 403,
       "resumen": "{\"error\":{\"code\":\"FORBIDDEN\",\"message\":\"No autorizado\"}}"
     },
@@ -636,49 +657,49 @@
     {
       "quien": "DUENO",
       "method": "GET",
-      "ruta": "/api/v1/reports/sales/export?desde=2026-10-13&hasta=2026-11-12&formato=pdf",
+      "ruta": "/api/v1/reports/sales/export?desde=2026-10-14&hasta=2026-11-13&formato=pdf",
       "status": 200,
-      "resumen": "[archivo application/pdf, 4126 bytes]"
+      "resumen": "[archivo application/pdf, 4155 bytes]"
     },
     {
       "quien": "ADMIN",
       "method": "GET",
-      "ruta": "/api/v1/reports/sales/export?desde=2026-10-13&hasta=2026-11-12&formato=xlsx",
+      "ruta": "/api/v1/reports/sales/export?desde=2026-10-14&hasta=2026-11-13&formato=xlsx",
       "status": 200,
-      "resumen": "[archivo application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, 10223 bytes]"
+      "resumen": "[archivo application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, 10248 bytes]"
     },
     {
       "quien": "CLIENTE A",
       "method": "GET",
-      "ruta": "/api/v1/reports/sales/export?desde=2026-10-13&hasta=2026-11-12&formato=pdf",
+      "ruta": "/api/v1/reports/sales/export?desde=2026-10-14&hasta=2026-11-13&formato=pdf",
       "status": 403,
       "resumen": "{\"error\":{\"code\":\"FORBIDDEN\",\"message\":\"No autorizado\"}}"
     },
     {
       "quien": "DUENO",
       "method": "GET",
-      "ruta": "/api/v1/reports/sales/export?desde=2026-10-13&hasta=2026-11-12&formato=docx",
+      "ruta": "/api/v1/reports/sales/export?desde=2026-10-14&hasta=2026-11-13&formato=docx",
       "status": 400,
       "resumen": "{\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"formato debe ser pdf o xlsx\"}}"
     },
     {
       "quien": "CLIENTE A",
       "method": "GET",
-      "ruta": "/api/v1/payments/521855a4-50ac-4d5b-a30d-939b13914514/boleta/pdf",
+      "ruta": "/api/v1/payments/2394fda7-5c98-43de-a4cc-737dd7fa7c34/boleta/pdf",
       "status": 200,
-      "resumen": "[archivo application/pdf, 2391 bytes]"
+      "resumen": "[archivo application/pdf, 2388 bytes]"
     },
     {
       "quien": "CLIENTE B",
       "method": "GET",
-      "ruta": "/api/v1/payments/521855a4-50ac-4d5b-a30d-939b13914514/boleta/pdf",
+      "ruta": "/api/v1/payments/2394fda7-5c98-43de-a4cc-737dd7fa7c34/boleta/pdf",
       "status": 404,
       "resumen": "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"Pago no encontrado\"}}"
     },
     {
       "quien": "VISITANTE",
       "method": "GET",
-      "ruta": "/api/v1/payments/521855a4-50ac-4d5b-a30d-939b13914514/boleta/pdf",
+      "ruta": "/api/v1/payments/2394fda7-5c98-43de-a4cc-737dd7fa7c34/boleta/pdf",
       "status": 401,
       "resumen": "{\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"Debes iniciar sesión\"}}"
     },
@@ -687,7 +708,7 @@
       "method": "POST",
       "ruta": "/api/v1/orders",
       "status": 201,
-      "resumen": "{\"pedidoId\":\"1ee30bc6-d0a6-4c72-8ad3-3d3127f2ee48\",\"estado\":\"PENDIENTE_PAGO\",\"total\":4990,\"creadoEn\":\"2026-11-12T22:45:58.467Z\",\"pagadoEn\":null,\"comuna\":\"Mai..."
+      "resumen": "{\"pedidoId\":\"172f23a3-a6ee-4a35-a448-9c5c30993bec\",\"estado\":\"PENDIENTE_PAGO\",\"total\":4990,\"creadoEn\":\"2026-11-13T02:57:56.381Z\",\"pagadoEn\":null,\"comuna\":\"Mai..."
     },
     {
       "quien": "CLIENTE A",
@@ -701,19 +722,19 @@
       "method": "GET",
       "ruta": "/api/v1/audit?ruta=R06&size=5",
       "status": 200,
-      "resumen": "{\"page\":1,\"size\":5,\"total\":68,\"items\":[{\"ts\":\"2026-11-12T22:45:58.471Z\",\"correlationId\":\"ae8b8454-595b-4cdd-993e-708daa98ef27\",\"ruta\":\"R06\",\"metodo\":\"POST\",\"..."
+      "resumen": "{\"page\":1,\"size\":5,\"total\":117,\"items\":[{\"ts\":\"2026-11-13T02:57:56.386Z\",\"correlationId\":\"4bfb9fff-5067-4ee7-a420-0d758f65539f\",\"ruta\":\"R06\",\"metodo\":\"POST\",..."
     },
     {
       "quien": "ADMIN",
       "method": "POST",
       "ruta": "/api/v1/products",
       "status": 201,
-      "resumen": "{\"id\":\"4def0994-97d5-42d7-a899-17e106a0c026\"}"
+      "resumen": "{\"id\":\"f620bc9f-43d1-4c08-b35a-3fceb361049c\"}"
     },
     {
       "quien": "CLIENTE A",
       "method": "PUT",
-      "ruta": "/api/v1/products/4def0994-97d5-42d7-a899-17e106a0c026",
+      "ruta": "/api/v1/products/f620bc9f-43d1-4c08-b35a-3fceb361049c",
       "status": 403,
       "resumen": "{\"error\":{\"code\":\"FORBIDDEN\",\"message\":\"No autorizado\"}}"
     },
@@ -727,23 +748,23 @@
     {
       "quien": "CLIENTE A",
       "method": "DELETE",
-      "ruta": "/api/v1/products/4def0994-97d5-42d7-a899-17e106a0c026",
+      "ruta": "/api/v1/products/f620bc9f-43d1-4c08-b35a-3fceb361049c",
       "status": 405,
       "resumen": "{\"error\":{\"code\":\"METHOD_NOT_ALLOWED\",\"message\":\"Método no permitido\"}}"
     },
     {
       "quien": "ADMIN",
       "method": "GET",
-      "ruta": "/api/v1/products/4def0994-97d5-42d7-a899-17e106a0c026",
+      "ruta": "/api/v1/products/f620bc9f-43d1-4c08-b35a-3fceb361049c",
       "status": 200,
-      "resumen": "{\"id\":\"4def0994-97d5-42d7-a899-17e106a0c026\",\"nombre\":\"Hand Roll Prueba 9672\",\"descripcion\":\"Producto de prueba\",\"formato\":\"1 unidad\",\"categoria\":\"temaki\",\"p..."
+      "resumen": "{\"id\":\"f620bc9f-43d1-4c08-b35a-3fceb361049c\",\"nombre\":\"Hand Roll Prueba 7615\",\"descripcion\":\"Producto de prueba\",\"formato\":\"1 unidad\",\"categoria\":\"temaki\",\"p..."
     },
     {
       "quien": "ADMIN",
       "method": "PUT",
-      "ruta": "/api/v1/products/4def0994-97d5-42d7-a899-17e106a0c026",
+      "ruta": "/api/v1/products/f620bc9f-43d1-4c08-b35a-3fceb361049c",
       "status": 200,
-      "resumen": "{\"id\":\"4def0994-97d5-42d7-a899-17e106a0c026\",\"nombre\":\"Hand Roll Prueba 9672\",\"descripcion\":\"Producto de prueba\",\"formato\":\"1 unidad\",\"categoria\":\"temaki\",\"p..."
+      "resumen": "{\"id\":\"f620bc9f-43d1-4c08-b35a-3fceb361049c\",\"nombre\":\"Hand Roll Prueba 7615\",\"descripcion\":\"Producto de prueba\",\"formato\":\"1 unidad\",\"categoria\":\"temaki\",\"p..."
     },
     {
       "quien": "VISITANTE",
@@ -757,63 +778,63 @@
       "method": "POST",
       "ruta": "/api/v1/clients",
       "status": 201,
-      "resumen": "{\"clienteId\":\"7843bcff-d92c-4185-aa16-d914588366a8\",\"email\":\"qa3.1794523559743@example.com\",\"usuario\":\"qa3.1794523559743\",\"estado\":\"PENDIENTE_VERIFICACION\"}"
+      "resumen": "{\"clienteId\":\"4d4a3ef4-e618-4cb6-a55c-a57aeeee7035\",\"email\":\"qa3.1794538677688@example.com\",\"usuario\":\"qa3.1794538677688\",\"estado\":\"PENDIENTE_VERIFICACION\"}"
     },
     {
       "quien": "VISITANTE",
       "method": "POST",
       "ruta": "/api/v1/clients/email-verification",
       "status": 200,
-      "resumen": "{\"estado\":\"ACTIVO\",\"cuentaId\":\"7843bcff-d92c-4185-aa16-d914588366a8\"}"
+      "resumen": "{\"estado\":\"ACTIVO\",\"cuentaId\":\"4d4a3ef4-e618-4cb6-a55c-a57aeeee7035\"}"
     },
     {
       "quien": "CLIENTE C",
       "method": "POST",
       "ruta": "/api/v1/auth/login",
       "status": 200,
-      "resumen": "{\"nombre\":\"Cliente Mantenedor\",\"rol\":\"CLIENTE\",\"usuario\":\"qa3.1794523559743\",\"debeCambiarClave\":false}"
+      "resumen": "{\"nombre\":\"Cliente Mantenedor\",\"rol\":\"CLIENTE\",\"usuario\":\"qa3.1794538677688\",\"debeCambiarClave\":false}"
     },
     {
       "quien": "ADMIN",
       "method": "GET",
-      "ruta": "/api/v1/clients?q=qa3.1794523559743%40example.com",
+      "ruta": "/api/v1/clients?q=qa3.1794538677688%40example.com",
       "status": 200,
-      "resumen": "{\"items\":[{\"clienteId\":\"7843bcff-d92c-4185-aa16-d914588366a8\",\"nombre\":\"Cliente Mantenedor\",\"email\":\"qa3.1794523559743@example.com\",\"run\":\"44.***.***-0\",\"com..."
+      "resumen": "{\"items\":[{\"clienteId\":\"4d4a3ef4-e618-4cb6-a55c-a57aeeee7035\",\"nombre\":\"Cliente Mantenedor\",\"email\":\"qa3.1794538677688@example.com\",\"run\":\"41.***.***-1\",\"com..."
     },
     {
       "quien": "ADMIN",
       "method": "GET",
-      "ruta": "/api/v1/clients?q=44.559.743-0",
+      "ruta": "/api/v1/clients?q=41.677.688-1",
       "status": 200,
-      "resumen": "{\"items\":[{\"clienteId\":\"7843bcff-d92c-4185-aa16-d914588366a8\",\"nombre\":\"Cliente Mantenedor\",\"email\":\"qa3.1794523559743@example.com\",\"run\":\"44.***.***-0\",\"com..."
+      "resumen": "{\"items\":[{\"clienteId\":\"4d4a3ef4-e618-4cb6-a55c-a57aeeee7035\",\"nombre\":\"Cliente Mantenedor\",\"email\":\"qa3.1794538677688@example.com\",\"run\":\"41.***.***-1\",\"com..."
     },
     {
       "quien": "ADMIN",
       "method": "GET",
-      "ruta": "/api/v1/clients/7843bcff-d92c-4185-aa16-d914588366a8",
+      "ruta": "/api/v1/clients/4d4a3ef4-e618-4cb6-a55c-a57aeeee7035",
       "status": 200,
-      "resumen": "{\"clienteId\":\"7843bcff-d92c-4185-aa16-d914588366a8\",\"nombre\":\"Cliente Mantenedor\",\"email\":\"qa3.1794523559743@example.com\",\"run\":\"44.***.***-0\",\"telefono\":\"+5..."
+      "resumen": "{\"clienteId\":\"4d4a3ef4-e618-4cb6-a55c-a57aeeee7035\",\"nombre\":\"Cliente Mantenedor\",\"email\":\"qa3.1794538677688@example.com\",\"run\":\"41.***.***-1\",\"telefono\":\"+5..."
     },
     {
       "quien": "ADMIN",
       "method": "PUT",
-      "ruta": "/api/v1/clients/7843bcff-d92c-4185-aa16-d914588366a8",
+      "ruta": "/api/v1/clients/4d4a3ef4-e618-4cb6-a55c-a57aeeee7035",
       "status": 200,
-      "resumen": "{\"clienteId\":\"7843bcff-d92c-4185-aa16-d914588366a8\",\"nombre\":\"Cliente Mantenedor Editado\",\"direccion\":{\"calle\":\"Camino a Rinconada\",\"numero\":\"999\",\"comuna\":\"..."
+      "resumen": "{\"clienteId\":\"4d4a3ef4-e618-4cb6-a55c-a57aeeee7035\",\"nombre\":\"Cliente Mantenedor Editado\",\"direccion\":{\"calle\":\"Camino a Rinconada\",\"numero\":\"999\",\"comuna\":\"..."
     },
     {
       "quien": "ADMIN",
       "method": "GET",
-      "ruta": "/api/v1/clients/7843bcff-d92c-4185-aa16-d914588366a8",
+      "ruta": "/api/v1/clients/4d4a3ef4-e618-4cb6-a55c-a57aeeee7035",
       "status": 200,
-      "resumen": "{\"clienteId\":\"7843bcff-d92c-4185-aa16-d914588366a8\",\"nombre\":\"Cliente Mantenedor Editado\",\"email\":\"qa3.1794523559743@example.com\",\"run\":\"44.***.***-0\",\"telef..."
+      "resumen": "{\"clienteId\":\"4d4a3ef4-e618-4cb6-a55c-a57aeeee7035\",\"nombre\":\"Cliente Mantenedor Editado\",\"email\":\"qa3.1794538677688@example.com\",\"run\":\"41.***.***-1\",\"telef..."
     },
     {
       "quien": "ADMIN",
       "method": "PATCH",
-      "ruta": "/api/v1/clients/7843bcff-d92c-4185-aa16-d914588366a8/estado",
+      "ruta": "/api/v1/clients/4d4a3ef4-e618-4cb6-a55c-a57aeeee7035/estado",
       "status": 200,
-      "resumen": "{\"clienteId\":\"7843bcff-d92c-4185-aa16-d914588366a8\",\"estado\":\"INACTIVO\"}"
+      "resumen": "{\"clienteId\":\"4d4a3ef4-e618-4cb6-a55c-a57aeeee7035\",\"estado\":\"INACTIVO\"}"
     },
     {
       "quien": "CLIENTE C",
@@ -832,28 +853,28 @@
     {
       "quien": "ADMIN",
       "method": "PATCH",
-      "ruta": "/api/v1/clients/7843bcff-d92c-4185-aa16-d914588366a8/estado",
+      "ruta": "/api/v1/clients/4d4a3ef4-e618-4cb6-a55c-a57aeeee7035/estado",
       "status": 200,
-      "resumen": "{\"clienteId\":\"7843bcff-d92c-4185-aa16-d914588366a8\",\"estado\":\"ACTIVO\"}"
+      "resumen": "{\"clienteId\":\"4d4a3ef4-e618-4cb6-a55c-a57aeeee7035\",\"estado\":\"ACTIVO\"}"
     },
     {
       "quien": "ADMIN",
       "method": "DELETE",
-      "ruta": "/api/v1/clients/7843bcff-d92c-4185-aa16-d914588366a8",
+      "ruta": "/api/v1/clients/4d4a3ef4-e618-4cb6-a55c-a57aeeee7035",
       "status": 204,
       "resumen": ""
     },
     {
       "quien": "ADMIN",
       "method": "GET",
-      "ruta": "/api/v1/clients/7843bcff-d92c-4185-aa16-d914588366a8",
+      "ruta": "/api/v1/clients/4d4a3ef4-e618-4cb6-a55c-a57aeeee7035",
       "status": 404,
       "resumen": "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"Cliente no encontrado\"}}"
     },
     {
       "quien": "ADMIN",
       "method": "GET",
-      "ruta": "/api/v1/clients?q=qa3.1794523559743%40example.com",
+      "ruta": "/api/v1/clients?q=qa3.1794538677688%40example.com",
       "status": 200,
       "resumen": "{\"items\":[],\"page\":1,\"size\":20,\"total\":0}"
     },
@@ -876,7 +897,7 @@
       "method": "POST",
       "ruta": "/api/v1/users",
       "status": 201,
-      "resumen": "{\"cuentaId\":\"118afd77-887b-48d6-af74-2f5108f3bd46\",\"usuario\":\"cocina1794523561264\",\"nombre\":\"Cocina Turno Noche\",\"email\":\"cocina.1794523561264@fukusuke.cl\",\"..."
+      "resumen": "{\"cuentaId\":\"3c33aea8-509d-4fa2-9667-cfb21a1d0f87\",\"usuario\":\"cocina1794538679071\",\"nombre\":\"Cocina Turno Noche\",\"email\":\"cocina.1794538679071@fukusuke.cl\",\"..."
     },
     {
       "quien": "ADMIN",
@@ -904,7 +925,7 @@
       "method": "POST",
       "ruta": "/api/v1/auth/login",
       "status": 200,
-      "resumen": "{\"nombre\":\"Cocina Turno Noche\",\"rol\":\"DESPACHO\",\"usuario\":\"cocina1794523561264\",\"debeCambiarClave\":true}"
+      "resumen": "{\"nombre\":\"Cocina Turno Noche\",\"rol\":\"DESPACHO\",\"usuario\":\"cocina1794538679071\",\"debeCambiarClave\":true}"
     },
     {
       "quien": "DESPACHO nuevo",
@@ -918,7 +939,7 @@
       "method": "POST",
       "ruta": "/api/v1/auth/password",
       "status": 200,
-      "resumen": "{\"nombre\":\"Cocina Turno Noche\",\"rol\":\"DESPACHO\",\"usuario\":\"cocina1794523561264\",\"debeCambiarClave\":false}"
+      "resumen": "{\"nombre\":\"Cocina Turno Noche\",\"rol\":\"DESPACHO\",\"usuario\":\"cocina1794538679071\",\"debeCambiarClave\":false}"
     },
     {
       "quien": "DESPACHO nuevo",
@@ -930,9 +951,9 @@
     {
       "quien": "ADMIN",
       "method": "PATCH",
-      "ruta": "/api/v1/users/118afd77-887b-48d6-af74-2f5108f3bd46",
+      "ruta": "/api/v1/users/3c33aea8-509d-4fa2-9667-cfb21a1d0f87",
       "status": 200,
-      "resumen": "{\"cuentaId\":\"118afd77-887b-48d6-af74-2f5108f3bd46\",\"usuario\":\"cocina1794523561264\",\"nombre\":\"Cocina Turno Noche\",\"email\":\"cocina.1794523561264@fukusuke.cl\",\"..."
+      "resumen": "{\"cuentaId\":\"3c33aea8-509d-4fa2-9667-cfb21a1d0f87\",\"usuario\":\"cocina1794538679071\",\"nombre\":\"Cocina Turno Noche\",\"email\":\"cocina.1794538679071@fukusuke.cl\",\"..."
     },
     {
       "quien": "DESPACHO nuevo",
@@ -944,9 +965,9 @@
     {
       "quien": "ADMIN",
       "method": "PATCH",
-      "ruta": "/api/v1/users/118afd77-887b-48d6-af74-2f5108f3bd46",
+      "ruta": "/api/v1/users/3c33aea8-509d-4fa2-9667-cfb21a1d0f87",
       "status": 200,
-      "resumen": "{\"cuentaId\":\"118afd77-887b-48d6-af74-2f5108f3bd46\",\"usuario\":\"cocina1794523561264\",\"nombre\":\"Cocina Turno Noche\",\"email\":\"cocina.1794523561264@fukusuke.cl\",\"..."
+      "resumen": "{\"cuentaId\":\"3c33aea8-509d-4fa2-9667-cfb21a1d0f87\",\"usuario\":\"cocina1794538679071\",\"nombre\":\"Cocina Turno Noche\",\"email\":\"cocina.1794538679071@fukusuke.cl\",\"..."
     },
     {
       "quien": "DESPACHO bloqueado",
@@ -967,21 +988,21 @@
       "method": "POST",
       "ruta": "/api/v1/users",
       "status": 201,
-      "resumen": "{\"cuentaId\":\"205340f1-dc78-4a90-b57d-b013a5c474b8\",\"usuario\":\"jefe1794523563604\",\"nombre\":\"Jefe de Prueba\",\"email\":\"jefe.1794523563604@fukusuke.cl\",\"rol\":\"DU..."
+      "resumen": "{\"cuentaId\":\"41a8c637-28b7-4080-a117-2ab3b35c983e\",\"usuario\":\"jefe1794538681427\",\"nombre\":\"Jefe de Prueba\",\"email\":\"jefe.1794538681427@fukusuke.cl\",\"rol\":\"DU..."
     },
     {
       "quien": "JEFE (DUENO)",
       "method": "POST",
       "ruta": "/api/v1/auth/login",
       "status": 200,
-      "resumen": "{\"nombre\":\"Jefe de Prueba\",\"rol\":\"DUENO\",\"usuario\":\"jefe1794523563604\",\"debeCambiarClave\":true}"
+      "resumen": "{\"nombre\":\"Jefe de Prueba\",\"rol\":\"DUENO\",\"usuario\":\"jefe1794538681427\",\"debeCambiarClave\":true}"
     },
     {
       "quien": "JEFE (DUENO)",
       "method": "GET",
       "ruta": "/api/v1/auth/me",
       "status": 200,
-      "resumen": "{\"cuentaId\":\"205340f1-dc78-4a90-b57d-b013a5c474b8\",\"usuario\":\"jefe1794523563604\",\"nombre\":\"Jefe de Prueba\",\"email\":\"jefe.1794523563604@fukusuke.cl\",\"rol\":\"DU..."
+      "resumen": "{\"cuentaId\":\"41a8c637-28b7-4080-a117-2ab3b35c983e\",\"usuario\":\"jefe1794538681427\",\"nombre\":\"Jefe de Prueba\",\"email\":\"jefe.1794538681427@fukusuke.cl\",\"rol\":\"DU..."
     },
     {
       "quien": "JEFE (DUENO)",
@@ -1002,14 +1023,14 @@
       "method": "POST",
       "ruta": "/api/v1/auth/password",
       "status": 200,
-      "resumen": "{\"nombre\":\"Jefe de Prueba\",\"rol\":\"DUENO\",\"usuario\":\"jefe1794523563604\",\"debeCambiarClave\":false}"
+      "resumen": "{\"nombre\":\"Jefe de Prueba\",\"rol\":\"DUENO\",\"usuario\":\"jefe1794538681427\",\"debeCambiarClave\":false}"
     },
     {
       "quien": "JEFE (DUENO)",
       "method": "GET",
       "ruta": "/api/v1/auth/me",
       "status": 200,
-      "resumen": "{\"cuentaId\":\"205340f1-dc78-4a90-b57d-b013a5c474b8\",\"usuario\":\"jefe1794523563604\",\"nombre\":\"Jefe de Prueba\",\"email\":\"jefe.1794523563604@fukusuke.cl\",\"rol\":\"DU..."
+      "resumen": "{\"cuentaId\":\"41a8c637-28b7-4080-a117-2ab3b35c983e\",\"usuario\":\"jefe1794538681427\",\"nombre\":\"Jefe de Prueba\",\"email\":\"jefe.1794538681427@fukusuke.cl\",\"rol\":\"DU..."
     },
     {
       "quien": "JEFE (DUENO)",
@@ -1023,14 +1044,14 @@
       "method": "GET",
       "ruta": "/api/v1/audit?size=1",
       "status": 200,
-      "resumen": "{\"page\":1,\"size\":1,\"total\":688,\"items\":[{\"ts\":\"2026-11-12T22:46:04.658Z\",\"correlationId\":\"2ce97ed8-e5d0-46b0-af53-a4a67c98d351\",\"ruta\":\"R35\",\"metodo\":\"POST\",..."
+      "resumen": "{\"page\":1,\"size\":1,\"total\":1311,\"items\":[{\"ts\":\"2026-11-13T02:58:02.383Z\",\"correlationId\":\"e9829bc8-9b42-459a-8e08-d716f699e9b5\",\"ruta\":\"R35\",\"metodo\":\"POST\"..."
     },
     {
       "quien": "JEFE (DUENO)",
       "method": "GET",
       "ruta": "/api/v1/users",
-      "status": 403,
-      "resumen": "{\"error\":{\"code\":\"FORBIDDEN\",\"message\":\"No autorizado\"}}"
+      "status": 200,
+      "resumen": "{\"items\":[{\"cuentaId\":\"76ce1703-855d-4124-a346-6e0880caa506\",\"usuario\":\"admin\",\"nombre\":\"Administración Fukusuke\",\"email\":\"admin@fukusuke.cl\",\"rol\":\"ADMIN\",\"..."
     },
     {
       "quien": "JEFE (DUENO)",
@@ -1050,22 +1071,22 @@
       "quien": "JEFE (DUENO)",
       "method": "GET",
       "ruta": "/api/v1/roles",
-      "status": 403,
-      "resumen": "{\"error\":{\"code\":\"FORBIDDEN\",\"message\":\"No autorizado\"}}"
+      "status": 200,
+      "resumen": "{\"roles\":[{\"rol\":\"CLIENTE\",\"nombre\":\"Cliente\",\"tipo\":\"CLIENTE\",\"descripcion\":\"Compra por la página: arma su pedido, paga y ve o descarga sus boletas. Solo ve..."
     },
     {
       "quien": "CLIENTE A",
       "method": "GET",
       "ruta": "/api/v1/auth/me",
       "status": 200,
-      "resumen": "{\"cuentaId\":\"c5d34f80-2b7a-4980-bb77-d50534280a4d\",\"usuario\":\"qa.1794523555125\",\"nombre\":\"Prueba Integración\",\"email\":\"qa.1794523555125@example.com\",\"rol\":\"C..."
+      "resumen": "{\"cuentaId\":\"c458587f-e456-422f-8fc4-8f7c4b5ea87b\",\"usuario\":\"qa.1794538673038\",\"nombre\":\"Prueba Integración\",\"email\":\"qa.1794538673038@example.com\",\"rol\":\"C..."
     },
     {
       "quien": "JEFE en otro equipo",
       "method": "POST",
       "ruta": "/api/v1/auth/login",
       "status": 200,
-      "resumen": "{\"nombre\":\"Jefe de Prueba\",\"rol\":\"DUENO\",\"usuario\":\"jefe1794523563604\",\"debeCambiarClave\":false}"
+      "resumen": "{\"nombre\":\"Jefe de Prueba\",\"rol\":\"DUENO\",\"usuario\":\"jefe1794538681427\",\"debeCambiarClave\":false}"
     },
     {
       "quien": "JEFE (DUENO)",
@@ -1077,9 +1098,9 @@
     {
       "quien": "ADMIN",
       "method": "POST",
-      "ruta": "/api/v1/users/205340f1-dc78-4a90-b57d-b013a5c474b8/reset-password",
+      "ruta": "/api/v1/users/41a8c637-28b7-4080-a117-2ab3b35c983e/reset-password",
       "status": 200,
-      "resumen": "{\"cuentaId\":\"205340f1-dc78-4a90-b57d-b013a5c474b8\",\"usuario\":\"jefe1794523563604\",\"claveTemporal\":\"zVTg8hUrNHVd\",\"debeCambiarClave\":true}"
+      "resumen": "{\"cuentaId\":\"41a8c637-28b7-4080-a117-2ab3b35c983e\",\"usuario\":\"jefe1794538681427\",\"claveTemporal\":\"P6MdpUNWJxHg\",\"debeCambiarClave\":true}"
     },
     {
       "quien": "JEFE clave vieja",
@@ -1093,35 +1114,35 @@
       "method": "POST",
       "ruta": "/api/v1/auth/login",
       "status": 200,
-      "resumen": "{\"nombre\":\"Jefe de Prueba\",\"rol\":\"DUENO\",\"usuario\":\"jefe1794523563604\",\"debeCambiarClave\":true}"
+      "resumen": "{\"nombre\":\"Jefe de Prueba\",\"rol\":\"DUENO\",\"usuario\":\"jefe1794538681427\",\"debeCambiarClave\":true}"
     },
     {
       "quien": "JEFE (permiso quitado)",
       "method": "POST",
       "ruta": "/api/v1/auth/login",
       "status": 200,
-      "resumen": "{\"nombre\":\"Jefe de Prueba\",\"rol\":\"DUENO\",\"usuario\":\"jefe1794523563604\",\"debeCambiarClave\":true}"
+      "resumen": "{\"nombre\":\"Jefe de Prueba\",\"rol\":\"DUENO\",\"usuario\":\"jefe1794538681427\",\"debeCambiarClave\":true}"
     },
     {
       "quien": "JEFE (permiso quitado)",
       "method": "POST",
       "ruta": "/api/v1/auth/password",
       "status": 200,
-      "resumen": "{\"nombre\":\"Jefe de Prueba\",\"rol\":\"DUENO\",\"usuario\":\"jefe1794523563604\",\"debeCambiarClave\":false}"
+      "resumen": "{\"nombre\":\"Jefe de Prueba\",\"rol\":\"DUENO\",\"usuario\":\"jefe1794538681427\",\"debeCambiarClave\":false}"
     },
     {
       "quien": "JEFE (permiso quitado)",
       "method": "GET",
       "ruta": "/api/v1/reports/sales/export?desde=2026-11-01&hasta=2026-11-02&formato=xlsx",
       "status": 200,
-      "resumen": "[archivo application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, 9608 bytes]"
+      "resumen": "[archivo application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, 9607 bytes]"
     },
     {
       "quien": "JEFE (permiso quitado)",
       "method": "POST",
       "ruta": "/api/v1/auth/refresh",
       "status": 200,
-      "resumen": "{\"nombre\":\"Jefe de Prueba\",\"rol\":\"DUENO\",\"usuario\":\"jefe1794523563604\",\"debeCambiarClave\":false}"
+      "resumen": "{\"nombre\":\"Jefe de Prueba\",\"rol\":\"DUENO\",\"usuario\":\"jefe1794538681427\",\"debeCambiarClave\":false}"
     },
     {
       "quien": "JEFE (permiso quitado)",
@@ -1142,14 +1163,203 @@
       "method": "POST",
       "ruta": "/api/v1/auth/refresh",
       "status": 200,
-      "resumen": "{\"nombre\":\"Jefe de Prueba\",\"rol\":\"DUENO\",\"usuario\":\"jefe1794523563604\",\"debeCambiarClave\":false}"
+      "resumen": "{\"nombre\":\"Jefe de Prueba\",\"rol\":\"DUENO\",\"usuario\":\"jefe1794538681427\",\"debeCambiarClave\":false}"
     },
     {
       "quien": "JEFE (permiso quitado)",
       "method": "GET",
       "ruta": "/api/v1/reports/sales/export?desde=2026-11-01&hasta=2026-11-02&formato=xlsx",
       "status": 200,
-      "resumen": "[archivo application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, 9608 bytes]"
+      "resumen": "[archivo application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, 9607 bytes]"
+    },
+    {
+      "quien": "JEFE (permiso quitado)",
+      "method": "GET",
+      "ruta": "/api/v1/clients?size=1",
+      "status": 403,
+      "resumen": "{\"error\":{\"code\":\"FORBIDDEN\",\"message\":\"No autorizado\"}}"
+    },
+    {
+      "quien": "ADMIN",
+      "method": "GET",
+      "ruta": "/api/v1/roles",
+      "status": 200,
+      "resumen": "{\"roles\":[{\"rol\":\"CLIENTE\",\"nombre\":\"Cliente\",\"tipo\":\"CLIENTE\",\"descripcion\":\"Compra por la página: arma su pedido, paga y ve o descarga sus boletas. Solo ve..."
+    },
+    {
+      "quien": "JEFE (permiso quitado)",
+      "method": "PUT",
+      "ruta": "/api/v1/roles/DUENO/permisos",
+      "status": 403,
+      "resumen": "{\"error\":{\"code\":\"FORBIDDEN\",\"message\":\"Solo puedes dar o quitar permisos que tú tienes: clientes.ver\"}}"
+    },
+    {
+      "quien": "ADMIN",
+      "method": "PUT",
+      "ruta": "/api/v1/roles/DUENO/permisos",
+      "status": 200,
+      "resumen": "{\"rol\":\"DUENO\",\"permisos\":[\"bitacora.ver\",\"clientes.ver\",\"pedidos.listar\",\"reportes.descargar\",\"reportes.ver\",\"roles.administrar\",\"usuarios.administrar\"],\"ag..."
+    },
+    {
+      "quien": "JEFE (permiso quitado)",
+      "method": "POST",
+      "ruta": "/api/v1/auth/refresh",
+      "status": 200,
+      "resumen": "{\"nombre\":\"Jefe de Prueba\",\"rol\":\"DUENO\",\"usuario\":\"jefe1794538681427\",\"debeCambiarClave\":false}"
+    },
+    {
+      "quien": "JEFE (permiso quitado)",
+      "method": "GET",
+      "ruta": "/api/v1/clients?size=1",
+      "status": 200,
+      "resumen": "{\"items\":[{\"clienteId\":\"a32f278b-a235-4f4a-97d8-ab3e597afdd9\",\"nombre\":\"Prueba Vencida\",\"email\":\"qa2.1794538673790@example.com\",\"run\":\"31.***.***-0\",\"comuna\"..."
+    },
+    {
+      "quien": "JEFE (permiso quitado)",
+      "method": "GET",
+      "ruta": "/api/v1/orders?size=1",
+      "status": 200,
+      "resumen": "{\"items\":[{\"pedidoId\":\"43770410-3683-4a9e-884c-0c33d71798e7\",\"estado\":\"EN_CAMINO\",\"creadoEn\":\"2026-11-12T22:04:42.092Z\",\"pagadoEn\":\"2026-11-12T22:04:42.511Z\"..."
+    },
+    {
+      "quien": "ADMIN",
+      "method": "PUT",
+      "ruta": "/api/v1/roles/CLIENTE/permisos",
+      "status": 400,
+      "resumen": "{\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"Al rol cliente no se le pueden dar permisos del personal\",\"details\":{\"campos\":[\"productos.administrar\"]}}}"
+    },
+    {
+      "quien": "ADMIN",
+      "method": "PUT",
+      "ruta": "/api/v1/roles/ADMIN/permisos",
+      "status": 409,
+      "resumen": "{\"error\":{\"code\":\"CONFLICT\",\"message\":\"El rol ADMIN no puede perder usuarios.administrar ni roles.administrar (el sistema se quedaría sin quien lo administre..."
+    },
+    {
+      "quien": "ADMIN",
+      "method": "PUT",
+      "ruta": "/api/v1/roles/DUENO/permisos",
+      "status": 400,
+      "resumen": "{\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"Permiso desconocido\",\"details\":{\"campos\":[\"inventado.todo\"]}}}"
+    },
+    {
+      "quien": "DESPACHO",
+      "method": "PUT",
+      "ruta": "/api/v1/roles/DESPACHO/permisos",
+      "status": 403,
+      "resumen": "{\"error\":{\"code\":\"FORBIDDEN\",\"message\":\"No autorizado\"}}"
+    },
+    {
+      "quien": "ADMIN",
+      "method": "GET",
+      "ruta": "/api/v1/users",
+      "status": 200,
+      "resumen": "{\"items\":[{\"cuentaId\":\"76ce1703-855d-4124-a346-6e0880caa506\",\"usuario\":\"admin\",\"nombre\":\"Administración Fukusuke\",\"email\":\"admin@fukusuke.cl\",\"rol\":\"ADMIN\",\"..."
+    },
+    {
+      "quien": "JEFE (permiso quitado)",
+      "method": "GET",
+      "ruta": "/api/v1/users",
+      "status": 200,
+      "resumen": "{\"items\":[{\"cuentaId\":\"76ce1703-855d-4124-a346-6e0880caa506\",\"usuario\":\"admin\",\"nombre\":\"Administración Fukusuke\",\"email\":\"admin@fukusuke.cl\",\"rol\":\"ADMIN\",\"..."
+    },
+    {
+      "quien": "JEFE (permiso quitado)",
+      "method": "POST",
+      "ruta": "/api/v1/users",
+      "status": 403,
+      "resumen": "{\"error\":{\"code\":\"FORBIDDEN\",\"message\":\"Solo puedes crear o administrar cuentas de roles cuyos permisos tú también tienes (no: ADMIN)\"}}"
+    },
+    {
+      "quien": "JEFE (permiso quitado)",
+      "method": "POST",
+      "ruta": "/api/v1/users/76ce1703-855d-4124-a346-6e0880caa506/reset-password",
+      "status": 403,
+      "resumen": "{\"error\":{\"code\":\"FORBIDDEN\",\"message\":\"Solo puedes crear o administrar cuentas de roles cuyos permisos tú también tienes (no: ADMIN)\"}}"
+    },
+    {
+      "quien": "JEFE (permiso quitado)",
+      "method": "PATCH",
+      "ruta": "/api/v1/users/e1e4e363-ae72-4114-9f31-9448522f20e0",
+      "status": 403,
+      "resumen": "{\"error\":{\"code\":\"FORBIDDEN\",\"message\":\"Solo puedes crear o administrar cuentas de roles cuyos permisos tú también tienes (no: DESPACHO)\"}}"
+    },
+    {
+      "quien": "ADMIN",
+      "method": "PUT",
+      "ruta": "/api/v1/roles/DUENO/permisos",
+      "status": 200,
+      "resumen": "{\"rol\":\"DUENO\",\"permisos\":[\"bitacora.ver\",\"pedidos.listar\",\"reportes.descargar\",\"reportes.ver\",\"roles.administrar\",\"usuarios.administrar\"],\"agregados\":[],\"qu..."
+    },
+    {
+      "quien": "JEFE (permiso quitado)",
+      "method": "POST",
+      "ruta": "/api/v1/auth/refresh",
+      "status": 200,
+      "resumen": "{\"nombre\":\"Jefe de Prueba\",\"rol\":\"DUENO\",\"usuario\":\"jefe1794538681427\",\"debeCambiarClave\":false}"
+    },
+    {
+      "quien": "JEFE (permiso quitado)",
+      "method": "GET",
+      "ruta": "/api/v1/clients?size=1",
+      "status": 403,
+      "resumen": "{\"error\":{\"code\":\"FORBIDDEN\",\"message\":\"No autorizado\"}}"
+    },
+    {
+      "quien": "ADMIN",
+      "method": "GET",
+      "ruta": "/api/v1/audit?ruta=R40&size=20",
+      "status": 200,
+      "resumen": "{\"page\":1,\"size\":20,\"total\":37,\"items\":[{\"ts\":\"2026-11-13T02:58:05.898Z\",\"correlationId\":\"b573e53b-268d-4cc4-83f3-b8ef3ac4b6dc\",\"ruta\":\"R40\",\"metodo\":\"PUT\",\"..."
+    },
+    {
+      "quien": "ADMIN",
+      "method": "GET",
+      "ruta": "/api/v1/orders?size=50",
+      "status": 200,
+      "resumen": "{\"items\":[{\"pedidoId\":\"43770410-3683-4a9e-884c-0c33d71798e7\",\"estado\":\"EN_CAMINO\",\"creadoEn\":\"2026-11-12T22:04:42.092Z\",\"pagadoEn\":\"2026-11-12T22:04:42.511Z\"..."
+    },
+    {
+      "quien": "JEFE (permiso quitado)",
+      "method": "GET",
+      "ruta": "/api/v1/orders?size=5",
+      "status": 200,
+      "resumen": "{\"items\":[{\"pedidoId\":\"43770410-3683-4a9e-884c-0c33d71798e7\",\"estado\":\"EN_CAMINO\",\"creadoEn\":\"2026-11-12T22:04:42.092Z\",\"pagadoEn\":\"2026-11-12T22:04:42.511Z\"..."
+    },
+    {
+      "quien": "ADMIN",
+      "method": "GET",
+      "ruta": "/api/v1/orders?estado=PENDIENTE_PAGO&size=5",
+      "status": 200,
+      "resumen": "{\"items\":[{\"pedidoId\":\"172f23a3-a6ee-4a35-a448-9c5c30993bec\",\"estado\":\"PENDIENTE_PAGO\",\"creadoEn\":\"2026-11-13T02:57:56.381Z\",\"pagadoEn\":null,\"total\":4990,\"it..."
+    },
+    {
+      "quien": "ADMIN",
+      "method": "GET",
+      "ruta": "/api/v1/orders?estado=INVENTADO",
+      "status": 400,
+      "resumen": "{\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"Filtros o paginación inválidos\"}}"
+    },
+    {
+      "quien": "CLIENTE A",
+      "method": "GET",
+      "ruta": "/api/v1/orders",
+      "status": 403,
+      "resumen": "{\"error\":{\"code\":\"FORBIDDEN\",\"message\":\"No autorizado\"}}"
+    },
+    {
+      "quien": "DESPACHO",
+      "method": "GET",
+      "ruta": "/api/v1/orders",
+      "status": 403,
+      "resumen": "{\"error\":{\"code\":\"FORBIDDEN\",\"message\":\"No autorizado\"}}"
+    },
+    {
+      "quien": "ADMIN",
+      "method": "GET",
+      "ruta": "/api/v1/clients?page=1&size=10",
+      "status": 200,
+      "resumen": "{\"items\":[{\"clienteId\":\"a32f278b-a235-4f4a-97d8-ab3e597afdd9\",\"nombre\":\"Prueba Vencida\",\"email\":\"qa2.1794538673790@example.com\",\"run\":\"31.***.***-0\",\"comuna\"..."
     },
     {
       "quien": "CLIENTE A",
@@ -1161,7 +1371,7 @@
     {
       "quien": "CLIENTE A",
       "method": "DELETE",
-      "ruta": "/api/v1/clients/c5b767aa-b3b1-4df0-b01d-46fecc1f5bde",
+      "ruta": "/api/v1/clients/ee44c140-8edb-4696-b31d-40dd40287d6c",
       "status": 403,
       "resumen": "{\"error\":{\"code\":\"FORBIDDEN\",\"message\":\"No autorizado\"}}"
     },
@@ -1182,7 +1392,7 @@
     {
       "quien": "curl directo",
       "method": "GET",
-      "ruta": "http://127.0.0.1:8082/orders/f3f6e3c2…",
+      "ruta": "http://127.0.0.1:8082/orders/b8618f9f…",
       "status": 401,
       "resumen": "Falta credencial de servicio"
     },
@@ -1233,7 +1443,7 @@
       "method": "POST",
       "ruta": "/api/v1/graphql",
       "status": 200,
-      "resumen": "{\"data\":{\"resumenPedido\":{\"pedidoId\":\"f3f6e3c2-b44b-4aab-8089-8a9b713a1206\",\"estado\":\"EN_CAMINO\",\"total\":17970,\"creadoEn\":\"2026-11-12T22:45:56.922Z\",\"items\":..."
+      "resumen": "{\"data\":{\"resumenPedido\":{\"pedidoId\":\"b8618f9f-c624-41ac-abf8-36df0bfea4e7\",\"estado\":\"EN_CAMINO\",\"total\":17970,\"creadoEn\":\"2026-11-13T02:57:54.767Z\",\"items\":..."
     },
     {
       "quien": "CLIENTE A",

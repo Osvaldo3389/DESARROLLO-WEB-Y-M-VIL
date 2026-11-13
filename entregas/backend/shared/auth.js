@@ -83,4 +83,13 @@ const requireUser = (...roles) => (req, res, next) => {
   next();
 };
 
-module.exports = { ISSUER, AUDIENCE, createJwks, verifyUserToken, serviceAuth, allowCallers, userContext, requireUser, safeEqual };
+// Permiso del rol (viene firmado en el JWT; el Auth Service lo lee de fk_auth.rol_permisos). Cada servicio lo vuelve
+// a exigir aunque el gateway ya lo revisó: así un permiso dado o quitado desde la página aplica en todas las capas.
+const requirePermiso = (...permisos) => (req, res, next) => {
+  if (!req.user) return next(E.unauthorized());
+  if (!permisos.some((x) => req.user.permisos.includes(x))) return next(E.forbidden());
+  next();
+};
+const tienePermiso = (user, permiso) => !!(user && user.permisos && user.permisos.includes(permiso));
+
+module.exports = { ISSUER, AUDIENCE, createJwks, verifyUserToken, serviceAuth, allowCallers, userContext, requireUser, requirePermiso, tienePermiso, safeEqual };

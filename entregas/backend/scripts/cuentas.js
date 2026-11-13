@@ -8,9 +8,9 @@ const path = require("path");
 const { createSecretProvider } = require("../shared/secrets");
 
 const CUENTAS = [
-  { correo: "admin@fukusuke.cl", rol: "ADMIN — Trabajador: administrador del local", pagina: "admin.php — productos, clientes, usuarios, roles, depósitos, reporte y bitácora", ref: "seed-admin-password" },
+  { correo: "admin@fukusuke.cl", rol: "ADMIN — Trabajador: administrador del local", pagina: "admin.php — pedidos en curso, productos, clientes, usuarios, privilegios de los roles, depósitos, reporte y bitácora", ref: "seed-admin-password" },
   { correo: "despacho@fukusuke.cl", rol: "DESPACHO — Trabajador de cocina y despacho", pagina: "despacho.php — cola de pedidos pagados", ref: "seed-despacho-password" },
-  { correo: "dueno@fukusuke.cl", rol: "DUENO — Jefe (dueño)", pagina: "admin.php — reporte de ventas, descargas PDF/Excel y bitácora", ref: "seed-dueno-password" },
+  { correo: "dueno@fukusuke.cl", rol: "DUENO — Jefe (dueño)", pagina: "admin.php — pedidos en curso, reporte de ventas (PDF/Excel), bitácora, usuarios del personal y privilegios", ref: "seed-dueno-password" },
   { correo: "cliente@fukusuke.cl", rol: "CLIENTE — Cliente", pagina: "menu.php — carta, carrito, pago y boleta (con dirección en Maipú)", ref: "seed-cliente-base-password" },
 ];
 
@@ -51,8 +51,11 @@ async function main() {
     lineas.push(`  Estado:     ${estado}`);
     lineas.push("");
   }
-  lineas.push("Clientes nuevos: se registran en la página (registro.php) eligiendo su nombre de usuario; el correo de verificación llega a http://localhost:8025");
-  lineas.push("Trabajadores nuevos: los crea el ADMIN en Panel → Usuarios con una contraseña TEMPORAL que se debe cambiar al primer ingreso.");
+  const conResend = fs.existsSync(path.join(path.resolve(process.env.SECRETS_DIR || path.join(RAIZ, "secrets")), "resend-api-key"));
+  const buzon = conResend ? "su correo real (Resend configurado)" : "la bandeja de prueba http://localhost:8025 (para correos reales: configurar-correo.bat)";
+  lineas.push(`Clientes nuevos: se registran en la página (registro.php) con su correo y su nombre de usuario; el enlace para activar la cuenta llega a ${buzon}.`);
+  lineas.push("Trabajadores nuevos: los crea el ADMIN o el jefe en Panel → Usuarios con una contraseña TEMPORAL (llega también por correo) que se debe cambiar al primer ingreso.");
+  lineas.push("Privilegios: Panel → Roles y permisos (ADMIN o jefe): marcar o desmarcar y Guardar; solo se dan permisos que uno mismo tiene.");
   const texto = lineas.join("\n");
   fs.writeFileSync(path.join(RAIZ, "CUENTAS.txt"), texto.replace(/\n/g, "\r\n") + "\r\n");
   console.log(texto);

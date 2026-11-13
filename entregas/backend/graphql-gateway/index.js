@@ -85,7 +85,7 @@ async function main() {
   const root = {
     // G01
     resumenPedido: async ({ pedidoId }, ctx) => {
-      if (!["CLIENTE", "ADMIN"].includes(ctx.user.rol)) throw new GraphQLError("No autorizado", { extensions: { code: "FORBIDDEN" } });
+      if (!ctx.user.permisos.includes("pedidos.ver")) throw new GraphQLError("No autorizado", { extensions: { code: "FORBIDDEN" } });
       if (!/^[0-9a-f-]{36}$/i.test(pedidoId)) throw new GraphQLError("pedidoId mal formado", { extensions: { code: "BAD_REQUEST" } });
       const api = adaptadores(ctx);
       const pagoP = api.getPago(pedidoId).catch(() => ({ status: 503 })); // en paralelo
@@ -106,7 +106,7 @@ async function main() {
     },
     // G02
     colaDespacho: async ({ first, after }, ctx) => {
-      if (!["DESPACHO", "ADMIN"].includes(ctx.user.rol)) throw new GraphQLError("No autorizado", { extensions: { code: "FORBIDDEN" } });
+      if (!ctx.user.permisos.includes("despacho.gestionar")) throw new GraphQLError("No autorizado", { extensions: { code: "FORBIDDEN" } });
       if (first < 1 || first > 50) throw new GraphQLError("first debe estar entre 1 y 50", { extensions: { code: "BAD_REQUEST" } });
       let r;
       try { r = await adaptadores(ctx).getCola(first, after); } catch { throw new GraphQLError("Pedidos no disponible", { extensions: { code: "ORDERS_UNAVAILABLE" } }); }
@@ -131,7 +131,7 @@ async function main() {
     if (!op || (query !== undefined && norm(query) !== op.normalizada)) {
       return res.status(400).json({ errors: [{ message: "Operación no permitida", extensions: { code: "OPERATION_NOT_ALLOWED" } }] });
     }
-    if (!op.roles.includes(user.rol)) {
+    if (!user.permisos.includes(op.permiso)) { // permiso del rol (fk_auth.rol_permisos), viene en el JWT
       return res.status(403).json({ errors: [{ message: "No autorizado para esta operación", extensions: { code: "FORBIDDEN" } }] });
     }
     const ctx = { user, correlationId: req.correlationId };

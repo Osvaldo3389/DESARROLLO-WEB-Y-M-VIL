@@ -16,7 +16,7 @@ workspace "Fukusuke" "Caso 19 - Fukusuke Sushi-Delivery: modelo C4 del backend i
         servipag = softwareSystem "Servipag" "Pasarela de pagos externa. En desarrollo y pruebas se usa un simulador (sandbox/servipag)." {
             tags "SistemaExterno"
         }
-        correo = softwareSystem "Proveedor de correo" "API transaccional de correo (verificacion de cuenta y boletas). En desarrollo: simulador sandbox/mail." {
+        correo = softwareSystem "Proveedor de correo" "Resend, API HTTP de correo transaccional (la misma tecnologia de ConviData): verificacion de cuenta, boletas y clave temporal del personal. Sin API key: simulador sandbox/mail." {
             tags "SistemaExterno"
         }
 
@@ -27,14 +27,14 @@ workspace "Fukusuke" "Caso 19 - Fukusuke Sushi-Delivery: modelo C4 del backend i
                 tags "Frontend"
             }
 
-            apiGateway = container "API Gateway" "Unico punto de entrada HTTPS; lista explicita de rutas R01-R38; registra la bitacora; tambien sirve el frontend." "Node.js 22 (gateway/)" {
+            apiGateway = container "API Gateway" "Unico punto de entrada HTTPS; lista explicita de rutas R01-R40; registra la bitacora; tambien sirve el frontend." "Node.js 22 (gateway/)" {
                 tags "Gateway"
 
                 // C3 - Componentes internos del API Gateway.
                 httpEntry = component "Adaptador HTTPS" "Termina TLS, asigna X-Correlation-Id, lee cookies y sirve el frontend (solo GET/HEAD)." "gateway/index.js" {
                     tags "EntradaC3"
                 }
-                routeTable = component "Tabla de rutas R01-R38" "Verbo + ruta externa -> servicio y ruta interna. Lo que no esta en la lista responde 404/405." "gateway/routes.js" {
+                routeTable = component "Tabla de rutas R01-R40" "Verbo + ruta externa -> servicio y ruta interna. Lo que no esta en la lista responde 404/405." "gateway/routes.js" {
                     tags "AplicacionC3"
                 }
                 identityFilter = component "Filtro de identidad y permisos" "Verifica JWT RS256 con la JWKS, el permiso que pide cada ruta (viene del JWT, leido de rol_permisos), bloquea todo salvo Mi cuenta si la contrasena es temporal, y CSRF de doble envio; descarta cabeceras de identidad del navegador." "verifyUserToken + permisos" {
@@ -57,7 +57,7 @@ workspace "Fukusuke" "Caso 19 - Fukusuke Sushi-Delivery: modelo C4 del backend i
                 }
             }
 
-            authService = container "Auth Service" "Login con usuario o correo, refresh rotativo, logout, JWKS, cuentas del personal (S27-S29), contrasena temporal y cambio obligatorio (S33, S35), mi cuenta (S34) y roles y permisos guardados en la BD (S36)." "Node.js 22 + Express" {
+            authService = container "Auth Service" "Login con usuario o correo, refresh rotativo, logout, JWKS, cuentas del personal (S27-S29), contrasena temporal y cambio obligatorio (S33, S35), mi cuenta (S34) y roles y permisos guardados en la BD, editables por el ADMIN o el jefe sin escalar privilegios (S36, S38)." "Node.js 22 + Express" {
                 tags "Seguridad"
 
                 // C3 - Componentes internos del Auth Service.
@@ -221,6 +221,7 @@ workspace "Fukusuke" "Caso 19 - Fukusuke Sushi-Delivery: modelo C4 del backend i
         sistema.graphqlGateway -> sistema.secretManager "Obtiene sus tokens de lectura" "Docker secrets / Vault"
         sistema.orders -> sistema.inventory "Consulta precio y disponibilidad" "HTTP/JSON"
         sistema.orders -> sistema.clients "Obtiene la direccion de entrega" "HTTP/JSON"
+        sistema.orders -> sistema.clients "Obtiene nombres para la lista de pedidos en curso (S37, solo con clientes.ver)" "HTTP/JSON"
         sistema.orders -> sistema.analytics "Publica eventos de venta (outbox)" "HTTP/JSON"
         sistema.payments -> sistema.orders "Obtiene el monto oficial y marca PAGADO" "HTTP/JSON"
         sistema.payments -> sistema.clients "Obtiene el correo del destinatario de la boleta" "HTTP/JSON"
@@ -228,6 +229,7 @@ workspace "Fukusuke" "Caso 19 - Fukusuke Sushi-Delivery: modelo C4 del backend i
         servipag -> sistema.apiGateway "Aviso de pago firmado (R11)" "HTTPS + HMAC"
         sistema.clients -> correo "Envia el enlace de verificacion" "HTTPS"
         sistema.payments -> correo "Envia la boleta (RF8)" "HTTPS"
+        sistema.authService -> correo "Envia usuario y clave temporal al personal" "HTTPS"
         sistema.clients -> sistema.authService "Crea y actualiza cuentas de clientes" "HTTP/JSON"
         sistema.authService -> sistema.dbAuth "Lee y escribe cuentas, roles, permisos y sesiones" "SQL (usuario propio)"
         sistema.inventory -> sistema.dbInventory "Lee y escribe la carta" "SQL (usuario propio)"

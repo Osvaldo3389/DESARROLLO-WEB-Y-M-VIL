@@ -21,7 +21,7 @@ const tokens = [
   "gw-audit-token", "audit-ip-key",
   "orders-inventory-token", "orders-clients-token", "payments-orders-token", "payments-clients-token", "clients-auth-token",
   "gql-orders-read", "gql-inventory-read", "gql-payments-read", "analytics-ingest-token",
-  "servipag-api-key", "servipag-webhook-secret", "mail-api-key-clients", "mail-api-key-payments",
+  "servipag-api-key", "servipag-webhook-secret", "mail-api-key-clients", "mail-api-key-payments", "mail-api-key-auth",
 ];
 tokens.forEach((t) => write(t, rnd()));
 ["db-root", "db-auth", "db-inventory", "db-orders", "db-clients", "db-payments"].forEach((t) => write(t, rnd(24)));

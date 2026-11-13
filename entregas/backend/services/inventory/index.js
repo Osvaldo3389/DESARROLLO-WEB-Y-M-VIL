@@ -4,7 +4,7 @@ const crypto = require("crypto");
 const { createApp, finish, listen, h } = require("../../shared/service");
 const { createSecretProvider } = require("../../shared/secrets");
 const { createPool } = require("../../shared/db");
-const { serviceAuth, allowCallers, createJwks, userContext, requireUser } = require("../../shared/auth");
+const { serviceAuth, allowCallers, createJwks, userContext, requirePermiso, tienePermiso } = require("../../shared/auth");
 const { E } = require("../../shared/errors");
 const { isUUID, isInt, isStr, assertObject, requireUUID } = require("../../shared/validate");
 
@@ -34,7 +34,7 @@ async function main() {
     const size = req.query.size === undefined ? 50 : Number(req.query.size);
     if (categoria !== undefined && !CATEGORIAS.includes(categoria)) throw E.badRequest("Categoría inválida");
     if (!isInt(page, 1, 1000) || !isInt(size, 1, 50)) throw E.badRequest("Paginación inválida");
-    const todos = req.query.todos === "true" && req.user && req.user.rol === "ADMIN";
+    const todos = req.query.todos === "true" && tienePermiso(req.user, "productos.administrar");
     const where = [];
     const args = [];
     if (!todos) where.push("p.disponible = 1");
@@ -49,7 +49,7 @@ async function main() {
   app.get("/products/:id", allowCallers("gateway"), h(async (req, res) => {
     const id = requireUUID(req.params.id);
     const [[p]] = await pool.query(`${SELECT} WHERE p.producto_id = ?`, [id]);
-    const esAdmin = req.user && req.user.rol === "ADMIN";
+    const esAdmin = tienePermiso(req.user, "productos.administrar");
     if (!p || (!p.disponible && !esAdmin)) throw E.notFound("Producto no encontrado");
     res.json(esAdmin ? dtoAdmin(p) : dtoPublico(p));
   }));
@@ -68,7 +68,7 @@ async function main() {
   }
 
   // S15 — crear producto (ADMIN, re-verificado aquí además del gateway)
-  app.post("/products", allowCallers("gateway"), requireUser("ADMIN"), h(async (req, res) => {
+  app.post("/products", allowCallers("gateway"), requirePermiso("productos.administrar"), h(async (req, res) => {
     validarProducto(req.body);
     const id = crypto.randomUUID();
     const b = req.body;
@@ -83,7 +83,7 @@ async function main() {
   }));
 
   // S16 — reemplazar producto / disponibilidad (no existe DELETE: el historial lo referencia)
-  app.put("/products/:id", allowCallers("gateway"), requireUser("ADMIN"), h(async (req, res) => {
+  app.put("/products/:id", allowCallers("gateway"), requirePermiso("productos.administrar"), h(async (req, res) => {
     const id = requireUUID(req.params.id);
     validarProducto(req.body);
     const b = req.body;

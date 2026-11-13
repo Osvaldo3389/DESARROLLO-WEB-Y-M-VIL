@@ -6,11 +6,14 @@ const jwt = require("jsonwebtoken");
 const { createApp, finish, listen, h } = require("../../shared/service");
 const { createSecretProvider } = require("../../shared/secrets");
 const { createPool, tx } = require("../../shared/db");
-const { serviceAuth, allowCallers, userContext, requireUser, ISSUER, AUDIENCE } = require("../../shared/auth");
+const { serviceAuth, allowCallers, userContext, requireUser, ISSUER, AUDIENCE, requirePermiso } = require("../../shared/auth");
 const { E } = require("../../shared/errors");
 const { isEmail, isStr, isUUID, assertObject } = require("../../shared/validate");
 const { sha256, tokenAleatorio } = require("../../shared/cifrado");
 const { esUsuario, usuarioLibre, claveTemporal } = require("../../shared/usuarios");
+const { crearCorreo, html } = require("../../shared/correo");
+const log = require("../../shared/log");
+const PUBLIC_URL = process.env.PUBLIC_URL || "https://localhost";
 
 const ACCESS_TTL = 15 * 60;            // 15 min
 const REFRESH_TTL = 7 * 24 * 3600;     // 7 días
@@ -56,6 +59,19 @@ async function main() {
       algorithm: "RS256", keyid: kid, subject: c.cuenta_id, issuer: ISSUER, audience: AUDIENCE, expiresIn: ACCESS_TTL,
     });
   }
+  const PROTEGIDOS_ADMIN = ["usuarios.administrar", "roles.administrar"];
+  // Correo al trabajador (como ConviData): usuario y contraseña temporal; debe cambiarla al primer ingreso. No bloquea.
+  const correo = await crearCorreo(secrets, { refSandbox: "mail-api-key-auth" });
+  const avisarCuenta = (c, clave, motivo) => {
+    const entrar = `${PUBLIC_URL}/registro.php`;
+    const lineas = [`Hola ${c.nombre}.`, motivo, `Usuario: ${c.usuario} (también puedes entrar con ${c.email}).`,
+      clave ? `Contraseña temporal: ${clave}` : "La contraseña temporal te la entrega en persona quien creó tu cuenta.",
+      "Al entrar el sistema te pedirá cambiarla por una propia (mínimo 10 caracteres)."];
+    correo.enviar({ to: c.email, subject: "Tu cuenta en Fukusuke Sushi-Delivery", text: `${lineas.join("\n")}\nEntrar: ${entrar}`,
+      html: html("Tu cuenta del personal", lineas, { texto: "Entrar a Fukusuke", url: entrar }) })
+      .then((r) => { if (!r.ok) log.warn("correo de cuenta no enviado", { status: r.status }); })
+      .catch(() => log.warn("correo de cuenta no enviado"));
+  };
   const revocarSesiones = (conn, cuentaId) => conn.query("UPDATE refresh_tokens SET revocado = 1 WHERE cuenta_id = ? AND revocado = 0", [cuentaId]);
   const sesionDTO = (c) => ({ nombre: c.nombre, rol: c.rol, usuario: c.usuario, debeCambiarClave: !!c.debe_cambiar_clave });
   const existeUsuario = async (u) => { const [[x]] = await pool.query("SELECT 1 AS si FROM cuentas WHERE usuario = ?", [u]); return !!x; };
@@ -171,17 +187,54 @@ async function main() {
       ultimoAcceso: c.ultimo_acceso, claveCambiadaEn: c.clave_cambiada_en });
   }));
 
-  // S36 — roles y permisos guardados en la BD (solo lectura; se ven en el panel admin)
-  app.get("/roles", allowCallers("gateway"), requireUser("ADMIN"), h(async (req, res) => {
+  // S36 — roles y permisos guardados en la BD (se ven y se editan en el panel: pestaña Roles y permisos)
+  app.get("/roles", allowCallers("gateway"), requirePermiso("roles.administrar"), h(async (req, res) => {
     const [roles] = await pool.query("SELECT rol, nombre, tipo, descripcion FROM roles ORDER BY FIELD(tipo, 'CLIENTE', 'TRABAJADOR', 'JEFE'), rol");
-    const [permisos] = await pool.query("SELECT permiso, descripcion FROM permisos ORDER BY permiso");
+    const [permisos] = await pool.query("SELECT permiso, ambito, descripcion FROM permisos ORDER BY FIELD(ambito, 'CLIENTE', 'TODOS', 'PERSONAL'), permiso");
     const [rp] = await pool.query("SELECT rol, permiso FROM rol_permisos");
     const [cuentas] = await pool.query("SELECT rol, COUNT(*) AS n FROM cuentas WHERE estado = 'ACTIVA' GROUP BY rol");
     res.json({
       roles: roles.map((r) => ({ ...r, cuentasActivas: Number((cuentas.find((x) => x.rol === r.rol) || { n: 0 }).n),
         permisos: rp.filter((x) => x.rol === r.rol).map((x) => x.permiso).sort() })),
       permisos,
+      // lo que quien consulta puede dar o quitar (solo los permisos que su propio rol tiene en la BD)
+      puedoAsignar: await permisosDe(pool, req.user.rol),
+      protegidos: { ADMIN: PROTEGIDOS_ADMIN },
     });
+  }));
+
+  // S38 — dar o quitar permisos a un rol (ADMIN o jefe con roles.administrar). Reglas: solo se dan o quitan permisos que
+  // uno mismo tiene; el rol CLIENTE no recibe permisos del personal (ni el personal los del cliente); el rol ADMIN no
+  // pierde usuarios.administrar ni roles.administrar. Rige desde la próxima renovación de sesión (máx. 15 min).
+  app.put("/roles/:rol/permisos", allowCallers("gateway"), requirePermiso("roles.administrar"), h(async (req, res) => {
+    assertObject(req.body);
+    const rol = String(req.params.rol);
+    const lista = req.body.permisos;
+    if (!Array.isArray(lista) || lista.length > 60 || !lista.every((x) => isStr(x, 3, 40))) throw E.badRequest("permisos debe ser una lista de nombres");
+    const nuevos = [...new Set(lista)].sort();
+    const out = await tx(pool, async (conn) => {
+      const [[r]] = await conn.query("SELECT rol, tipo FROM roles WHERE rol = ?", [rol]);
+      if (!r) throw E.notFound("Rol no encontrado");
+      const [catalogo] = await conn.query("SELECT permiso, ambito FROM permisos");
+      const ambito = Object.fromEntries(catalogo.map((x) => [x.permiso, x.ambito]));
+      const desconocidos = nuevos.filter((x) => !ambito[x]);
+      if (desconocidos.length) throw E.badRequest("Permiso desconocido", { campos: desconocidos });
+      const fuera = nuevos.filter((x) => (r.tipo === "CLIENTE" ? ambito[x] === "PERSONAL" : ambito[x] === "CLIENTE"));
+      if (fuera.length) throw E.badRequest(r.tipo === "CLIENTE" ? "Al rol cliente no se le pueden dar permisos del personal" : "Esos permisos son solo para clientes", { campos: fuera });
+      const [act] = await conn.query("SELECT permiso FROM rol_permisos WHERE rol = ? FOR UPDATE", [rol]);
+      const actuales = act.map((x) => x.permiso);
+      const agregar = nuevos.filter((x) => !actuales.includes(x));
+      const quitar = actuales.filter((x) => !nuevos.includes(x));
+      const propios = await permisosDe(conn, req.user.rol);
+      const ajenos = [...agregar, ...quitar].filter((x) => !propios.includes(x));
+      if (ajenos.length) throw E.forbidden(`Solo puedes dar o quitar permisos que tú tienes: ${ajenos.join(", ")}`);
+      if (rol === "ADMIN" && quitar.some((x) => PROTEGIDOS_ADMIN.includes(x)))
+        throw E.conflict("El rol ADMIN no puede perder usuarios.administrar ni roles.administrar (el sistema se quedaría sin quien lo administre)");
+      if (quitar.length) await conn.query("DELETE FROM rol_permisos WHERE rol = ? AND permiso IN (?)", [rol, quitar]);
+      if (agregar.length) await conn.query("INSERT INTO rol_permisos (rol, permiso) VALUES ?", [agregar.map((x) => [rol, x])]);
+      return { rol, permisos: nuevos, agregados: agregar, quitados: quitar };
+    });
+    res.json(out);
   }));
 
   // ---- Contratos internos (solo clients) ----
@@ -225,18 +278,30 @@ async function main() {
 
   // ---- CU2 Mantenedor de usuarios del personal (S27–S29 y S35, solo ADMIN) ----
   const ROLES_PERSONAL = ["ADMIN", "DESPACHO", "DUENO"];
+  // Anti-escalamiento (misma regla que los privilegios): solo se crean, cambian o restablecen cuentas de roles cuyos permisos
+  // uno mismo tiene. Así un jefe con usuarios.administrar no puede crearse una cuenta ADMIN ni tomar la de un administrador.
+  async function rolesGestionables(conn, rolPropio) {
+    const [rows] = await conn.query("SELECT rol, permiso FROM rol_permisos WHERE rol IN (?)", [ROLES_PERSONAL]);
+    const propios = new Set(rows.filter((x) => x.rol === rolPropio).map((x) => x.permiso));
+    return ROLES_PERSONAL.filter((rol) => rows.filter((x) => x.rol === rol).every((x) => propios.has(x.permiso)));
+  }
+  async function exigirGestionable(conn, user, ...roles) {
+    const ok = await rolesGestionables(conn, user.rol);
+    const no = [...new Set(roles)].filter((r) => !ok.includes(r));
+    if (no.length) throw E.forbidden(`Solo puedes crear o administrar cuentas de roles cuyos permisos tú también tienes (no: ${no.join(", ")})`);
+  }
   const usuarioDTO = (c) => ({ cuentaId: c.cuenta_id, usuario: c.usuario, nombre: c.nombre, email: c.email, rol: c.rol, estado: c.estado,
     debeCambiarClave: !!c.debe_cambiar_clave, ultimoAcceso: c.ultimo_acceso, creadoEn: c.creado_en });
 
   // S27 — listar usuarios del personal (nunca devuelve hashes)
-  app.get("/users", allowCallers("gateway"), requireUser("ADMIN"), h(async (req, res) => {
+  app.get("/users", allowCallers("gateway"), requirePermiso("usuarios.administrar"), h(async (req, res) => {
     const [rows] = await pool.query("SELECT cuenta_id, usuario, nombre, email, rol, estado, debe_cambiar_clave, ultimo_acceso, creado_en FROM cuentas WHERE rol IN ('ADMIN','DESPACHO','DUENO') ORDER BY rol, nombre");
-    res.json({ items: rows.map(usuarioDTO) });
+    res.json({ items: rows.map(usuarioDTO), rolesGestionables: await rolesGestionables(pool, req.user.rol) });
   }));
 
   // S28 — crear usuario del personal con nombre de usuario y contraseña TEMPORAL (como ConviData): si el administrador no
   // escribe una, se genera y se muestra una sola vez; en el primer ingreso el usuario debe cambiarla.
-  app.post("/users", allowCallers("gateway"), requireUser("ADMIN"), h(async (req, res) => {
+  app.post("/users", allowCallers("gateway"), requirePermiso("usuarios.administrar"), h(async (req, res) => {
     assertObject(req.body);
     const { nombre, email, rol, password } = req.body;
     const usuarioPedido = req.body.usuario ? String(req.body.usuario).trim().toLowerCase() : null;
@@ -247,6 +312,7 @@ async function main() {
     if (usuarioPedido !== null && !esUsuario(usuarioPedido)) err.push("usuario");
     if (password !== undefined && password !== null && password !== "" && !isStr(password, 10, 200)) err.push("password");
     if (err.length) throw E.badRequest("Datos de usuario inválidos", { campos: err });
+    await exigirGestionable(pool, req.user, rol);
     const generada = !password;
     const clave = generada ? claveTemporal() : password;
     const cuentaId = crypto.randomUUID();
@@ -260,12 +326,13 @@ async function main() {
       throw e;
     }
     const [[c]] = await pool.query("SELECT * FROM cuentas WHERE cuenta_id = ?", [cuentaId]);
+    avisarCuenta(c, generada ? clave : null, "Se creó tu cuenta del personal en Fukusuke Sushi-Delivery.");
     res.status(201).json({ ...usuarioDTO(c), ...(generada ? { claveTemporal: clave } : {}) });
   }));
 
   // S35 — restablecer la contraseña de un usuario del personal: nueva clave temporal (se muestra una vez), desbloquea la
   // cuenta, cierra sus sesiones y le exige cambiarla al entrar.
-  app.post("/users/:id/reset-password", allowCallers("gateway"), requireUser("ADMIN"), h(async (req, res) => {
+  app.post("/users/:id/reset-password", allowCallers("gateway"), requirePermiso("usuarios.administrar"), h(async (req, res) => {
     if (!isUUID(req.params.id)) throw E.badRequest("id inválido");
     if (req.params.id === req.user.sub) throw E.conflict("Para tu propia cuenta usa Cambiar contraseña");
     const clave = claveTemporal();
@@ -273,15 +340,17 @@ async function main() {
     const c = await tx(pool, async (conn) => {
       const [[x]] = await conn.query("SELECT * FROM cuentas WHERE cuenta_id = ? AND rol IN ('ADMIN','DESPACHO','DUENO') FOR UPDATE", [req.params.id]);
       if (!x) throw E.notFound("Usuario no encontrado");
+      await exigirGestionable(conn, req.user, x.rol);
       await conn.query("UPDATE cuentas SET password_hash = ?, debe_cambiar_clave = 1, intentos_fallidos = 0, bloqueado_hasta = NULL WHERE cuenta_id = ?", [hash, x.cuenta_id]);
       await revocarSesiones(conn, x.cuenta_id);
       return x;
     });
+    avisarCuenta(c, clave, "Se restableció tu contraseña (tu cuenta quedó desbloqueada y se cerraron tus sesiones).");
     res.json({ cuentaId: c.cuenta_id, usuario: c.usuario, claveTemporal: clave, debeCambiarClave: true });
   }));
 
   // S29 — cambiar rol o habilitar/deshabilitar; deshabilitar revoca todas las sesiones de esa cuenta
-  app.patch("/users/:id", allowCallers("gateway"), requireUser("ADMIN"), h(async (req, res) => {
+  app.patch("/users/:id", allowCallers("gateway"), requirePermiso("usuarios.administrar"), h(async (req, res) => {
     if (!isUUID(req.params.id)) throw E.badRequest("id inválido");
     assertObject(req.body);
     const { rol, estado } = req.body;
@@ -294,6 +363,7 @@ async function main() {
       if (!c) throw E.notFound("Usuario no encontrado");
       const nuevoRol = rol || c.rol;
       const nuevoEstado = estado || c.estado;
+      await exigirGestionable(conn, req.user, c.rol, nuevoRol);
       if (c.rol === "ADMIN" && (nuevoRol !== "ADMIN" || nuevoEstado !== "ACTIVA")) {
         const [[{ n }]] = await conn.query("SELECT COUNT(*) AS n FROM cuentas WHERE rol = 'ADMIN' AND estado = 'ACTIVA' AND cuenta_id <> ?", [c.cuenta_id]);
         if (n === 0) throw E.conflict("Debe quedar al menos un administrador activo");

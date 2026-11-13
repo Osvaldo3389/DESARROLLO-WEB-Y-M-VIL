@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 [ -f secrets/vault-root-token ] || head -c 24 /dev/urandom | base64 | tr -d '/+=' > secrets/vault-root-token
 V="docker compose -f docker-compose.yml -f docker-compose.vault.yml exec -T -e VAULT_ADDR=http://127.0.0.1:8200 -e VAULT_TOKEN=$(cat secrets/vault-root-token) vault vault"
 declare -A REFS=(
-  [auth]="auth-jwt-private-key gw-auth-token clients-auth-token db-auth"
+  [auth]="auth-jwt-private-key gw-auth-token clients-auth-token mail-api-key-auth db-auth"
   [inventory]="gw-inventory-token orders-inventory-token gql-inventory-read db-inventory"
   [orders]="gw-orders-token payments-orders-token gql-orders-read orders-inventory-token orders-clients-token analytics-ingest-token db-orders"
   [clients]="gw-clients-token orders-clients-token payments-clients-token clients-auth-token mail-api-key-clients rut-encryption-key db-clients"

@@ -137,7 +137,7 @@ async function main() {
     const t0 = Date.now();
     res.on("finish", () => {
       if (!debeAuditar(ruta, req.method, res.statusCode)) return;
-      const recurso = params.id || params.pedidoId || params.folio || null;
+      const recurso = params.id || params.pedidoId || params.folio || params.rol || null;
       registrarAuditoria({
         ts: new Date().toISOString(), correlationId, ruta: ruta.id, metodo: req.method, path: ruta.path,
         recursoId: recurso && /^[\w-]{1,64}$/.test(recurso) ? recurso : null, status: res.statusCode, motivo: res.fkMotivo || null,

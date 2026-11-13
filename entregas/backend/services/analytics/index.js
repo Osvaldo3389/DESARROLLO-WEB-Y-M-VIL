@@ -6,7 +6,7 @@ process.env.SERVICE_NAME = process.env.SERVICE_NAME || "analytics";
 const { createApp, finish, listen, h } = require("../../shared/service");
 const { createSecretProvider } = require("../../shared/secrets");
 const { conectarMongo, esDuplicado } = require("../../shared/mongo");
-const { serviceAuth, allowCallers, createJwks, userContext, requireUser } = require("../../shared/auth");
+const { serviceAuth, allowCallers, createJwks, userContext, requirePermiso } = require("../../shared/auth");
 const { E } = require("../../shared/errors");
 const V = require("../../shared/validate");
 const D = require("../../shared/documentos");
@@ -72,13 +72,13 @@ async function main() {
   }
 
   // S19 — reporte de ventas por período (DUENO / ADMIN)
-  app.get("/reports/sales", allowCallers("gateway"), requireUser("DUENO", "ADMIN"), h(async (req, res) => {
+  app.get("/reports/sales", allowCallers("gateway"), requirePermiso("reportes.ver"), h(async (req, res) => {
     const { desde, hasta } = rangoValido(req.query);
     res.json(await reporte(desde, hasta));
   }));
 
   // S30 — mismo reporte descargable en PDF o Excel (DUENO / ADMIN)
-  app.get("/reports/sales/export", allowCallers("gateway"), requireUser("DUENO", "ADMIN"), h(async (req, res) => {
+  app.get("/reports/sales/export", allowCallers("gateway"), requirePermiso("reportes.descargar"), h(async (req, res) => {
     const { desde, hasta } = rangoValido(req.query);
     const formato = req.query.formato;
     if (!["pdf", "xlsx"].includes(formato)) throw E.badRequest("formato debe ser pdf o xlsx");

@@ -4,7 +4,7 @@ const crypto = require("crypto");
 const { createApp, finish, listen, h } = require("../../shared/service");
 const { createSecretProvider } = require("../../shared/secrets");
 const { createPool, tx } = require("../../shared/db");
-const { serviceAuth, allowCallers, createJwks, userContext, requireUser } = require("../../shared/auth");
+const { serviceAuth, allowCallers, createJwks, userContext, requirePermiso } = require("../../shared/auth");
 const { callService } = require("../../shared/http");
 const { E } = require("../../shared/errors");
 const log = require("../../shared/log");
@@ -49,7 +49,7 @@ async function main() {
   // Propiedad: CLIENTE solo ve lo suyo; si no, 404 (no revela existencia)
   function verificarAcceso(p, user) {
     if (!p) throw E.notFound("Pedido no encontrado");
-    if (user.rol === "ADMIN") return;
+    if (user.rol !== "CLIENTE") return; // personal con permiso (revisado antes): ve cualquier pedido
     if (user.rol === "CLIENTE" && p.cliente_id === user.sub) return;
     throw E.notFound("Pedido no encontrado");
   }
@@ -123,7 +123,7 @@ async function main() {
   const responderPrevio = (res, p) => res.status(200).set("Idempotent-Replayed", "true").json(dto(p));
 
   // S06 — crear pedido (total calculado en servidor con precios de inventory; idempotente por Idempotency-Key)
-  app.post("/orders", allowCallers("gateway"), requireUser("CLIENTE"), h(async (req, res) => {
+  app.post("/orders", allowCallers("gateway"), requirePermiso("pedidos.crear"), h(async (req, res) => {
     const clave = req.headers["idempotency-key"];
     if (!V.isUUID(clave)) throw E.badRequest("Idempotency-Key (UUID) es obligatoria");
     V.assertObject(req.body);
@@ -178,7 +178,7 @@ async function main() {
   }));
 
   // S07 — modificar cantidad (dueño, pedido pendiente)
-  app.put("/orders/:id/items/:itemId", allowCallers("gateway"), requireUser("CLIENTE"), h(async (req, res) => {
+  app.put("/orders/:id/items/:itemId", allowCallers("gateway"), requirePermiso("pedidos.crear"), h(async (req, res) => {
     const id = V.requireUUID(req.params.id);
     const itemId = V.requireUUID(req.params.itemId, "itemId");
     V.assertObject(req.body);
@@ -199,7 +199,7 @@ async function main() {
   }));
 
   // S08 — anulación lógica con motivo (dueño en PENDIENTE_PAGO; ADMIN también después del pago)
-  app.patch("/orders/:id/items/:itemId/anulacion", allowCallers("gateway"), requireUser("CLIENTE", "ADMIN"), h(async (req, res) => {
+  app.patch("/orders/:id/items/:itemId/anulacion", allowCallers("gateway"), requirePermiso("pedidos.anular"), h(async (req, res) => {
     const id = V.requireUUID(req.params.id);
     const itemId = V.requireUUID(req.params.itemId, "itemId");
     V.assertObject(req.body);
@@ -227,7 +227,7 @@ async function main() {
   }));
 
   // S17 — cola de despacho en orden de llegada (pagadoEn asc). Lectura también para GraphQL (G02).
-  app.get("/orders/dispatch-queue", allowCallers("gateway", "graphql"), requireUser("DESPACHO", "ADMIN"), h(async (req, res) => {
+  app.get("/orders/dispatch-queue", allowCallers("gateway", "graphql"), requirePermiso("despacho.gestionar"), h(async (req, res) => {
     const first = req.query.first === undefined ? 20 : Number(req.query.first);
     if (!V.isInt(first, 1, 50)) throw E.badRequest("first debe estar entre 1 y 50");
     let cursorSql = "";
@@ -251,8 +251,38 @@ async function main() {
     res.json({ edges, hasNextPage: rows.length > first, endCursor: last ? Buffer.from(`${last.pagado_en}|${last.pedido_id}`).toString("base64url") : null });
   }));
 
+  // S37 — lista de pedidos en curso para el personal (permiso pedidos.listar). El nombre del cliente solo se agrega si
+  // quien consulta también tiene clientes.ver; si no, se muestra solo la comuna.
+  const EN_CURSO = ["PAGADO", "EN_PREPARACION", "EN_CAMINO"];
+  const ESTADOS = ["PENDIENTE_PAGO", "PAGADO", "EN_PREPARACION", "EN_CAMINO", "ENTREGADO", "ANULADO"];
+  app.get("/orders", allowCallers("gateway"), requirePermiso("pedidos.listar"), h(async (req, res) => {
+    const estado = String(req.query.estado || "en_curso");
+    const page = req.query.page === undefined ? 1 : Number(req.query.page);
+    const size = req.query.size === undefined ? 20 : Number(req.query.size);
+    if ((estado !== "en_curso" && estado !== "todos" && !ESTADOS.includes(estado)) || !V.isInt(page, 1, 100000) || !V.isInt(size, 1, 50))
+      throw E.badRequest("Filtros o paginación inválidos");
+    const filtro = estado === "todos" ? [] : estado === "en_curso" ? EN_CURSO : [estado];
+    const where = filtro.length ? "WHERE estado IN (?)" : "";
+    const args = filtro.length ? [filtro] : [];
+    const [[{ total }]] = await pool.query(`SELECT COUNT(*) AS total FROM pedidos ${where}`, args);
+    const [rows] = await pool.query(`SELECT p.*, (SELECT COUNT(*) FROM detalles d WHERE d.pedido_id = p.pedido_id AND d.estado = 'VIGENTE') AS items
+      FROM pedidos p ${where} ORDER BY COALESCE(p.pagado_en, p.creado_en) ${estado === "en_curso" ? "ASC" : "DESC"}, p.pedido_id LIMIT ? OFFSET ?`,
+      [...args, size, (page - 1) * size]);
+    let nombres = {};
+    const verClientes = req.user.permisos.includes("clientes.ver");
+    if (verClientes && rows.length) {
+      const r = await callService(`${CLIENTS}/internal/clients/nombres`, { method: "POST", token: cliToken, body: { ids: [...new Set(rows.map((x) => x.cliente_id))] }, timeoutMs: 2000, correlationId: req.correlationId });
+      if (r.status === 200) nombres = r.body;
+    }
+    res.json({
+      items: rows.map((p) => ({ pedidoId: p.pedido_id, estado: p.estado, creadoEn: iso(p.creado_en), pagadoEn: iso(p.pagado_en), total: p.total,
+        items: Number(p.items), comuna: p.envio_comuna, clienteId: p.cliente_id, ...(verClientes ? { cliente: nombres[p.cliente_id] || null } : {}) })),
+      estado, page, size, total,
+    });
+  }));
+
   // S09 — consultar pedido (dueño o ADMIN). Lectura también para GraphQL (G01).
-  app.get("/orders/:id", allowCallers("gateway", "graphql"), requireUser("CLIENTE", "ADMIN"), h(async (req, res) => {
+  app.get("/orders/:id", allowCallers("gateway", "graphql"), requirePermiso("pedidos.ver", "pedidos.listar"), h(async (req, res) => {
     const id = V.requireUUID(req.params.id);
     const p = await cargarPedido(pool, id);
     verificarAcceso(p, req.user);
@@ -260,7 +290,7 @@ async function main() {
   }));
 
   // S18 — avanzar estado de despacho; EN_PREPARACION imprime la orden de despacho
-  app.patch("/orders/:id/estado", allowCallers("gateway"), requireUser("DESPACHO", "ADMIN"), h(async (req, res) => {
+  app.patch("/orders/:id/estado", allowCallers("gateway"), requirePermiso("despacho.gestionar"), h(async (req, res) => {
     const id = V.requireUUID(req.params.id);
     V.assertObject(req.body);
     const { estado, chofer } = req.body;

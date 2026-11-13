@@ -93,7 +93,9 @@ with sync_playwright() as p:
 
     time.sleep(0.8)
     page.goto(MAIL + "/")
-    captura(page, "04_correo_sandbox.png")
+    page.locator("details summary").first.click()  # versión HTML (la que se envía por Resend) con el botón Activar
+    page.wait_for_timeout(500)
+    captura(page, "04_correo_sandbox.png", full=True)
     enlace = page.locator(f"div:has-text('{email}') a").first.get_attribute("href")
     page.goto(enlace)
     page.wait_for_selector("#panel-verificacion:has-text('Correo confirmado')")
@@ -161,7 +163,16 @@ with sync_playwright() as p:
     # 14-16. Panel de administración
     ctx3, p3 = nuevo_contexto(browser)
     login(p3, "admin", secreto("seed-admin-password"))
-    p3.wait_for_selector("#tabla-productos tr")
+    # 25. Pedidos en curso (S37): es la primera pestaña del panel
+    p3.wait_for_selector("#tab-pedidos.show.active #tabla-pedidos tbody tr td")
+    p3.wait_for_timeout(400)
+    captura(p3, "25_admin_pedidos_en_curso.png")
+    filas_ped = p3.locator("#tabla-pedidos tbody tr").count()
+    con_cliente = p3.locator("#tabla-pedidos thead th:has-text('Cliente')").count() == 1
+    paso("Pedidos en curso con nombre del cliente en P11 (S37)", filas_ped > 0 and con_cliente, f"{filas_ped} pedidos; columna Cliente: {con_cliente}")
+    p3.click("button[data-bs-target='#tab-productos']")
+    p3.wait_for_selector("#tab-productos.show.active #tabla-productos tr")
+    p3.wait_for_timeout(300)
     captura(p3, "14_admin_productos.png")
     p3.click("button[data-bs-target='#tab-depositos']")
     p3.wait_for_selector("#tab-depositos.show.active")
@@ -204,8 +215,21 @@ with sync_playwright() as p:
     p3.click("button[data-bs-target='#tab-roles']")
     p3.wait_for_selector("#tab-roles.show.active #tabla-roles table tbody tr")
     p3.wait_for_timeout(300)
+    filas_roles = p3.locator("#matriz-roles tbody tr").count() - 1  # la última fila tiene los botones Guardar
+    paso("Roles y permisos desde la BD en P11 (S36)", filas_roles == 18, f"{filas_roles} permisos × 4 roles")
+    # 26. El ADMIN da un privilegio al jefe desde la matriz (S38) y lo vuelve a quitar
+    casilla = "#matriz-roles input[data-rol='DUENO'][data-permiso='clientes.ver']"
+    p3.check(casilla)
+    p3.click("#matriz-roles button[onclick=\"guardarRol('DUENO')\"]")
+    p3.wait_for_selector("#aviso-admin:not(.d-none):has-text('se dio clientes.ver')")
+    p3.wait_for_selector(casilla + ":checked")
+    p3.wait_for_timeout(300)
     captura(p3, "23_admin_roles.png", full=True)
-    paso("Roles y permisos desde la BD en P11 (S36)", p3.locator("#tabla-roles tbody tr").count() == 15, f"{p3.locator('#tabla-roles tbody tr').count()} permisos × 4 roles")
+    aviso_dar = p3.inner_text("#aviso-admin")
+    p3.uncheck(casilla)
+    p3.click("#matriz-roles button[onclick=\"guardarRol('DUENO')\"]")
+    p3.wait_for_selector("#aviso-admin:has-text('se quitó clientes.ver')")
+    paso("Privilegios editables: el ADMIN da y quita clientes.ver al jefe (S38)", "se dio clientes.ver" in aviso_dar, aviso_dar[:90])
     # 24. Mi cuenta del cliente: usuario, rol y permisos (S34)
     page.goto(f"{BASE}/cuenta.php")
     page.wait_for_selector("#lista-permisos li")

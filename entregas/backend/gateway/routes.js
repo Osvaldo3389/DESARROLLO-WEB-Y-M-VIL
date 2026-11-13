@@ -1,4 +1,4 @@
-// Lista EXPLÍCITA de rutas (R01–R38). Lo que no está aquí no se publica.
+// Lista EXPLÍCITA de rutas (R01–R40). Lo que no está aquí no se publica.
 // permiso: nombre del permiso que debe traer el JWT (sale de fk_auth.rol_permisos: cada rol tiene sus permisos en la BD).
 // cambioClave: true → también la puede usar una cuenta con contraseña temporal pendiente (el resto responde 403).
 // access: anon | jwt | optional (anónimo o JWT) | session (cookie de refresh) | webhook
@@ -34,8 +34,8 @@ module.exports = [
   R("R22", "GET", "/api/v1/clients/me", "clients", "/clients/me", "jwt", { permiso: "perfil.ver" }),
   R("R23", "GET", "/api/v1/payments/pendientes", "payments", "/payments/pendientes", "jwt", { permiso: "pagos.confirmar_deposito" }),
   // CU3 — mantenedor de clientes (ADMIN)
-  R("R24", "GET", "/api/v1/clients", "clients", "/clients", "jwt", { permiso: "clientes.administrar", rate: [60, 60, USER], audit: true }),
-  R("R25", "GET", "/api/v1/clients/:id", "clients", "/clients/:id", "jwt", { permiso: "clientes.administrar", audit: true }),
+  R("R24", "GET", "/api/v1/clients", "clients", "/clients", "jwt", { permiso: "clientes.ver", rate: [60, 60, USER], audit: true }),
+  R("R25", "GET", "/api/v1/clients/:id", "clients", "/clients/:id", "jwt", { permiso: "clientes.ver", audit: true }),
   R("R26", "PUT", "/api/v1/clients/:id", "clients", "/clients/:id", "jwt", { permiso: "clientes.administrar", csrf: true }),
   R("R27", "PATCH", "/api/v1/clients/:id/estado", "clients", "/clients/:id/estado", "jwt", { permiso: "clientes.administrar", csrf: true }),
   R("R28", "DELETE", "/api/v1/clients/:id", "clients", "/clients/:id", "jwt", { permiso: "clientes.administrar", csrf: true }),
@@ -53,5 +53,8 @@ module.exports = [
   R("R35", "POST", "/api/v1/auth/password", "auth", "/password", "jwt", { cambioClave: true, rate: [10, 60, USER], csrf: true, setCookie: true }),
   R("R36", "GET", "/api/v1/auth/me", "auth", "/me", "jwt", { cambioClave: true }),
   R("R37", "POST", "/api/v1/users/:id/reset-password", "auth", "/users/:id/reset-password", "jwt", { permiso: "usuarios.administrar", rate: [20, 60, USER], csrf: true }),
-  R("R38", "GET", "/api/v1/roles", "auth", "/roles", "jwt", { permiso: "usuarios.administrar" }),
+  R("R38", "GET", "/api/v1/roles", "auth", "/roles", "jwt", { permiso: "roles.administrar" }),
+  // Pedidos en curso y privilegios editables (el ADMIN o el jefe dan o quitan permisos a los roles)
+  R("R39", "GET", "/api/v1/orders", "orders", "/orders", "jwt", { permiso: "pedidos.listar", rate: [60, 60, USER] }),
+  R("R40", "PUT", "/api/v1/roles/:rol/permisos", "auth", "/roles/:rol/permisos", "jwt", { permiso: "roles.administrar", rate: [20, 60, USER], csrf: true }),
 ];

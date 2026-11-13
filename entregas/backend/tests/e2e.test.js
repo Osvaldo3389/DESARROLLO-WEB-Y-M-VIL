@@ -457,14 +457,15 @@ describe("Fukusuke backend — integración y seguridad", { concurrency: false }
     const ok = creado.status === 201 && typeof temporal === "string" && temporal.length === 12 && guardadaConHash &&
       login.status === 200 && login.body.usuario === usuario && login.body.debeCambiarClave === true &&
       meTemporal.status === 200 && meTemporal.body.tipo === "JEFE" && reporteAntes.status === 403 &&
-      conUsuario.status === 400 && cambio.status === 200 && me.body.debeCambiarClave === false && perm === "bitacora.ver,reportes.descargar,reportes.ver" &&
-      reporte.status === 200 && bitacora.status === 200 && usuarios.status === 403 && productos.status === 403 &&
-      rolesAdmin.status === 200 && roles === "CLIENTE:CLIENTE:7 ADMIN:TRABAJADOR:12 DESPACHO:TRABAJADOR:2 DUENO:JEFE:3" && rolesJefe.status === 403 &&
+      conUsuario.status === 400 && cambio.status === 200 && me.body.debeCambiarClave === false &&
+      perm === "bitacora.ver,pedidos.listar,reportes.descargar,reportes.ver,roles.administrar,usuarios.administrar" &&
+      reporte.status === 200 && bitacora.status === 200 && usuarios.status === 200 && productos.status === 403 &&
+      rolesAdmin.status === 200 && roles === "CLIENTE:CLIENTE:7 ADMIN:TRABAJADOR:15 DESPACHO:TRABAJADOR:2 DUENO:JEFE:6" && rolesJefe.status === 200 &&
       meCliente.status === 200 && meCliente.body.tipo === "CLIENTE" && !meCliente.body.permisos.includes("reportes.ver") &&
       refreshViejo.status === 401 && reset.status === 200 && reset.body.claveTemporal.length === 12 && loginViejo.status === 401 &&
       loginReset.status === 200 && loginReset.body.debeCambiarClave === true;
     H.registrar("T19", "Cuentas por rol con usuario y contraseña en la BD (ConviData: clave temporal, cambio obligatorio, restablecer, sesión única)",
-      "crear jefe sin clave → temporal de 12 caracteres, guardada solo como hash bcrypt; entra con su usuario; con clave temporal todo lo demás 403; nueva clave con el usuario adentro 400; tras el cambio: permisos del rol desde la BD (reportes y bitácora 200; usuarios y productos 403); roles 200 solo ADMIN; sesión única; restablecer invalida la clave anterior",
+      "crear jefe sin clave → temporal de 12 caracteres, guardada solo como hash bcrypt; entra con su usuario; con clave temporal todo lo demás 403; nueva clave con el usuario adentro 400; tras el cambio: permisos del rol desde la BD (reportes, bitácora, usuarios y roles 200; productos 403); sesión única; restablecer invalida la clave anterior",
       `crear ${creado.status} (hash ${guardadaConHash}); login ${login.status} temporal=${login.body.debeCambiarClave}; reporte ${reporteAntes.status}; clave con usuario ${conUsuario.status}; cambio ${cambio.status}; permisos ${perm}; reporte ${reporte.status}, bitácora ${bitacora.status}, usuarios ${usuarios.status}, productos ${productos.status}; roles ${rolesAdmin.status} [${roles}] / jefe ${rolesJefe.status}; me cliente ${meCliente.body.tipo}; sesión anterior refresh ${refreshViejo.status}; reset ${reset.status}, clave vieja ${loginViejo.status}, temporal ${loginReset.status}`, ok);
     assert.ok(ok);
   });
@@ -474,6 +475,7 @@ describe("Fukusuke backend — integración y seguridad", { concurrency: false }
     const jefe = new H.Navegador("JEFE (permiso quitado)");
     await jefe.login(estado.jefe.usuario, estado.jefe.clave);
     await jefe.req("POST", "/api/v1/auth/password", { body: { actual: estado.jefe.clave, nueva: "JefeSeguro-2027" } });
+    estado.jefeNav = jefe; // T20 y T21 reutilizan esta sesión (el login tiene límite de 20 por minuto por IP y V10 lo mide)
     const url = "/api/v1/reports/sales/export?desde=2026-11-01&hasta=2026-11-02&formato=xlsx";
     const antes = await jefe.req("GET", url, { binario: true });
     await db.query("DELETE FROM fk_auth.rol_permisos WHERE rol = 'DUENO' AND permiso = 'reportes.descargar'");
@@ -492,6 +494,107 @@ describe("Fukusuke backend — integración y seguridad", { concurrency: false }
       "con el permiso 200; se borra reportes.descargar del rol DUENO → tras renovar la sesión 403 (ver reporte sigue 200); se restituye → 200",
       `${antes.status} → sin permiso ${sinPermiso.status} (ver ${verSigue.status}) → restituido ${devuelto.status}`, ok);
     assert.ok(ok);
+  });
+
+  it("T20 — el ADMIN o el jefe dan y quitan privilegios a los roles desde la página, sin poder escalar", async () => {
+    const jefe = estado.jefeNav;
+    const clientesAntes = await jefe.req("GET", "/api/v1/clients?size=1");
+    const roles = await admin.req("GET", "/api/v1/roles");
+    const permisosDueno = roles.body.roles.find((r) => r.rol === "DUENO").permisos;
+    // el jefe no puede darse un permiso que él no tiene
+    const escalar = await jefe.req("PUT", "/api/v1/roles/DUENO/permisos", { body: { permisos: [...permisosDueno, "clientes.ver"] } });
+    // el ADMIN sí se lo da; el jefe lo recibe al renovar su sesión
+    const dar = await admin.req("PUT", "/api/v1/roles/DUENO/permisos", { body: { permisos: [...permisosDueno, "clientes.ver"] } });
+    await jefe.req("POST", "/api/v1/auth/refresh", { body: {} });
+    const clientesCon = await jefe.req("GET", "/api/v1/clients?size=1");
+    const pedidosCon = await jefe.req("GET", "/api/v1/orders?size=1");
+    // reglas: al rol cliente no se le dan permisos del personal; el ADMIN no pierde la administración de roles
+    const aCliente = await admin.req("PUT", "/api/v1/roles/CLIENTE/permisos", { body: { permisos: [...roles.body.roles.find((r) => r.rol === "CLIENTE").permisos, "productos.administrar"] } });
+    const sinAdmin = await admin.req("PUT", "/api/v1/roles/ADMIN/permisos", { body: { permisos: roles.body.roles.find((r) => r.rol === "ADMIN").permisos.filter((x) => x !== "roles.administrar") } });
+    const desconocido = await admin.req("PUT", "/api/v1/roles/DUENO/permisos", { body: { permisos: ["inventado.todo"] } });
+    const despachoNoPuede = await despacho.req("PUT", "/api/v1/roles/DESPACHO/permisos", { body: { permisos: [] } });
+    // la misma regla vale para las cuentas: el jefe no crea un ADMIN ni toma la cuenta de un administrador
+    const usuariosAdmin = await admin.req("GET", "/api/v1/users");
+    const usuariosJefe = await jefe.req("GET", "/api/v1/users");
+    const cuentaAdmin = usuariosAdmin.body.items.find((u) => u.usuario === "admin");
+    const cuentaDespacho = usuariosAdmin.body.items.find((u) => u.usuario === "despacho");
+    const jefeCreaAdmin = await jefe.req("POST", "/api/v1/users", { body: { nombre: "Admin Falso", email: `falso.${Date.now()}@fukusuke.cl`, rol: "ADMIN" } });
+    const jefeResetAdmin = await jefe.req("POST", `/api/v1/users/${cuentaAdmin.cuentaId}/reset-password`, { body: {} });
+    const jefeCambiaDespacho = await jefe.req("PATCH", `/api/v1/users/${cuentaDespacho.cuentaId}`, { body: { rol: "DUENO" } });
+    const gestionables = `${usuariosAdmin.body.rolesGestionables.join("/")} · ${usuariosJefe.body.rolesGestionables.join("/")}`;
+    const cuentasOk = gestionables === "ADMIN/DESPACHO/DUENO · DUENO" && jefeCreaAdmin.status === 403 && jefeResetAdmin.status === 403 && jefeCambiaDespacho.status === 403;
+    // se quita y vuelve a 403
+    const quitar = await admin.req("PUT", "/api/v1/roles/DUENO/permisos", { body: { permisos: permisosDueno } });
+    await jefe.req("POST", "/api/v1/auth/refresh", { body: {} });
+    const clientesDespues = await jefe.req("GET", "/api/v1/clients?size=1");
+    await new Promise((r) => setTimeout(r, 1500)); // la bitácora se envía por lotes cada 1 s
+    const bit = await admin.req("GET", "/api/v1/audit?ruta=R40&size=20");
+    const enBitacora = bit.status === 200 && bit.body.items.some((e) => e.recursoId === "DUENO" && e.status === 200 && e.actor && e.actor.rol === "ADMIN") &&
+      bit.body.items.some((e) => e.status === 403 && e.actor && e.actor.rol === "DUENO");
+    const ok = clientesAntes.status === 403 && escalar.status === 403 && dar.status === 200 && dar.body.agregados.join() === "clientes.ver" &&
+      clientesCon.status === 200 && pedidosCon.status === 200 && pedidosCon.body.items.every((p) => "cliente" in p) &&
+      aCliente.status === 400 && sinAdmin.status === 409 && desconocido.status === 400 && despachoNoPuede.status === 403 &&
+      quitar.status === 200 && quitar.body.quitados.join() === "clientes.ver" && clientesDespues.status === 403 && enBitacora && cuentasOk;
+    H.registrar("T20", "Privilegios editables por el ADMIN o el jefe (R38, R40) con reglas anti-escalamiento (también en cuentas: R29–R31, R37)",
+      "jefe sin clientes.ver → 403 y no puede dárselo (403); el ADMIN se lo da → tras renovar sesión 200 (y la lista de pedidos trae nombres); al rol CLIENTE no se le da un permiso del personal (400); ADMIN no pierde roles.administrar (409); permiso inventado 400; DESPACHO sin roles.administrar 403; se quita → 403; cambios y rechazos en la bitácora; con cuentas igual: el jefe no crea un ADMIN, no restablece la clave de un ADMIN ni cambia a un DESPACHO (403)",
+      `antes ${clientesAntes.status}; jefe se lo da ${escalar.status}; admin da ${dar.status} [${dar.body.agregados}] → ${clientesCon.status} (pedidos con nombre ${pedidosCon.body.items.every((p) => "cliente" in p)}); a CLIENTE ${aCliente.status}; ADMIN sin roles ${sinAdmin.status}; inventado ${desconocido.status}; despacho ${despachoNoPuede.status}; quitar ${quitar.status} → ${clientesDespues.status}; bitácora ${enBitacora}; roles gestionables ${gestionables}; jefe crea ADMIN ${jefeCreaAdmin.status}, restablece ADMIN ${jefeResetAdmin.status}, cambia DESPACHO ${jefeCambiaDespacho.status}`, ok);
+    assert.ok(ok);
+  });
+
+  it("T21 — lista de pedidos en curso y lista de clientes para el personal (R39, R24)", async () => {
+    const enCurso = await admin.req("GET", "/api/v1/orders?size=50");
+    const estados = new Set(enCurso.body.items.map((p) => p.estado));
+    const soloEnCurso = [...estados].every((e) => ["PAGADO", "EN_PREPARACION", "EN_CAMINO"].includes(e));
+    const conNombres = enCurso.body.items.length > 0 && enCurso.body.items.every((p) => typeof p.cliente === "string" && p.clienteId);
+    const jefe = estado.jefeNav;
+    const delJefe = await jefe.req("GET", "/api/v1/orders?size=5");
+    const jefeSinNombres = delJefe.status === 200 && delJefe.body.items.every((p) => !("cliente" in p));
+    const pendientes = await admin.req("GET", "/api/v1/orders?estado=PENDIENTE_PAGO&size=5");
+    const malo = await admin.req("GET", "/api/v1/orders?estado=INVENTADO");
+    const cliente = await clienteA.req("GET", "/api/v1/orders");
+    const desp = await despacho.req("GET", "/api/v1/orders");
+    const clientes = await admin.req("GET", "/api/v1/clients?page=1&size=10");
+    const ok = enCurso.status === 200 && enCurso.body.total > 0 && soloEnCurso && conNombres && jefeSinNombres &&
+      pendientes.status === 200 && pendientes.body.items.every((p) => p.estado === "PENDIENTE_PAGO") && malo.status === 400 &&
+      cliente.status === 403 && desp.status === 403 && clientes.status === 200 && clientes.body.total > 0 && clientes.body.items.length > 0;
+    H.registrar("T21", "Pedidos en curso (S37) y lista de clientes (S22) para el personal",
+      "ADMIN: solo PAGADO/EN_PREPARACION/EN_CAMINO con nombre del cliente; jefe: 200 sin nombres (no tiene clientes.ver); filtro por estado; estado inválido 400; CLIENTE y DESPACHO 403; lista de clientes sin búsqueda 200",
+      `en curso ${enCurso.status} (${enCurso.body.total}, estados ${[...estados].join("/")}, nombres ${conNombres}); jefe ${delJefe.status} sin nombres ${jefeSinNombres}; pendientes ${pendientes.status}; inválido ${malo.status}; cliente ${cliente.status}; despacho ${desp.status}; clientes ${clientes.status} (${clientes.body.total})`, ok);
+    assert.ok(ok);
+  });
+
+  it("T22 — correos con Resend (tecnología de ConviData) y respaldo al simulador local", async () => {
+    const http = require("http");
+    const recibidos = [];
+    const srv = http.createServer((req, res) => {
+      let b = ""; req.on("data", (c) => (b += c)); req.on("end", () => {
+        const j = JSON.parse(b || "{}");
+        recibidos.push({ auth: req.headers.authorization, url: req.url, body: j });
+        if (/rebota/.test(j.to && j.to[0])) { res.writeHead(422, { "Content-Type": "application/json" }); return res.end('{"name":"validation_error"}'); }
+        res.writeHead(200, { "Content-Type": "application/json" }); res.end('{"id":"re_123"}');
+      });
+    });
+    await new Promise((r) => srv.listen(0, "127.0.0.1", r));
+    const anterior = process.env.RESEND_URL;
+    process.env.RESEND_URL = `http://127.0.0.1:${srv.address().port}`;
+    const { crearCorreo, html } = require("../shared/correo");
+    try {
+      const conResend = await crearCorreo({ obtener: async (ref) => (ref === "resend-api-key" ? "re_prueba_123" : "clave-sandbox") }, {});
+      const ok1 = await conResend.enviar({ to: "cliente@example.com", subject: "Confirma tu correo", text: "hola", html: html("Confirma", ["<script>x</script>"], { texto: "Activar", url: "https://localhost/x" }) });
+      const rebote = await conResend.enviar({ to: "rebota@example.com", subject: "x", text: "x" });
+      const sinResend = await crearCorreo({ obtener: async (ref) => { if (ref === "resend-api-key") throw new Error("no existe"); return "k"; } }, { refSandbox: "mail-api-key-auth" });
+      const r0 = recibidos[0] || {};
+      const ok = conResend.proveedor === "resend" && ok1.ok && ok1.id === "re_123" && r0.url === "/emails" && r0.auth === "Bearer re_prueba_123" &&
+        Array.isArray(r0.body.to) && r0.body.to[0] === "cliente@example.com" && /Fukusuke/.test(r0.body.from) && r0.body.html.includes("&lt;script&gt;") &&
+        !r0.body.html.includes("<script>") && rebote.status === 422 && sinResend.proveedor === "sandbox";
+      H.registrar("T22", "Correos transaccionales con Resend (como ConviData) o simulador local",
+        "con secreto resend-api-key: POST /emails con Bearer, remitente, destinatario en lista, HTML escapado; buzón inexistente 422 (no se reintenta); sin el secreto se usa el simulador",
+        `proveedor ${conResend.proveedor}; envío ${ok1.status} id ${ok1.id}; ${r0.url} ${r0.auth ? "Bearer ✔" : "sin auth"}; HTML escapado ${!r0.body.html.includes("<script>")}; rebote ${rebote.status}; sin secreto → ${sinResend.proveedor}`, ok);
+      assert.ok(ok);
+    } finally {
+      if (anterior === undefined) delete process.env.RESEND_URL; else process.env.RESEND_URL = anterior;
+      srv.close();
+    }
   });
 
   it("V11 — mantenedores restringidos: CLIENTE y DESPACHO no administran clientes ni usuarios", async () => {

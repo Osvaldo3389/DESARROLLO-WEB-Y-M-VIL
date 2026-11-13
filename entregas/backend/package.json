@@ -20,7 +20,8 @@
     "test": "node scripts/test.js",
     "load": "k6 run tests/load/fukusuke.js",
     "cuentas": "node scripts/cuentas.js",
-    "humo": "node scripts/humo.js"
+    "humo": "node scripts/humo.js",
+    "correo": "node scripts/correo.js"
   },
   "dependencies": {
     "bcryptjs": "2.4.3",

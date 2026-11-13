@@ -4,17 +4,17 @@ const crypto = require("crypto");
 const { createApp, finish, listen, h } = require("../../shared/service");
 const { createSecretProvider } = require("../../shared/secrets");
 const { createPool, tx } = require("../../shared/db");
-const { serviceAuth, allowCallers, createJwks, userContext, requireUser } = require("../../shared/auth");
+const { serviceAuth, allowCallers, createJwks, userContext, requirePermiso, tienePermiso } = require("../../shared/auth");
 const { callService } = require("../../shared/http");
 const { E } = require("../../shared/errors");
 const log = require("../../shared/log");
 const V = require("../../shared/validate");
 const { crearCifrador, sha256, tokenAleatorio } = require("../../shared/cifrado");
 const { esUsuario } = require("../../shared/usuarios");
+const { crearCorreo, html } = require("../../shared/correo");
 
 const SEXOS = ["F", "M", "X"];
 const AUTH = process.env.AUTH_URL || "http://auth:8086";
-const MAIL = process.env.MAIL_URL || "http://mail-sandbox:8025";
 const PUBLIC_URL = process.env.PUBLIC_URL || "https://localhost";
 
 async function main() {
@@ -23,25 +23,28 @@ async function main() {
   const jwks = createJwks(AUTH);
   const cif = crearCifrador(await secrets.obtener("rut-encryption-key"));
   const clientsAuthToken = await secrets.obtener("clients-auth-token");
-  const mailKey = await secrets.obtener("mail-api-key-clients");
+  const correo = await crearCorreo(secrets, { refSandbox: "mail-api-key-clients" });
   const tokens = [
     { caller: "gateway", value: await secrets.obtener("gw-clients-token") },
     { caller: "orders", value: await secrets.obtener("orders-clients-token") },
     { caller: "payments", value: await secrets.obtener("payments-clients-token") },
   ];
 
-  // Envío de correo con reintentos (si el proveedor falla el registro no se pierde)
-  async function encolarCorreo(destinatario, asunto, cuerpo) {
+  // Envío de correo con reintentos (si el proveedor falla el registro no se pierde). Proveedor: Resend o sandbox.
+  async function encolarCorreo(destinatario, asunto, texto, cuerpoHtml) {
     const id = crypto.randomUUID();
-    await pool.query("INSERT INTO correos_pendientes (correo_id, destinatario, asunto, cuerpo) VALUES (?,?,?,?)", [id, destinatario, asunto, cuerpo]);
+    await pool.query("INSERT INTO correos_pendientes (correo_id, destinatario, asunto, cuerpo) VALUES (?,?,?,?)",
+      [id, destinatario, asunto, JSON.stringify({ texto, html: cuerpoHtml || null })]);
     enviarPendientes().catch(() => {});
   }
+  const leerCuerpo = (c) => { try { const x = JSON.parse(c); return { text: x.texto, html: x.html || undefined }; } catch { return { text: c }; } };
   async function enviarPendientes() {
     const [rows] = await pool.query("SELECT * FROM correos_pendientes WHERE enviado = 0 AND intentos < 3 ORDER BY creado_en LIMIT 20");
     for (const c of rows) {
       try {
-        const r = await callService(`${MAIL}/api/send`, { method: "POST", token: mailKey, body: { to: c.destinatario, subject: c.asunto, text: c.cuerpo }, timeoutMs: 3000 });
-        if (r.status !== 202) throw new Error(`mail ${r.status}`);
+        const r = await correo.enviar({ to: c.destinatario, subject: c.asunto, ...leerCuerpo(c.cuerpo) });
+        if (r.status === 422) { await pool.query("UPDATE correos_pendientes SET intentos = 3 WHERE correo_id = ?", [c.correo_id]); continue; }
+        if (!r.ok) throw new Error(`mail ${r.status}`);
         await pool.query("UPDATE correos_pendientes SET enviado = 1, cuerpo = '[enviado]' WHERE correo_id = ?", [c.correo_id]);
       } catch (e) {
         await pool.query("UPDATE correos_pendientes SET intentos = intentos + 1 WHERE correo_id = ?", [c.correo_id]);
@@ -80,8 +83,8 @@ async function main() {
 
   // S03 — registro (anónimo) o registro presencial (ADMIN, sin contraseña)
   app.post("/clients", allowCallers("gateway"), h(async (req, res) => {
-    if (req.user && req.user.rol !== "ADMIN") throw E.forbidden("Ya tienes una cuenta");
-    const presencial = !!(req.user && req.user.rol === "ADMIN");
+    if (req.user && !tienePermiso(req.user, "clientes.administrar")) throw E.forbidden("Ya tienes una cuenta");
+    const presencial = tienePermiso(req.user, "clientes.administrar");
     const b = req.body;
     validarRegistro(b, presencial);
     const runNorm = V.normalizarRun(b.run);
@@ -115,9 +118,12 @@ async function main() {
       throw e;
     }
     const enlace = `${PUBLIC_URL}/registro.php?verificar=${token}`;
+    const usuario = r.body.usuario;
     await encolarCorreo(b.email, "Confirma tu correo — Fukusuke Sushi-Delivery",
-      `Hola ${b.nombre}. Para activar tu cuenta abre este enlace (vence en 24 horas): ${enlace}`);
-    res.status(201).json({ clienteId: cuentaId, email: b.email.toLowerCase(), usuario: r.body.usuario, estado: "PENDIENTE_VERIFICACION" });
+      `Hola ${b.nombre}. Para activar tu cuenta abre este enlace (vence en 24 horas): ${enlace}\nTu usuario para entrar es: ${usuario} (también puedes usar tu correo).`,
+      html("Confirma tu correo", [`Hola ${b.nombre}, gracias por registrarte en Fukusuke.`, "Para activar tu cuenta presiona el botón (el enlace vence en 24 horas).",
+        `Tu usuario para entrar es: ${usuario} (también puedes usar tu correo).`, "Si no creaste esta cuenta, ignora este correo."], { texto: "Activar mi cuenta", url: enlace }));
+    res.status(201).json({ clienteId: cuentaId, email: b.email.toLowerCase(), usuario, estado: "PENDIENTE_VERIFICACION" });
   }));
 
   // S04 — confirmar correo con token de un solo uso
@@ -139,7 +145,7 @@ async function main() {
   }));
 
   // S20 — perfil propio (RUN enmascarado) y direcciones para elegir entrega
-  app.get("/clients/me", allowCallers("gateway"), requireUser("CLIENTE"), h(async (req, res) => {
+  app.get("/clients/me", allowCallers("gateway"), requirePermiso("perfil.ver"), h(async (req, res) => {
     const [[c]] = await pool.query("SELECT * FROM clientes WHERE cliente_id = ?", [req.user.sub]);
     if (!c) throw E.notFound();
     const [dirs] = await pool.query("SELECT * FROM direcciones WHERE cliente_id = ? ORDER BY creado_en", [c.cliente_id]);
@@ -169,7 +175,7 @@ async function main() {
   }
 
   // S22 — listar y buscar clientes (por nombre, correo o RUN exacto). Sin teléfono, nacimiento ni sexo; RUN enmascarado.
-  app.get("/clients", allowCallers("gateway"), requireUser("ADMIN"), h(async (req, res) => {
+  app.get("/clients", allowCallers("gateway"), requirePermiso("clientes.ver"), h(async (req, res) => {
     const q = String(req.query.q || "").trim();
     const page = req.query.page === undefined ? 1 : Number(req.query.page);
     const size = req.query.size === undefined ? 20 : Number(req.query.size);
@@ -190,7 +196,7 @@ async function main() {
   }));
 
   // S23 — ficha editable de un cliente (ADMIN): incluye teléfono y dirección principal para el formulario del mantenedor
-  app.get("/clients/:id", allowCallers("gateway"), requireUser("ADMIN"), h(async (req, res) => {
+  app.get("/clients/:id", allowCallers("gateway"), requirePermiso("clientes.ver"), h(async (req, res) => {
     const id = V.requireUUID(req.params.id, "clienteId");
     const c = await clienteVigente(pool, id);
     const d = await direccionPrincipal(pool, id);
@@ -201,7 +207,7 @@ async function main() {
   }));
 
   // S24 — reemplazar los datos editables (nombre, teléfono y dirección principal). RUN y correo identifican al cliente y no se cambian aquí.
-  app.put("/clients/:id", allowCallers("gateway"), requireUser("ADMIN"), h(async (req, res) => {
+  app.put("/clients/:id", allowCallers("gateway"), requirePermiso("clientes.administrar"), h(async (req, res) => {
     const id = V.requireUUID(req.params.id, "clienteId");
     const b = req.body;
     V.assertObject(b);
@@ -224,7 +230,7 @@ async function main() {
   }));
 
   // S25 — habilitar o deshabilitar al cliente (Auth es la autoridad de la cuenta; deshabilitar revoca sus sesiones)
-  app.patch("/clients/:id/estado", allowCallers("gateway"), requireUser("ADMIN"), h(async (req, res) => {
+  app.patch("/clients/:id/estado", allowCallers("gateway"), requirePermiso("clientes.administrar"), h(async (req, res) => {
     const id = V.requireUUID(req.params.id, "clienteId");
     V.assertObject(req.body);
     const destino = { ACTIVO: "ACTIVA", INACTIVO: "BLOQUEADA" }[req.body.estado];
@@ -237,7 +243,7 @@ async function main() {
 
   // S26 — eliminar los datos personales a solicitud del titular (anonimización): se borran RUN, teléfono, nacimiento, sexo y direcciones;
   // el registro queda como "Cliente eliminado" para conservar pedidos y boletas (historial y obligación tributaria).
-  app.delete("/clients/:id", allowCallers("gateway"), requireUser("ADMIN"), h(async (req, res) => {
+  app.delete("/clients/:id", allowCallers("gateway"), requirePermiso("clientes.administrar"), h(async (req, res) => {
     const id = V.requireUUID(req.params.id, "clienteId");
     await clienteVigente(pool, id);
     // primero Auth: si no responde, no se borra nada y el ADMIN puede reintentar
@@ -272,6 +278,15 @@ async function main() {
     const [[d]] = await pool.query("SELECT * FROM direcciones WHERE direccion_id = ? AND cliente_id = ?", [dirId, id]);
     if (!d) throw E.notFound("Dirección no encontrada");
     res.json({ calle: cif.descifrar(d.calle_cifrada), numero: cif.descifrar(d.numero_cifrado), comuna: d.comuna, provincia: d.provincia, region: d.region });
+  }));
+
+  // Interno (orders): nombres de clientes para la lista de pedidos en curso (solo se pide si quien mira tiene clientes.ver)
+  app.post("/internal/clients/nombres", allowCallers("orders"), h(async (req, res) => {
+    const ids = Array.isArray(req.body && req.body.ids) ? req.body.ids : null;
+    if (!ids || ids.length > 100 || !ids.every((x) => V.isUUID(x))) throw E.badRequest("ids inválidos");
+    if (!ids.length) return res.json({});
+    const [rows] = await pool.query("SELECT cliente_id, nombre FROM clientes WHERE cliente_id IN (?) AND eliminado_en IS NULL", [ids]);
+    res.json(Object.fromEntries(rows.map((r) => [r.cliente_id, r.nombre])));
   }));
 
   // Interno (payments): destinatario para enviar la boleta

@@ -58,7 +58,7 @@ npm run cuentas      # vuelve a mostrar los usuarios y contraseñas
 | Qué | Dónde |
 |---|---|
 | **Página de Fukusuke** (frontend + API) | https://localhost:8443 |
-| Bandeja de correos de prueba (verificación de cuenta, boletas) | http://localhost:8025 |
+| Bandeja de correos de prueba (verificación de cuenta, boletas, claves del personal) | http://localhost:8025 — o el **correo real** con Resend (ver abajo) |
 | Pasarela Servipag de prueba (aprobar / rechazar pagos) | http://localhost:8090 |
 | Logs de cada servicio | carpeta `.run/logs/` |
 | Bases MongoDB (ventas para reportes y bitácora) | MongoDB Compass → `mongodb://localhost:27017` → `fk_analytics` y `fk_auditoria` |
@@ -70,20 +70,44 @@ instalar; míralas en `CUENTAS.txt` o con `npm run cuentas`):
 |---|---|---|---|
 | `cliente` | cliente@fukusuke.cl | Cliente · CLIENTE | Comprar, pagar, ver y **descargar su boleta en PDF** (solo lo suyo) |
 | `despacho` | despacho@fukusuke.cl | Trabajador · DESPACHO | Panel de despacho: cola de pedidos y estados |
-| `admin` | admin@fukusuke.cl | Trabajador · ADMIN | Panel admin: productos, depósitos, clientes, usuarios, **roles y permisos**, reporte y **bitácora** |
-| `dueno` | dueno@fukusuke.cl | Jefe · DUENO | Reporte de ventas, **descarga en PDF / Excel** y bitácora |
+| `admin` | admin@fukusuke.cl | Trabajador · ADMIN | Panel admin: **pedidos en curso**, productos, depósitos, **lista de clientes**, usuarios, **dar privilegios a los roles**, reporte y **bitácora** |
+| `dueno` | dueno@fukusuke.cl | Jefe · DUENO | **Pedidos en curso**, reporte de ventas con **descarga en PDF / Excel**, bitácora, usuarios del personal y **privilegios** |
 
-Más clientes se registran desde la página (Registro, eligiendo su nombre de usuario); el correo de verificación llega a la
-bandeja http://localhost:8025. Los trabajadores nuevos los crea el ADMIN (*Panel → Usuarios*).
+**Registro de clientes con correo:** en *Registro* el cliente escribe su correo, elige su nombre de usuario y recibe un correo
+con el botón **Activar mi cuenta** (el enlace vence en 24 h); hasta activarla no puede entrar. Los trabajadores nuevos los crea
+el ADMIN o el jefe (*Panel → Usuarios*) y les llega por correo su usuario y su contraseña temporal.
+
+### Correos reales con Resend (la misma tecnología de ConviData)
+
+Sin configurar nada, todos los correos llegan a la bandeja de prueba http://localhost:8025 (ahí se ve también la versión
+HTML que recibiría el cliente). Para que lleguen al correo de verdad:
+
+1. Crea una cuenta gratis en https://resend.com y una **API key** (empieza con `re_`).
+2. Haz doble clic en **`configurar-correo.bat`** (o `npm run correo`): pega la API key (no se muestra en pantalla), elige el
+   remitente y manda un correo de prueba. La key queda solo en `secrets/resend-api-key` (no se sube a git) y el remitente
+   en `MAIL_FROM` del `.env`.
+3. Reinicia Fukusuke.
+
+Con el remitente de prueba `onboarding@resend.dev`, Resend **solo entrega al correo con que creaste la cuenta**. Para mandar
+a cualquier cliente, verifica tu dominio en https://resend.com/domains y usa un remitente de ese dominio. Para volver a la
+bandeja de prueba: `npm run correo -- --quitar`.
 
 ### Cómo funcionan los roles, permisos y credenciales (ideas tomadas de ConviData)
 
 * **Todo queda en la base de datos MySQL `fk_auth`:** `cuentas` (usuario, correo, contraseña **solo como hash bcrypt**, rol,
   estado, intentos fallidos, último acceso, si debe cambiar la clave), `roles` (Cliente, Trabajador, Jefe), `permisos` y
-  `rol_permisos` (qué puede hacer cada rol). En *Panel → Roles y permisos* se ve la tabla completa.
+  `rol_permisos` (qué puede hacer cada rol). Cada permiso tiene un **ámbito**: *solo cliente*, *solo personal* o *ambos*.
 * **Cómo se aplica:** al entrar, el Auth Service lee los permisos del rol y los pone en el token; el API Gateway revisa el
-  permiso de cada ruta (`gateway/routes.js`) y responde **403** si falta; además cada servicio vuelve a revisar el rol. Si se
-  quita un permiso en `rol_permisos`, el rol lo pierde en su próxima renovación de sesión (máx. 15 min).
+  permiso de cada ruta (`gateway/routes.js`) y responde **403** si falta; además **cada servicio vuelve a revisar el mismo
+  permiso**. Un cambio de permisos rige desde la próxima renovación de sesión de esas cuentas (máx. 15 min).
+* **Dar privilegios desde la página:** el ADMIN o el jefe entran a *Panel → Roles y permisos*, marcan o desmarcan y
+  presionan **Guardar** en la columna del rol (ej.: darle al jefe `clientes.ver` para que vea la lista de clientes). Reglas
+  para que nadie se suba de privilegios: solo se dan o quitan permisos que **uno mismo tiene**; al rol Cliente no se le dan
+  permisos del personal; el rol ADMIN no pierde `usuarios.administrar` ni `roles.administrar`; y solo se crean, cambian o
+  restablecen cuentas de roles cuyos permisos uno también tiene (un jefe no puede crear un ADMIN). Todo queda en la bitácora.
+* **Pedidos en curso y lista de clientes:** *Panel → Pedidos en curso* muestra los pedidos pagados, en preparación y en
+  camino (del más antiguo al más nuevo, con filtro por estado); el nombre del cliente aparece solo si el rol tiene
+  `clientes.ver`. *Panel → Clientes* lista a todos los clientes (RUN enmascarado) y permite buscarlos.
 * **Contraseña temporal:** el ADMIN crea al trabajador con una clave temporal (si no escribe una, el sistema la genera y la
   muestra una sola vez). En el primer ingreso todo responde *"Debes cambiar tu contraseña temporal"* hasta cambiarla en
   **Mi cuenta**. El ADMIN también puede **Restablecer** la contraseña (desbloquea y cierra sesiones).
@@ -126,7 +150,8 @@ bandeja http://localhost:8025. Los trabajadores nuevos los crea el ADMIN (*Panel
 * Cada servicio tiene **su esquema y su usuario de base de datos** (MySQL: solo SELECT/INSERT/UPDATE/DELETE sobre su esquema; MongoDB: rol `readWrite` solo sobre su base) y recibe **solo los secretos que necesita**. Las cuentas administradoras (root de MySQL y de MongoDB) solo las usa `npm run setup`.
 * **Persistencia mixta:** pedidos, pagos, inventario, clientes y cuentas siguen en MySQL (transacciones); las ventas para reportes y la bitácora van a MongoDB (documentos, agregaciones, borrado automático de la bitácora a los 180 días con un índice TTL).
 * **Bitácora:** el gateway registra cada acción que cambia datos, cada descarga y cada rechazo (401/403/429) con ruta, resultado, actor (id y rol) y la IP *hasheada*; sin datos personales. El ADMIN la ve en *Panel admin → Bitácora*.
-* Rutas públicas: lista explícita R01–R38 en `gateway/routes.js` (todo lo demás responde 404/405); cada ruta con sesión pide un **permiso** que sale de `fk_auth.rol_permisos`. Nuevas: R32 bitácora, R33 reporte en PDF/Excel, R34 boleta en PDF, R35 cambiar contraseña, R36 mi cuenta, R37 restablecer contraseña, R38 roles y permisos.
+* Rutas públicas: lista explícita R01–R40 en `gateway/routes.js` (todo lo demás responde 404/405); cada ruta con sesión pide un **permiso** que sale de `fk_auth.rol_permisos`. Nuevas: R32 bitácora, R33 reporte en PDF/Excel, R34 boleta en PDF, R35 cambiar contraseña, R36 mi cuenta, R37 restablecer contraseña, R38 roles y permisos, **R39 pedidos en curso** (S37), **R40 dar o quitar privilegios** (S38).
+* Correos: `shared/correo.js` usa **Resend** (API HTTP, como ConviData) si existe el secreto `resend-api-key`; si no, el simulador `mail-sandbox`. Lo usan clients (verificación de cuenta), payments (boleta) y auth (usuario y clave temporal del personal).
 * Compatible con **MySQL 8** y **MariaDB 10.4+** (la de XAMPP).
 
 ## Puesta en marcha con Docker (opcional)
@@ -150,7 +175,7 @@ Las pruebas automáticas usan **datos ficticios de prueba** (lo que pide la paut
 ```bash
 npm run seed:demo    # carga los datos ficticios de prueba (una vez)
 npm run start:bg     # levanta todo en segundo plano
-npm test             # integración + seguridad (T01–T19, V1–V14) → tests/resultados/resultados.json
+npm test             # integración + seguridad (T01–T22, V1–V14) → tests/resultados/resultados.json
 npm stop
 ```
 
@@ -177,6 +202,7 @@ Opcionales: `python tests/ui/flujo_ui.py` (recorrido en el navegador con Playwri
 | `npm test` | Pruebas de integración y seguridad |
 | `npm run humo` / `probar.bat` | Prueba rápida de punta a punta sin datos ficticios (requiere el sistema corriendo) |
 | `npm run cuentas` | Muestra los usuarios (nombre de usuario y correo) y contraseñas iniciales y reescribe `CUENTAS.txt` |
+| `npm run correo` / `configurar-correo.bat` | Configura Resend (API key y remitente) y manda un correo de prueba; `--probar` solo prueba, `--quitar` vuelve a la bandeja de prueba |
 
 ## Secretos
 
