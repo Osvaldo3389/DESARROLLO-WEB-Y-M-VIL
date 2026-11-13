@@ -88,8 +88,9 @@
                             </div>
                             <div class="row">
                                 <div class="col-md-4 mb-3">
-                                    <label class="form-label">Comuna</label>
-                                    <input type="text" id="reg-comuna" class="form-control" value="Maipú" required>
+                                    <label class="form-label" for="reg-comuna">Comuna</label>
+                                    <select id="reg-comuna" class="form-select" required><option value="Maipú">Maipú</option></select>
+                                    <div class="form-text">Comunas con despacho.</div>
                                 </div>
                                 <div class="col-md-4 mb-3">
                                     <label class="form-label">Provincia</label>
@@ -213,6 +214,8 @@
             }
         }
         if (params.get("verificar")) verificar();
+        // Comunas con despacho desde la API (S39): se cargan al abrir la página, como el onload de la práctica 2
+        Api.cargarComunas("reg-comuna", "reg-provincia", "reg-region");
     </script>
 </body>
 </html>

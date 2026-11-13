@@ -1,4 +1,4 @@
-// Lista EXPLÍCITA de rutas (R01–R40). Lo que no está aquí no se publica.
+// Lista EXPLÍCITA de rutas (R01–R41). Lo que no está aquí no se publica.
 // permiso: nombre del permiso que debe traer el JWT (sale de fk_auth.rol_permisos: cada rol tiene sus permisos en la BD).
 // cambioClave: true → también la puede usar una cuenta con contraseña temporal pendiente (el resto responde 403).
 // access: anon | jwt | optional (anónimo o JWT) | session (cookie de refresh) | webhook
@@ -57,4 +57,5 @@ module.exports = [
   // Pedidos en curso y privilegios editables (el ADMIN o el jefe dan o quitan permisos a los roles)
   R("R39", "GET", "/api/v1/orders", "orders", "/orders", "jwt", { permiso: "pedidos.listar", rate: [60, 60, USER] }),
   R("R40", "PUT", "/api/v1/roles/:rol/permisos", "auth", "/roles/:rol/permisos", "jwt", { permiso: "roles.administrar", rate: [20, 60, USER], csrf: true }),
+  R("R41", "GET", "/api/v1/comunas", "orders", "/comunas", "optional", { rate: [60, 60, IP], cacheSec: 300 }),
 ];

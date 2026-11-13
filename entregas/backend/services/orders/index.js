@@ -13,7 +13,16 @@ const V = require("../../shared/validate");
 const INVENTORY = process.env.INVENTORY_URL || "http://inventory:8081";
 const CLIENTS = process.env.CLIENTS_URL || "http://clients:8083";
 const ANALYTICS = process.env.ANALYTICS_URL || "http://analytics:8085";
-const COBERTURA = (process.env.COBERTURA_COMUNAS || "Maipú").split(",").map((s) => s.trim().toLowerCase());
+const COMUNAS_COBERTURA = (process.env.COBERTURA_COMUNAS || "Maipú").split(",").map((s) => s.trim()).filter(Boolean);
+const COBERTURA = COMUNAS_COBERTURA.map((s) => s.toLowerCase());
+// Provincia y región de las comunas cercanas al local (para el catálogo público de comunas con despacho, S39)
+const UBICACION = {
+  "maipú": ["Santiago", "Metropolitana"], "cerrillos": ["Santiago", "Metropolitana"], "estación central": ["Santiago", "Metropolitana"],
+  "pudahuel": ["Santiago", "Metropolitana"], "lo prado": ["Santiago", "Metropolitana"], "cerro navia": ["Santiago", "Metropolitana"],
+  "quinta normal": ["Santiago", "Metropolitana"], "lo espejo": ["Santiago", "Metropolitana"], "pedro aguirre cerda": ["Santiago", "Metropolitana"],
+  "santiago": ["Santiago", "Metropolitana"], "padre hurtado": ["Talagante", "Metropolitana"], "san bernardo": ["Maipo", "Metropolitana"],
+};
+const slug = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const iso = (v) => (v ? new Date(String(v).replace(" ", "T") + "Z").toISOString() : null);
 const TRANSICIONES = { PAGADO: ["EN_PREPARACION"], EN_PREPARACION: ["EN_CAMINO"], EN_CAMINO: ["ENTREGADO"] };
 
@@ -290,6 +299,17 @@ async function main() {
   }));
 
   // S18 — avanzar estado de despacho; EN_PREPARACION imprime la orden de despacho
+  // S39 — comunas con despacho (catálogo público, sin sesión). Usa el formato de respuesta de la práctica de la
+  // Semana 3 del curso: { status, message, data: [...] }; la página arma el <select> de comunas recorriendo data.
+  app.get("/comunas", allowCallers("gateway"), (req, res) => {
+    const data = COMUNAS_COBERTURA.map((nombre) => {
+      const [provincia, region] = UBICACION[nombre.toLowerCase()] || [null, null];
+      return { id: slug(nombre), nombre, provincia, region };
+    });
+    res.set("Cache-Control", "public, max-age=300");
+    res.json({ status: 200, message: "Comunas con despacho obtenidas", data });
+  });
+
   app.patch("/orders/:id/estado", allowCallers("gateway"), requirePermiso("despacho.gestionar"), h(async (req, res) => {
     const id = V.requireUUID(req.params.id);
     V.assertObject(req.body);

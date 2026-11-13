@@ -78,7 +78,52 @@ const Api = (() => {
         setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
     }
 
-    return { pedir, cargarCarta, graphql, uuid, descargar, CATEGORIAS };
+    // Arma las <option> de un <select> recorriendo el arreglo data de la respuesta (técnica de la práctica de la
+    // Semana 3 del curso: createElement + setAttribute + innerText). No usa innerHTML, así un texto que venga del
+    // servidor nunca se interpreta como HTML.
+    function llenarSelect(cmb, data, campoValor = "id", campoTexto = "nombre") {
+        cmb.replaceChildren();
+        data.forEach((item) => {
+            const opt = document.createElement("option");
+            opt.setAttribute("value", item[campoValor]);
+            opt.innerText = item[campoTexto];
+            cmb.appendChild(opt);
+        });
+    }
+
+    // Comunas con despacho (S39, GET /api/v1/comunas → {status, message, data}). Llena el <select> de comuna y, al
+    // elegir una, completa provincia y región. Si la API no responde, deja la comuna del local para no bloquear el formulario.
+    const RESPALDO_COMUNAS = [{ id: "maipu", nombre: "Maipú", provincia: "Santiago", region: "Metropolitana" }];
+    async function cargarComunas(idComuna, idProvincia, idRegion) {
+        const cmb = document.getElementById(idComuna);
+        const prov = document.getElementById(idProvincia);
+        const reg = document.getElementById(idRegion);
+        let comunas;
+        try {
+            const r = await pedir("GET", "/comunas");
+            if (r === null || typeof r !== "object" || r.status !== 200 || !Array.isArray(r.data) || r.data.length === 0) {
+                throw new Error((r && r.message) || "respuesta inesperada");
+            }
+            comunas = r.data;
+        } catch (err) {
+            comunas = RESPALDO_COMUNAS;
+            cmb.title = "No se pudo cargar la lista de comunas (" + err.message + "); se muestra la del local.";
+        }
+        const elegida = cmb.value;
+        llenarSelect(cmb, comunas, "nombre", "nombre");
+        if (comunas.some((c) => c.nombre === elegida)) cmb.value = elegida;
+        const completar = () => {
+            const c = comunas.find((x) => x.nombre === cmb.value);
+            const conocida = !!(c && c.provincia && c.region);
+            if (conocida) { prov.value = c.provincia; reg.value = c.region; }
+            prov.readOnly = reg.readOnly = conocida;
+        };
+        cmb.onchange = completar;
+        completar();
+        return comunas;
+    }
+
+    return { pedir, cargarCarta, graphql, uuid, descargar, llenarSelect, cargarComunas, CATEGORIAS };
 })();
 
 const Sesion = {

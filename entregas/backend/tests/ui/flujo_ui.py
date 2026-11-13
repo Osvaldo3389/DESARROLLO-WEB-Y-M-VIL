@@ -35,6 +35,17 @@ def paso(nombre, ok=True, detalle=""):
     print(("OK " if ok else "XX ") + nombre + (f" — {detalle}" if detalle else ""))
 
 
+def esperar(condicion, ms=10000):
+    """Espera a que se cumpla una condición revisándola desde Python (la CSP de la página no permite el eval que
+    usa wait_for_function con texto)."""
+    fin = time.time() + ms / 1000
+    while time.time() < fin:
+        if condicion():
+            return
+        time.sleep(0.1)
+    raise TimeoutError("La condición no se cumplió a tiempo")
+
+
 def captura(page, nombre, full=False):
     page.screenshot(path=os.path.join(OUT, nombre), full_page=full)
 
@@ -80,6 +91,13 @@ with sync_playwright() as p:
     page.fill("#reg-run", run_valido(40000000 + int(time.time()) % 9000000))
     page.fill("#reg-nombre", "Valentina Soto")
     page.fill("#reg-direccion", "Av. Pajaritos 2450")
+    # comuna: <select> armado con GET /api/v1/comunas (S39); provincia y región se completan solas
+    esperar(lambda: page.get_attribute("#reg-provincia", "readonly") is not None)
+    comunas_ui = page.locator("#reg-comuna option").all_inner_texts()
+    page.select_option("#reg-comuna", "Maipú")
+    paso("Comunas con despacho en el registro (S39, select desde la API)",
+         "Maipú" in comunas_ui and page.input_value("#reg-provincia") == "Santiago" and page.input_value("#reg-region") == "Metropolitana",
+         f"opciones: {', '.join(comunas_ui)}; provincia {page.input_value('#reg-provincia')}, región {page.input_value('#reg-region')}")
     page.fill("#reg-nacimiento", "1998-07-15")
     page.select_option("#reg-sexo", "F")
     page.fill("#correo-registro", email)
@@ -127,7 +145,7 @@ with sync_playwright() as p:
     # 9-11. Pago Servipag (sandbox) y boleta
     page.click("#btn-continuar")
     page.wait_for_url(re.compile(r".*/pago\.php"))
-    page.wait_for_function("document.getElementById('total-pago').textContent !== '$0'")
+    esperar(lambda: page.text_content("#total-pago") != "$0")
     page.click(".opcion-pago:has-text('Servipag')")
     captura(page, "09_pago.png")
     page.click("button:has-text('Confirmar pago')")

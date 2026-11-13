@@ -6,9 +6,14 @@
       "detalle": "11 productos"
     },
     {
+      "paso": "Comunas con despacho en el registro (S39, select desde la API)",
+      "ok": true,
+      "detalle": "opciones: Maipú; provincia Santiago, región Metropolitana"
+    },
+    {
       "paso": "Registro S03 desde registro.php (con nombre de usuario)",
       "ok": true,
-      "detalle": "ui.1794538726@example.com · @ui1794538726"
+      "detalle": "ui.1794544082@example.com · @ui1794544082"
     },
     {
       "paso": "Verificación de correo S04 (RF11)",
@@ -28,12 +33,12 @@
     {
       "paso": "Boleta descargada en PDF (S32)",
       "ok": true,
-      "detalle": "boleta-B-000031.pdf"
+      "detalle": "boleta-B-000036.pdf"
     },
     {
       "paso": "Pago Servipag sandbox → boleta (G01 + S13)",
       "ok": true,
-      "detalle": "N° B-000031"
+      "detalle": "N° B-000036"
     },
     {
       "paso": "Panel de despacho P10 (G02)",
@@ -100,12 +105,12 @@
     },
     {
       "metodo": "GET",
-      "url": "/api/v1/payments/723c1317-d945-4328-98db-e846fdfed9b6/boleta",
+      "url": "/api/v1/payments/2dc4441a-b68f-451d-956c-959445971548/boleta",
       "status": 200
     },
     {
       "metodo": "GET",
-      "url": "/api/v1/payments/723c1317-d945-4328-98db-e846fdfed9b6/boleta/pdf",
+      "url": "/api/v1/payments/2dc4441a-b68f-451d-956c-959445971548/boleta/pdf",
       "status": 200
     },
     {
@@ -114,7 +119,7 @@
       "status": 200
     }
   ],
-  "boleta_pdf": "boleta-B-000031.pdf",
+  "boleta_pdf": "boleta-B-000036.pdf",
   "reporte_descargas": [
     "reporte-ventas_2026-10-15_2026-11-13.pdf",
     "reporte-ventas_2026-10-15_2026-11-13.xlsx"

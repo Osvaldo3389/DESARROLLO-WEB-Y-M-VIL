@@ -597,6 +597,22 @@ describe("Fukusuke backend — integración y seguridad", { concurrency: false }
     }
   });
 
+  it("T23 — comunas con despacho para el <select> del registro (R41, formato {status, message, data} de la práctica de la Semana 3)", async () => {
+    const r1 = await anon.req("GET", "/api/v1/comunas");
+    const r2 = await anon.req("GET", "/api/v1/comunas");
+    const conSesion = await clienteA.req("GET", "/api/v1/comunas");
+    const post = await anon.req("POST", "/api/v1/comunas", { body: {} });
+    const maipu = r1.body && Array.isArray(r1.body.data) ? r1.body.data.find((c) => c.nombre === "Maipú") : null;
+    const ok = r1.status === 200 && r1.body.status === 200 && typeof r1.body.message === "string" && Array.isArray(r1.body.data) &&
+      !!maipu && maipu.id === "maipu" && maipu.provincia === "Santiago" && maipu.region === "Metropolitana" &&
+      Object.keys(maipu).sort().join() === "id,nombre,provincia,region" && r2.headers.get("x-cache") === "HIT" &&
+      conSesion.status === 200 && (post.status === 405 || post.status === 404);
+    H.registrar("T23", "Comunas con despacho (S39, R41) para armar el <select> de comuna",
+      "anónimo 200 con {status:200, message, data:[{id, nombre, provincia, region}]}; Maipú → Santiago, Metropolitana; segunda llamada desde la caché del gateway; con sesión 200; POST no publicado (405)",
+      `${r1.status} {status ${r1.body && r1.body.status}, ${r1.body && r1.body.data ? r1.body.data.length : 0} comuna(s): ${maipu ? `${maipu.nombre}, ${maipu.provincia}, ${maipu.region}` : "sin Maipú"}}; caché ${r2.headers.get("x-cache")}; con sesión ${conSesion.status}; POST ${post.status}`, ok);
+    assert.ok(ok);
+  });
+
   it("V11 — mantenedores restringidos: CLIENTE y DESPACHO no administran clientes ni usuarios", async () => {
     const r1 = await clienteA.req("GET", "/api/v1/clients");
     const r2 = await clienteA.req("DELETE", `/api/v1/clients/${crypto.randomUUID()}`);

@@ -73,7 +73,8 @@ instalar; míralas en `CUENTAS.txt` o con `npm run cuentas`):
 | `admin` | admin@fukusuke.cl | Trabajador · ADMIN | Panel admin: **pedidos en curso**, productos, depósitos, **lista de clientes**, usuarios, **dar privilegios a los roles**, reporte y **bitácora** |
 | `dueno` | dueno@fukusuke.cl | Jefe · DUENO | **Pedidos en curso**, reporte de ventas con **descarga en PDF / Excel**, bitácora, usuarios del personal y **privilegios** |
 
-**Registro de clientes con correo:** en *Registro* el cliente escribe su correo, elige su nombre de usuario y recibe un correo
+**Registro de clientes con correo:** en *Registro* el cliente escribe su correo, elige su nombre de usuario y su comuna
+(lista de comunas con despacho que entrega la API, `GET /api/v1/comunas`) y recibe un correo
 con el botón **Activar mi cuenta** (el enlace vence en 24 h); hasta activarla no puede entrar. Los trabajadores nuevos los crea
 el ADMIN o el jefe (*Panel → Usuarios*) y les llega por correo su usuario y su contraseña temporal.
 
@@ -150,7 +151,8 @@ bandeja de prueba: `npm run correo -- --quitar`.
 * Cada servicio tiene **su esquema y su usuario de base de datos** (MySQL: solo SELECT/INSERT/UPDATE/DELETE sobre su esquema; MongoDB: rol `readWrite` solo sobre su base) y recibe **solo los secretos que necesita**. Las cuentas administradoras (root de MySQL y de MongoDB) solo las usa `npm run setup`.
 * **Persistencia mixta:** pedidos, pagos, inventario, clientes y cuentas siguen en MySQL (transacciones); las ventas para reportes y la bitácora van a MongoDB (documentos, agregaciones, borrado automático de la bitácora a los 180 días con un índice TTL).
 * **Bitácora:** el gateway registra cada acción que cambia datos, cada descarga y cada rechazo (401/403/429) con ruta, resultado, actor (id y rol) y la IP *hasheada*; sin datos personales. El ADMIN la ve en *Panel admin → Bitácora*.
-* Rutas públicas: lista explícita R01–R40 en `gateway/routes.js` (todo lo demás responde 404/405); cada ruta con sesión pide un **permiso** que sale de `fk_auth.rol_permisos`. Nuevas: R32 bitácora, R33 reporte en PDF/Excel, R34 boleta en PDF, R35 cambiar contraseña, R36 mi cuenta, R37 restablecer contraseña, R38 roles y permisos, **R39 pedidos en curso** (S37), **R40 dar o quitar privilegios** (S38).
+* Rutas públicas: lista explícita R01–R41 en `gateway/routes.js` (todo lo demás responde 404/405); cada ruta con sesión pide un **permiso** que sale de `fk_auth.rol_permisos`. Nuevas: R32 bitácora, R33 reporte en PDF/Excel, R34 boleta en PDF, R35 cambiar contraseña, R36 mi cuenta, R37 restablecer contraseña, R38 roles y permisos, **R39 pedidos en curso** (S37), **R40 dar o quitar privilegios** (S38), **R41 comunas con despacho** (S39, pública).
+* **Ideas de las prácticas del curso (Semana 3):** `GET /api/v1/comunas` responde con el formato `{status, message, data}` de `practica1.js`, y la página arma el `<select>` de comuna recorriendo `data` con `createElement` / `setAttribute` / `innerText` como en `practica2.js` (sin `innerHTML`); si la API no responde, `try/catch` deja la comuna del local (`js/api.js` → `llenarSelect` y `cargarComunas`).
 * Correos: `shared/correo.js` usa **Resend** (API HTTP, como ConviData) si existe el secreto `resend-api-key`; si no, el simulador `mail-sandbox`. Lo usan clients (verificación de cuenta), payments (boleta) y auth (usuario y clave temporal del personal).
 * Compatible con **MySQL 8** y **MariaDB 10.4+** (la de XAMPP).
 
@@ -175,7 +177,7 @@ Las pruebas automáticas usan **datos ficticios de prueba** (lo que pide la paut
 ```bash
 npm run seed:demo    # carga los datos ficticios de prueba (una vez)
 npm run start:bg     # levanta todo en segundo plano
-npm test             # integración + seguridad (T01–T22, V1–V14) → tests/resultados/resultados.json
+npm test             # integración + seguridad (T01–T23, V1–V14) → tests/resultados/resultados.json
 npm stop
 ```
 

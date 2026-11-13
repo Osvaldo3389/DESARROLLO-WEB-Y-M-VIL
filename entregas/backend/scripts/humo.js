@@ -25,6 +25,9 @@ async function main() {
   const anon = new H.Navegador("ANONIMO");
   const carta = await anon.req("GET", "/api/v1/products?size=50");
   paso("Carta pública (R01)", carta.status === 200 && carta.body.items.length > 0, `${carta.body && carta.body.items ? carta.body.items.length : 0} productos`);
+  const comunas = await anon.req("GET", "/api/v1/comunas");
+  paso("Comunas con despacho para el registro (R41)", comunas.status === 200 && comunas.body.status === 200 && Array.isArray(comunas.body.data) && comunas.body.data.length > 0,
+    comunas.body && comunas.body.data ? comunas.body.data.map((c) => `${c.nombre} (${c.provincia || "?"}, ${c.region || "?"})`).join(", ") : `status ${comunas.status}`);
 
   const cliente = new H.Navegador("CLIENTE");
   await cliente.login("cliente", H.secreto("seed-cliente-base-password"));

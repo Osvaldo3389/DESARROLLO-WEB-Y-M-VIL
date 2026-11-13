@@ -150,7 +150,7 @@
                             <div class="col-md-6"><input class="form-control" id="rp-telefono" placeholder="Teléfono" required></div>
                             <div class="col-md-8"><input class="form-control" id="rp-calle" placeholder="Calle" required></div>
                             <div class="col-md-4"><input class="form-control" id="rp-numero" placeholder="Número" required></div>
-                            <div class="col-md-4"><input class="form-control" id="rp-comuna" value="Maipú" required></div>
+                            <div class="col-md-4"><select class="form-select" id="rp-comuna" aria-label="Comuna" required><option value="Maipú">Maipú</option></select></div>
                             <div class="col-md-4"><input class="form-control" id="rp-provincia" value="Santiago" required></div>
                             <div class="col-md-4"><input class="form-control" id="rp-region" value="Metropolitana" required></div>
                             <div class="col-md-6"><input class="form-control" id="rp-nacimiento" type="date" required></div>
@@ -561,7 +561,8 @@
         document.getElementById("rep-desde").value = new Date(Date.now() - 29 * 86400000).toISOString().slice(0, 10);
         let permisos = [];
         const CARGAS = { pedidos: () => cargarPedidos(1), productos: () => cargarProductos(), depositos: () => cargarDepositos(), clientes: () => cargarClientes(),
-            usuarios: () => cargarUsuarios(), reporte: () => cargarReporte(), bitacora: () => cargarBitacora(), roles: () => cargarRoles() };
+            usuarios: () => cargarUsuarios(), reporte: () => cargarReporte(), bitacora: () => cargarBitacora(), roles: () => cargarRoles(),
+            presencial: () => Api.cargarComunas("rp-comuna", "rp-provincia", "rp-region") };
         (async () => {
             const sinAcceso = '<p class="text-muted">Ingresa con una cuenta del personal que tenga permisos de administración. <a href="registro.php">Ingresar</a></p>';
             let yo = null;
