@@ -3,6 +3,8 @@
 //   npm run correo                 → pregunta la API key de Resend, el remitente y a quién mandar la prueba
 //   npm run correo -- --probar     → solo manda el correo de prueba con lo que ya está configurado
 //   npm run correo -- --quitar     → borra la API key: los correos vuelven a la bandeja de prueba http://localhost:8025
+//   npm run correo -- --importar <archivo .env>  → copia RESEND_API_KEY de otro proyecto tuyo (ej. ConviData) sin mostrarla
+//   --sin-prueba                   → no pregunta a quién mandar el correo de prueba
 // La API key se guarda en secrets/resend-api-key (carpeta que NO se sube a git) y el remitente en MAIL_FROM del .env.
 // Esta consola no muestra la API key mientras se escribe ni la imprime después.
 const { RAIZ } = require("../shared/env");
@@ -89,7 +91,18 @@ async function probar(destino) {
     console.log("Listo: sin API key de Resend. Los correos vuelven a la bandeja de prueba http://localhost:8025 (reinicia Fukusuke).");
     return;
   }
-  if (!args.includes("--probar")) {
+  const iImportar = args.indexOf("--importar");
+  if (iImportar >= 0) {
+    const origen = args[iImportar + 1];
+    if (!origen || !fs.existsSync(origen)) { console.log(`✖ No encontré el archivo ${origen || "(falta la ruta)"}.`); process.exitCode = 1; return; }
+    const m = fs.readFileSync(origen, "utf8").match(/^\s*RESEND_API_KEY\s*=\s*["']?([A-Za-z0-9_]+)["']?\s*$/m);
+    if (!m || !/^re_[A-Za-z0-9_]{8,}$/.test(m[1])) { console.log(`✖ ${origen} no tiene una RESEND_API_KEY válida (debe empezar con re_). No se cambió nada.`); process.exitCode = 1; return; }
+    fs.mkdirSync(SECRETS, { recursive: true });
+    fs.writeFileSync(ARCHIVO_KEY, m[1] + "\n", { mode: 0o600 });
+    console.log(`✔ API key de Resend copiada desde ${origen} a secrets/resend-api-key (no se muestra).`);
+    console.log(`  Remitente: ${process.env.MAIL_FROM || REMITENTE_PRUEBA}. Con onboarding@resend.dev solo llega al correo dueño de esa cuenta de Resend;`);
+    console.log("  a cualquier otro destinatario el correo queda en la bandeja de prueba http://localhost:8025.");
+  } else if (!args.includes("--probar")) {
     console.log("Correos reales con Resend (como en ConviData)\n" +
       "1) Crea una cuenta gratis en https://resend.com y una API key en https://resend.com/api-keys (empieza con re_).\n" +
       "2) Pégala aquí. Se guarda solo en tu PC, en secrets/resend-api-key (no se sube a git).\n" +
@@ -109,7 +122,7 @@ async function probar(destino) {
     const remitente = await preguntar("Remitente (Enter para dejar el actual): ");
     if (remitente) { guardarEnv("MAIL_FROM", remitente); console.log("✔ Remitente guardado en .env (MAIL_FROM)"); }
   }
-  const destino = await preguntar("\n¿A qué correo mando una prueba? (Enter para omitir): ");
+  const destino = args.includes("--sin-prueba") ? "" : await preguntar("\n¿A qué correo mando una prueba? (Enter para omitir): ");
   if (destino) await probar(destino);
   console.log("\nReinicia Fukusuke (npm stop y npm start, o cierra y abre iniciar.bat) para que los servicios usen esta configuración.");
 })().catch((e) => { console.error("✖", e.message); process.exitCode = 1; }).finally(() => { if (rl) rl.close(); });

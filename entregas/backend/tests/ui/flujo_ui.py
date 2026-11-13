@@ -106,8 +106,11 @@ with sync_playwright() as p:
     page.fill("#reg-password", "ClaveSegura2026")
     page.click("#tab-registro button.btn-principal")
     page.wait_for_selector("#mensaje-validacion:has-text('Te enviamos un correo')")
+    page.locator("#mensaje-validacion").scroll_into_view_if_needed()
     captura(page, "03_registro.png")
-    paso("Registro S03 desde registro.php (con nombre de usuario)", True, f"{email} · @{usuario}")
+    aviso_reg = page.inner_text("#mensaje-validacion")
+    paso("Registro S03 desde registro.php (con nombre de usuario; avisa si el correo quedó en la bandeja de prueba)",
+         "bandeja de prueba" in aviso_reg, f"{email} · @{usuario} · {aviso_reg.splitlines()[-1][:80]}")
 
     time.sleep(0.8)
     page.goto(MAIL + "/")

@@ -52,7 +52,7 @@ describe("Fukusuke backend — integración y seguridad", { concurrency: false }
     const r1 = await anon.req("POST", "/api/v1/clients", { body: base });
     const r2 = await anon.req("POST", "/api/v1/clients", { body: { ...base, email: `otro.${email}` } });
     const r3 = await anon.req("POST", "/api/v1/clients", { body: { ...base, run: "12.345.678-0", email: `x.${email}` } });
-    const ok = r1.status === 201 && r1.body.estado === "PENDIENTE_VERIFICACION" && !("run" in r1.body) && r2.status === 409 && r3.status === 400;
+    const ok = r1.status === 201 && r1.body.estado === "PENDIENTE_VERIFICACION" && r1.body.entregaCorreo === "sandbox" && !("run" in r1.body) && r2.status === 409 && r3.status === 400;
     H.registrar("T02", "Registro (RF5/RF6)", "201; RUN duplicado 409; RUN inválido 400", `${r1.status} / ${r2.status} / ${r3.status}`, ok);
     assert.ok(ok);
   });
@@ -571,6 +571,7 @@ describe("Fukusuke backend — integración y seguridad", { concurrency: false }
         const j = JSON.parse(b || "{}");
         recibidos.push({ auth: req.headers.authorization, url: req.url, body: j });
         if (/rebota/.test(j.to && j.to[0])) { res.writeHead(422, { "Content-Type": "application/json" }); return res.end('{"name":"validation_error"}'); }
+        if (/ajeno/.test(j.to && j.to[0])) { res.writeHead(403, { "Content-Type": "application/json" }); return res.end('{"name":"validation_error","message":"You can only send testing emails to your own email address"}'); }
         res.writeHead(200, { "Content-Type": "application/json" }); res.end('{"id":"re_123"}');
       });
     });
@@ -583,13 +584,17 @@ describe("Fukusuke backend — integración y seguridad", { concurrency: false }
       const ok1 = await conResend.enviar({ to: "cliente@example.com", subject: "Confirma tu correo", text: "hola", html: html("Confirma", ["<script>x</script>"], { texto: "Activar", url: "https://localhost/x" }) });
       const rebote = await conResend.enviar({ to: "rebota@example.com", subject: "x", text: "x" });
       const sinResend = await crearCorreo({ obtener: async (ref) => { if (ref === "resend-api-key") throw new Error("no existe"); return "k"; } }, { refSandbox: "mail-api-key-auth" });
+      // con onboarding@resend.dev Resend responde 403 a destinatarios que no son el dueño de la cuenta: el correo queda en la bandeja de prueba
+      const claveSandbox = require("fs").readFileSync(require("path").join(__dirname, "..", "secrets", "mail-api-key-auth"), "utf8").trim();
+      const conRespaldo = await crearCorreo({ obtener: async (ref) => (ref === "resend-api-key" ? "re_prueba_123" : claveSandbox) }, { refSandbox: "mail-api-key-auth", sandboxUrl: "http://127.0.0.1:8025" });
+      const ajeno = await conRespaldo.enviar({ to: "ajeno@example.com", subject: "Confirma tu correo", text: "hola" });
       const r0 = recibidos[0] || {};
       const ok = conResend.proveedor === "resend" && ok1.ok && ok1.id === "re_123" && r0.url === "/emails" && r0.auth === "Bearer re_prueba_123" &&
         Array.isArray(r0.body.to) && r0.body.to[0] === "cliente@example.com" && /Fukusuke/.test(r0.body.from) && r0.body.html.includes("&lt;script&gt;") &&
-        !r0.body.html.includes("<script>") && rebote.status === 422 && sinResend.proveedor === "sandbox";
+        !r0.body.html.includes("<script>") && rebote.status === 422 && sinResend.proveedor === "sandbox" && ajeno.ok && ajeno.via === "sandbox";
       H.registrar("T22", "Correos transaccionales con Resend (como ConviData) o simulador local",
-        "con secreto resend-api-key: POST /emails con Bearer, remitente, destinatario en lista, HTML escapado; buzón inexistente 422 (no se reintenta); sin el secreto se usa el simulador",
-        `proveedor ${conResend.proveedor}; envío ${ok1.status} id ${ok1.id}; ${r0.url} ${r0.auth ? "Bearer ✔" : "sin auth"}; HTML escapado ${!r0.body.html.includes("<script>")}; rebote ${rebote.status}; sin secreto → ${sinResend.proveedor}`, ok);
+        "con secreto resend-api-key: POST /emails con Bearer, remitente, destinatario en lista, HTML escapado; buzón inexistente 422 (no se reintenta); destinatario no permitido por Resend (403) → queda en la bandeja de prueba; sin el secreto se usa el simulador",
+        `proveedor ${conResend.proveedor}; envío ${ok1.status} id ${ok1.id}; ${r0.url} ${r0.auth ? "Bearer ✔" : "sin auth"}; HTML escapado ${!r0.body.html.includes("<script>")}; rebote ${rebote.status}; 403 → ${ajeno.via} (${ajeno.status}); sin secreto → ${sinResend.proveedor}`, ok);
       assert.ok(ok);
     } finally {
       if (anterior === undefined) delete process.env.RESEND_URL; else process.env.RESEND_URL = anterior;

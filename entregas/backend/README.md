@@ -89,9 +89,12 @@ HTML que recibiría el cliente). Para que lleguen al correo de verdad:
    en `MAIL_FROM` del `.env`.
 3. Reinicia Fukusuke.
 
-Con el remitente de prueba `onboarding@resend.dev`, Resend **solo entrega al correo con que creaste la cuenta**. Para mandar
-a cualquier cliente, verifica tu dominio en https://resend.com/domains y usa un remitente de ese dominio. Para volver a la
-bandeja de prueba: `npm run correo -- --quitar`.
+Con el remitente de prueba `onboarding@resend.dev`, Resend **solo entrega al correo con que creaste la cuenta**; a otro
+destinatario responde 403 y el correo queda en la bandeja de prueba (no se pierde). Para mandar a cualquier cliente,
+verifica tu dominio en https://resend.com/domains y usa un remitente de ese dominio. Para reutilizar la API key de otro
+proyecto tuyo (por ejemplo ConviData) sin copiarla a mano: `npm run correo -- --importar <ruta al .env de ese proyecto>`.
+Para volver a la bandeja de prueba: `npm run correo -- --quitar`. Mientras no haya API key, la página avisa al registrarse
+que el correo quedó en la bandeja de prueba y deja el enlace.
 
 ### Cómo funcionan los roles, permisos y credenciales (ideas tomadas de ConviData)
 

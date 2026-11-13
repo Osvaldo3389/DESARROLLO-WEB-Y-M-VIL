@@ -29,8 +29,15 @@ async function crearCorreo(secrets, { refSandbox, sandboxUrl } = {}) {
   const proveedor = resendKey ? "resend" : "sandbox";
   log.info("correo listo", { proveedor });
 
-  // Devuelve { ok, status, id }. status 202 = aceptado por el proveedor; 422 = buzón inexistente (no reintentar).
-  async function enviar({ to, subject, text, html: cuerpoHtml }) {
+  async function alSandbox({ to, subject, text, html: cuerpoHtml }) {
+    const r = await callService(`${sandbox}/api/send`, { method: "POST", token: sandboxKey, body: { to, subject, text, html: cuerpoHtml }, timeoutMs: 3000 });
+    return { ok: r.status === 202, status: r.status, id: r.body && r.body.id, via: "sandbox" };
+  }
+
+  // Devuelve { ok, status, id, via }. status 202 = aceptado; 422 = buzón inexistente (no reintentar).
+  // via: "resend" (llegó al proveedor real) o "sandbox" (quedó en la bandeja de prueba http://localhost:8025).
+  async function enviar(msg) {
+    const { to, subject, text, html: cuerpoHtml } = msg;
     if (resendKey) {
       const url = `${(process.env.RESEND_URL || "https://api.resend.com").replace(/\/$/, "")}/emails`;
       const r = await fetch(url, {
@@ -40,11 +47,16 @@ async function crearCorreo(secrets, { refSandbox, sandboxUrl } = {}) {
         signal: AbortSignal.timeout(5000),
       });
       const body = await r.json().catch(() => ({}));
-      if (r.ok) return { ok: true, status: 202, id: body.id || null };
-      return { ok: false, status: r.status === 422 ? 422 : r.status, id: null };
+      if (r.ok) return { ok: true, status: 202, id: body.id || null, via: "resend" };
+      // 403: Resend no deja enviar a ese destinatario (con onboarding@resend.dev solo entrega al dueño de la cuenta,
+      // o el dominio del remitente no está verificado). Para que el correo no se pierda queda en la bandeja de prueba.
+      if (r.status === 403 && sandboxKey) {
+        log.warn("Resend rechazó el destinatario (403): el correo quedó en la bandeja de prueba", { detalle: String(body.message || body.name || "").slice(0, 160) });
+        return alSandbox(msg);
+      }
+      return { ok: false, status: r.status === 422 ? 422 : r.status, id: null, via: "resend" };
     }
-    const r = await callService(`${sandbox}/api/send`, { method: "POST", token: sandboxKey, body: { to, subject, text, html: cuerpoHtml }, timeoutMs: 3000 });
-    return { ok: r.status === 202, status: r.status, id: r.body && r.body.id };
+    return alSandbox(msg);
   }
   return { enviar, proveedor };
 }

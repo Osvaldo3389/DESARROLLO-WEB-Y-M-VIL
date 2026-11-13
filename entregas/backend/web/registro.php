@@ -187,6 +187,16 @@
                 });
                 mensaje.classList.add("alerta-ok");
                 mensaje.textContent = "Te enviamos un correo a " + r.email + " para confirmar que existe. Abre el enlace para activar tu cuenta. Tu usuario para entrar es: " + r.usuario;
+                if (r.entregaCorreo === "sandbox") {
+                    // Sin API key de Resend el correo no sale a internet: queda en la bandeja de prueba local
+                    const nota = document.createElement("div");
+                    nota.className = "mt-2 small";
+                    nota.append("Modo prueba: el correo no sale a tu bandeja real, ábrelo en ");
+                    const a = document.createElement("a");
+                    a.href = "http://localhost:8025"; a.target = "_blank"; a.rel = "noopener"; a.innerText = "la bandeja de prueba (localhost:8025)";
+                    nota.append(a, ".");
+                    mensaje.appendChild(nota);
+                }
                 e.target.reset();
             } catch (err) {
                 mensaje.classList.add("alerta-error");

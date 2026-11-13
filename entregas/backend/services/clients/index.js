@@ -123,7 +123,8 @@ async function main() {
       `Hola ${b.nombre}. Para activar tu cuenta abre este enlace (vence en 24 horas): ${enlace}\nTu usuario para entrar es: ${usuario} (también puedes usar tu correo).`,
       html("Confirma tu correo", [`Hola ${b.nombre}, gracias por registrarte en Fukusuke.`, "Para activar tu cuenta presiona el botón (el enlace vence en 24 horas).",
         `Tu usuario para entrar es: ${usuario} (también puedes usar tu correo).`, "Si no creaste esta cuenta, ignora este correo."], { texto: "Activar mi cuenta", url: enlace }));
-    res.status(201).json({ clienteId: cuentaId, email: b.email.toLowerCase(), usuario, estado: "PENDIENTE_VERIFICACION" });
+    // entregaCorreo: "resend" = va al correo real; "sandbox" = bandeja de prueba local (no hay API key de Resend)
+    res.status(201).json({ clienteId: cuentaId, email: b.email.toLowerCase(), usuario, estado: "PENDIENTE_VERIFICACION", entregaCorreo: correo.proveedor });
   }));
 
   // S04 — confirmar correo con token de un solo uso
