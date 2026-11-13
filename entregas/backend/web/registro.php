@@ -175,7 +175,7 @@
             e.preventDefault();
             const mensaje = document.getElementById("mensaje-validacion");
             const v = (id) => document.getElementById(id).value.trim();
-            mensaje.classList.remove("d-none", "alerta-error");
+            mensaje.classList.remove("d-none", "alerta-error", "alerta-ok");
             const m = /^(.*\D)\s*(\d+[\w-]*)$/.exec(v("reg-direccion"));
             if (!m) { mensaje.classList.add("alerta-error"); mensaje.textContent = "Escribe la calle y el número (ej: Av. Pajaritos 1234)."; return false; }
             mensaje.textContent = "Enviando registro…";
@@ -185,6 +185,7 @@
                     telefono: v("reg-telefono"), fechaNacimiento: v("reg-nacimiento"), sexo: v("reg-sexo"),
                     direccion: { calle: m[1].trim(), numero: m[2], comuna: v("reg-comuna"), provincia: v("reg-provincia"), region: v("reg-region") },
                 });
+                mensaje.classList.add("alerta-ok");
                 mensaje.textContent = "Te enviamos un correo a " + r.email + " para confirmar que existe. Abre el enlace para activar tu cuenta. Tu usuario para entrar es: " + r.usuario;
                 e.target.reset();
             } catch (err) {

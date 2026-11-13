@@ -13,7 +13,7 @@
     {
       "paso": "Registro S03 desde registro.php (con nombre de usuario)",
       "ok": true,
-      "detalle": "ui.1794544082@example.com · @ui1794544082"
+      "detalle": "ui.1794544713@example.com · @ui1794544713"
     },
     {
       "paso": "Verificación de correo S04 (RF11)",
@@ -33,12 +33,12 @@
     {
       "paso": "Boleta descargada en PDF (S32)",
       "ok": true,
-      "detalle": "boleta-B-000036.pdf"
+      "detalle": "boleta-B-000038.pdf"
     },
     {
       "paso": "Pago Servipag sandbox → boleta (G01 + S13)",
       "ok": true,
-      "detalle": "N° B-000036"
+      "detalle": "N° B-000038"
     },
     {
       "paso": "Panel de despacho P10 (G02)",
@@ -105,12 +105,12 @@
     },
     {
       "metodo": "GET",
-      "url": "/api/v1/payments/2dc4441a-b68f-451d-956c-959445971548/boleta",
+      "url": "/api/v1/payments/1f0d6b56-4397-4362-a81f-218f895329d3/boleta",
       "status": 200
     },
     {
       "metodo": "GET",
-      "url": "/api/v1/payments/2dc4441a-b68f-451d-956c-959445971548/boleta/pdf",
+      "url": "/api/v1/payments/1f0d6b56-4397-4362-a81f-218f895329d3/boleta/pdf",
       "status": 200
     },
     {
@@ -119,7 +119,7 @@
       "status": 200
     }
   ],
-  "boleta_pdf": "boleta-B-000036.pdf",
+  "boleta_pdf": "boleta-B-000038.pdf",
   "reporte_descargas": [
     "reporte-ventas_2026-10-15_2026-11-13.pdf",
     "reporte-ventas_2026-10-15_2026-11-13.xlsx"
