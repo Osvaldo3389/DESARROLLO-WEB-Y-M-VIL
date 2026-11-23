@@ -25,9 +25,9 @@ async function main() {
   const clientsAuthToken = await secrets.obtener("clients-auth-token");
   const correo = await crearCorreo(secrets, { refSandbox: "mail-api-key-clients" });
   const tokens = [
-    { caller: "gateway", value: await secrets.obtener("gw-clients-token") },
-    { caller: "orders", value: await secrets.obtener("orders-clients-token") },
-    { caller: "payments", value: await secrets.obtener("payments-clients-token") },
+    { caller: "gateway", ref: "gw-clients-token", value: await secrets.obtener("gw-clients-token") },
+    { caller: "orders", ref: "orders-clients-token", value: await secrets.obtener("orders-clients-token") },
+    { caller: "payments", ref: "payments-clients-token", value: await secrets.obtener("payments-clients-token") },
   ];
 
   // Envío de correo con reintentos (si el proveedor falla el registro no se pierde). Proveedor: Resend o sandbox.

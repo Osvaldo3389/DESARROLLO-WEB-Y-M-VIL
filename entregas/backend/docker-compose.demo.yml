@@ -1,0 +1,183 @@
+# Fukusuke Sushi-Delivery — DEMO MODULAR EN CONTENEDORES (integración de punta a punta por módulo)
+#
+#   Módulo 1 · LOGIN + PRODUCTOS:  frontend → api-gateway → auth-service → inventory (backend) → MySQL
+#     demo-modulo1.bat      (equivale a: docker compose -f docker-compose.demo.yml --profile productos up -d --build)
+#
+#   Página (contenedor frontend):      http://localhost:8080
+#   API Gateway (contenedor gateway):  http://localhost:8000      (los demás contenedores no publican puertos)
+#
+# Los secretos salen de la carpeta ./secrets (npm run secrets) y cada contenedor recibe SOLO los suyos en /run/secrets.
+# Logs legibles paso a paso (LOG_FORMAT=pretty, LOG_DETALLE=on): docker logs -f fk-gateway | fk-auth | fk-inventory | fk-frontend
+name: fukusuke-demo
+
+x-node: &node
+  build: .
+  image: fukusuke/backend:demo
+  restart: unless-stopped
+
+services:
+  # ---------------- Persistencia ----------------
+  mysql:
+    image: mysql:8.0
+    container_name: fk-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/db-root
+    secrets: [db-root]
+    volumes: [demo-mysql-data:/var/lib/mysql]
+    networks: [data]
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$(cat /run/secrets/db-root)\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+
+  # Crea un esquema y un usuario por servicio, aplica migraciones y carga la carta real y las cuentas del local (termina)
+  db-init:
+    <<: *node
+    container_name: fk-db-init
+    restart: "no"
+    command: ["sh", "-c", "node scripts/init-db.js && node scripts/seed.js"]
+    environment:
+      DB_HOST: mysql
+      MONGO: "off"
+    secrets: [db-root, db-auth, db-inventory, db-orders, db-clients, db-payments, rut-encryption-key,
+              seed-admin-password, seed-despacho-password, seed-dueno-password, seed-cliente-base-password]
+    depends_on:
+      mysql: { condition: service_healthy }
+    networks: [data]
+
+  # ---------------- Auth Service ----------------
+  auth:
+    <<: *node
+    container_name: fk-auth
+    command: ["node", "services/auth/index.js"]
+    environment:
+      SERVICE_NAME: auth-service
+      PORT: "8086"
+      DB_HOST: mysql
+      COOKIE_SECURE: "off"
+      PUBLIC_URL: http://localhost:8080
+      MAIL_URL: http://mail-sandbox:8025
+      LOG_FORMAT: pretty
+      LOG_DETALLE: "on"
+    secrets: [auth-jwt-private-key, gw-auth-token, clients-auth-token, mail-api-key-auth, db-auth]
+    depends_on:
+      db-init: { condition: service_completed_successfully }
+    networks: [backend, data]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8086/health || exit 1"]
+      interval: 5s
+      retries: 30
+
+  # ---------------- Backend del módulo Productos ----------------
+  inventory:
+    <<: *node
+    container_name: fk-inventory
+    profiles: [productos]
+    command: ["node", "services/inventory/index.js"]
+    environment:
+      SERVICE_NAME: inventory
+      PORT: "8081"
+      DB_HOST: mysql
+      AUTH_URL: http://auth:8086
+      LOG_FORMAT: pretty
+      LOG_DETALLE: "on"
+    secrets: [gw-inventory-token, orders-inventory-token, gql-inventory-read, db-inventory]
+    depends_on:
+      db-init: { condition: service_completed_successfully }
+    networks: [backend, data]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8081/health || exit 1"]
+      interval: 5s
+      retries: 30
+
+  # ---------------- API Gateway ----------------
+  gateway:
+    <<: *node
+    container_name: fk-gateway
+    command: ["node", "gateway/index.js"]
+    environment:
+      SERVICE_NAME: api-gateway
+      PORT: "8000"
+      TLS: "off"                     # demo local por HTTP (como el gateway de ejemplo del curso); el despliegue completo usa HTTPS
+      SERVIR_FRONTEND: "off"         # la página la sirve el contenedor frontend
+      MODULOS: ${MODULOS:-auth,inventory}
+      CORS_ORIGINS: http://localhost:8080,http://127.0.0.1:8080
+      COOKIE_SECURE: "off"
+      AUTH_URL: http://auth:8086
+      INVENTORY_URL: http://inventory:8081
+      LOG_FORMAT: pretty
+      LOG_DETALLE: "on"
+    secrets: [gw-auth-token, gw-inventory-token]
+    ports: ["8000:8000"]
+    depends_on:
+      auth: { condition: service_healthy }
+    networks: [edge, backend]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8000/health || exit 1"]
+      interval: 5s
+      retries: 30
+
+  # ---------------- Frontend ----------------
+  frontend:
+    build:
+      context: ./web
+      dockerfile: ../demo/frontend/Dockerfile
+    image: fukusuke/frontend:demo
+    container_name: fk-frontend
+    restart: unless-stopped
+    ports: ["8080:80"]
+    depends_on:
+      gateway: { condition: service_started }
+    networks: [edge]
+
+  # ---------------- Pruebas: llamadas que deben ser RECHAZADAS ----------------
+  # demo-intruso.bat → docker compose -f docker-compose.demo.yml --profile pruebas run --rm intruso
+  intruso:
+    image: fukusuke/backend:demo
+    profiles: [pruebas]
+    command: ["node", "scripts/demo-intruso.js"]
+    environment:
+      GATEWAY_URL: http://gateway:8000
+      INVENTORY_URL: http://inventory:8081
+    networks: [backend]
+
+  # ---------------- Observabilidad (opcional) ----------------
+  # Visor web de los logs de todos los contenedores: http://localhost:9999   (demo-observabilidad.bat)
+  dozzle:
+    image: amir20/dozzle:latest
+    container_name: fk-observabilidad
+    profiles: [observabilidad]
+    environment:
+      DOZZLE_FILTER: label=com.docker.compose.project=fukusuke-demo
+    volumes: ["/var/run/docker.sock:/var/run/docker.sock:ro"]
+    ports: ["9999:8080"]
+
+networks:
+  edge: {}                       # lo único accesible desde el navegador: frontend (8080) y gateway (8000)
+  backend: { internal: true }    # gateway ↔ auth ↔ backends: sin acceso desde fuera
+  data: { internal: true }       # servicios ↔ MySQL: cada uno con su propio usuario y esquema
+
+volumes:
+  demo-mysql-data: {}
+
+secrets:   # generados con: npm run secrets (carpeta ./secrets, ignorada por git)
+  auth-jwt-private-key: { file: ./secrets/auth-jwt-private-key }
+  clients-auth-token: { file: ./secrets/clients-auth-token }
+  db-auth: { file: ./secrets/db-auth }
+  db-clients: { file: ./secrets/db-clients }
+  db-inventory: { file: ./secrets/db-inventory }
+  db-orders: { file: ./secrets/db-orders }
+  db-payments: { file: ./secrets/db-payments }
+  db-root: { file: ./secrets/db-root }
+  gql-inventory-read: { file: ./secrets/gql-inventory-read }
+  gw-auth-token: { file: ./secrets/gw-auth-token }
+  gw-inventory-token: { file: ./secrets/gw-inventory-token }
+  mail-api-key-auth: { file: ./secrets/mail-api-key-auth }
+  orders-inventory-token: { file: ./secrets/orders-inventory-token }
+  rut-encryption-key: { file: ./secrets/rut-encryption-key }
+  seed-admin-password: { file: ./secrets/seed-admin-password }
+  seed-cliente-base-password: { file: ./secrets/seed-cliente-base-password }
+  seed-despacho-password: { file: ./secrets/seed-despacho-password }
+  seed-dueno-password: { file: ./secrets/seed-dueno-password }

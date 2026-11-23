@@ -12,9 +12,14 @@ function createApp({ jsonLimit = "16kb" } = {}) {
     req.correlationId = req.headers["x-correlation-id"] || crypto.randomUUID();
     res.setHeader("X-Correlation-Id", req.correlationId);
     const t0 = Date.now();
-    res.on("finish", () => log.info("req", { method: req.method, path: req.route ? req.baseUrl + req.route.path : req.path,
-      status: res.statusCode, caller: req.caller, rol: req.user && req.user.rol, ms: Date.now() - t0, correlationId: req.correlationId }));
-    next();
+    res.on("finish", () => {
+      const path = req.route ? req.baseUrl + req.route.path : req.path;
+      if (path === "/health") return; // los healthchecks de Docker no ensucian el log
+      const datos = { method: req.method, path, status: res.statusCode, caller: req.caller, rol: req.user && req.user.rol, ms: Date.now() - t0, correlationId: req.correlationId };
+      if (log.PRETTY) log.info(`${req.method} ${path} -> ${res.statusCode}`, { llamador: req.caller, rol: datos.rol, ms: datos.ms, correlationId: req.correlationId });
+      else log.info("req", datos);
+    });
+    log.contexto.run({ correlationId: req.correlationId }, next);
   });
   app.get("/health", (req, res) => res.json({ status: "ok" }));
   const json = express.json({ limit: jsonLimit, strict: true });

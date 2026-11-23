@@ -212,6 +212,7 @@
         </div>
     </footer>
 
+    <script src="js/config.js"></script>
     <script src="js/api.js"></script>
     <script src="js/carrito.js"></script>
     <script>
@@ -569,6 +570,14 @@
             try { yo = s ? await Api.pedir("GET", "/auth/me") : null; } catch { yo = null; }
             permisos = yo ? yo.permisos : [];
             document.querySelectorAll("li[data-permiso]").forEach(li => { if (!permisos.includes(li.dataset.permiso)) li.remove(); });
+            // demo modular: se ocultan las pestañas cuyo microservicio no está desplegado (el gateway informa los módulos)
+            const MODULO_TAB = { pedidos: "orders", productos: "inventory", depositos: "payments", clientes: "clients", presencial: "clients",
+                usuarios: "auth", reporte: "analytics", bitacora: "audit", roles: "auth" };
+            const desplegados = await Api.modulos();
+            if (desplegados) document.querySelectorAll(".nav-pills .nav-link").forEach(b => {
+                const m = MODULO_TAB[b.dataset.bsTarget.replace("#tab-", "")];
+                if (m && !desplegados.includes(m)) b.parentElement.remove();
+            });
             const tabs = [...document.querySelectorAll(".nav-pills .nav-link")];
             if (!yo || !tabs.length) { document.querySelector(".tab-content").innerHTML = sinAcceso; return; }
             tabs.forEach(b => b.addEventListener("shown.bs.tab", () => {

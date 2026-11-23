@@ -34,9 +34,9 @@ async function main() {
   const cliToken = await secrets.obtener("orders-clients-token");
   const anaToken = await secrets.obtener("analytics-ingest-token");
   const tokens = [
-    { caller: "gateway", value: await secrets.obtener("gw-orders-token") },
-    { caller: "payments", value: await secrets.obtener("payments-orders-token") },
-    { caller: "graphql", value: await secrets.obtener("gql-orders-read") },
+    { caller: "gateway", ref: "gw-orders-token", value: await secrets.obtener("gw-orders-token") },
+    { caller: "payments", ref: "payments-orders-token", value: await secrets.obtener("payments-orders-token") },
+    { caller: "graphql", ref: "gql-orders-read", value: await secrets.obtener("gql-orders-read") },
   ];
 
   // ---------- utilidades ----------

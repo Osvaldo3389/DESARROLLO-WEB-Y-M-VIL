@@ -93,6 +93,7 @@
         </div>
     </footer>
 
+    <script src="js/config.js"></script>
     <script src="js/api.js"></script>
     <script src="js/carrito.js"></script>
     <script>

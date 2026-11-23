@@ -2,6 +2,7 @@
 const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
 const { E } = require("./errors");
+const log = require("./log");
 
 const ISSUER = "fukusuke-auth";
 const AUDIENCE = "fukusuke-api";
@@ -52,28 +53,50 @@ function safeEqual(a, b) {
   return ba.length === bb.length && crypto.timingSafeEqual(ba, bb);
 }
 
-// tokens: [{ caller: 'gateway', value: '...' }, ...]
+// tokens: [{ caller: 'gateway', ref: 'gw-inventory-token', value: '...' }, ...]
+// Cada servicio compara la credencial recibida con SUS secretos (cargados del Secret Manager) en tiempo constante.
+// Se registra quién llamó y con qué secreto se verificó (nunca el valor); los rechazos se registran siempre.
 function serviceAuth(tokens) {
+  const refs = tokens.map((x) => x.ref || x.caller).join(", ");
   return (req, res, next) => {
+    if (req.path === "/health") return next();
     const h = req.headers.authorization || "";
     const m = /^Bearer (.+)$/.exec(h);
-    if (!m) return next(E.unauthorized("Falta credencial de servicio"));
+    const cid = req.headers["x-correlation-id"];
+    if (!m) {
+      log.warn(`[RECHAZADO] ${req.method} ${req.path}: llamada SIN credencial de servicio -> 401, no se atiende`, { correlationId: cid });
+      return next(E.unauthorized("Falta credencial de servicio"));
+    }
     const t = tokens.find((x) => safeEqual(x.value, m[1]));
-    if (!t) return next(E.unauthorized("Credencial de servicio inválida"));
+    if (!t) {
+      log.warn(`[RECHAZADO] ${req.method} ${req.path}: la credencial no coincide con ninguno de mis secretos (${refs}) -> 401, no se atiende`, { correlationId: cid });
+      return next(E.unauthorized("Credencial de servicio inválida"));
+    }
     req.caller = t.caller;
+    log.paso(`[OK] Credencial de servicio verificada: llamador=${t.caller}, coincide con el secreto '${t.ref || t.caller}'`, { metodo: req.method, path: req.path, correlationId: cid });
     next();
   };
 }
 
-const allowCallers = (...callers) => (req, res, next) =>
-  callers.includes(req.caller) ? next() : next(E.forbidden("Llamador no autorizado para esta operación"));
+const allowCallers = (...callers) => (req, res, next) => {
+  if (callers.includes(req.caller)) return next();
+  log.warn(`[RECHAZADO] ${req.method} ${req.path}: el llamador '${req.caller}' no está autorizado para esta operación -> 403`, { correlationId: req.correlationId });
+  next(E.forbidden("Llamador no autorizado para esta operación"));
+};
 
 // Lee X-User-Token (JWT ya validado por el gateway) y lo re-verifica con la JWKS
 function userContext(jwks) {
   return async (req, res, next) => {
     const t = req.headers["x-user-token"];
     if (!t) { req.user = null; return next(); }
-    try { req.user = await verifyUserToken(t, jwks); next(); } catch (e) { next(e); }
+    try {
+      req.user = await verifyUserToken(t, jwks);
+      log.paso(`[OK] JWT del usuario re-verificado con la clave pública de Auth (RS256): usuario=${req.user.usuario || "-"} rol=${req.user.rol}`, { correlationId: req.correlationId });
+      next();
+    } catch (e) {
+      log.warn(`[RECHAZADO] JWT del usuario inválido (${e.message})`, { correlationId: req.correlationId });
+      next(e);
+    }
   };
 }
 
@@ -87,7 +110,11 @@ const requireUser = (...roles) => (req, res, next) => {
 // a exigir aunque el gateway ya lo revisó: así un permiso dado o quitado desde la página aplica en todas las capas.
 const requirePermiso = (...permisos) => (req, res, next) => {
   if (!req.user) return next(E.unauthorized());
-  if (!permisos.some((x) => req.user.permisos.includes(x))) return next(E.forbidden());
+  if (!permisos.some((x) => req.user.permisos.includes(x))) {
+    log.warn(`[RECHAZADO] el rol ${req.user.rol} no tiene el permiso ${permisos.join(" o ")} -> 403`, { correlationId: req.correlationId });
+    return next(E.forbidden());
+  }
+  log.paso(`[OK] Permiso ${permisos.join(" o ")} confirmado para rol=${req.user.rol}`, { correlationId: req.correlationId });
   next();
 };
 const tienePermiso = (user, permiso) => !!(user && user.permisos && user.permisos.includes(permiso));

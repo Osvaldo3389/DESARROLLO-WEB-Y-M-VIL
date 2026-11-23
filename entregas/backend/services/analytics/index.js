@@ -20,8 +20,8 @@ async function main() {
   const eventos = db.collection("eventos");
   const jwks = createJwks(process.env.AUTH_URL || "http://auth:8086");
   const tokens = [
-    { caller: "gateway", value: await secrets.obtener("gw-analytics-token") },
-    { caller: "orders", value: await secrets.obtener("analytics-ingest-token") },
+    { caller: "gateway", ref: "gw-analytics-token", value: await secrets.obtener("gw-analytics-token") },
+    { caller: "orders", ref: "analytics-ingest-token", value: await secrets.obtener("analytics-ingest-token") },
   ];
   const app = createApp({ jsonLimit: "32kb" });
   app.use(serviceAuth(tokens), userContext(jwks));

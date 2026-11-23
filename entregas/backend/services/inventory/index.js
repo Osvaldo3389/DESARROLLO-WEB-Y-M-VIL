@@ -7,6 +7,7 @@ const { createPool } = require("../../shared/db");
 const { serviceAuth, allowCallers, createJwks, userContext, requirePermiso, tienePermiso } = require("../../shared/auth");
 const { E } = require("../../shared/errors");
 const { isUUID, isInt, isStr, assertObject, requireUUID } = require("../../shared/validate");
+const log = require("../../shared/log");
 
 const CATEGORIAS = ["rolls", "temaki", "sashimi", "combos", "entradas", "bebidas"];
 
@@ -15,9 +16,9 @@ async function main() {
   const pool = await createPool(secrets, "inventory");
   const jwks = createJwks(process.env.AUTH_URL || "http://auth:8086");
   const tokens = [
-    { caller: "gateway", value: await secrets.obtener("gw-inventory-token") },
-    { caller: "orders", value: await secrets.obtener("orders-inventory-token") },
-    { caller: "graphql", value: await secrets.obtener("gql-inventory-read") },
+    { caller: "gateway", ref: "gw-inventory-token", value: await secrets.obtener("gw-inventory-token") },
+    { caller: "orders", ref: "orders-inventory-token", value: await secrets.obtener("orders-inventory-token") },
+    { caller: "graphql", ref: "gql-inventory-read", value: await secrets.obtener("gql-inventory-read") },
   ];
   const app = createApp();
   app.use(serviceAuth(tokens), userContext(jwks));
@@ -42,6 +43,8 @@ async function main() {
     const w = where.length ? ` WHERE ${where.join(" AND ")}` : "";
     const [[{ total }]] = await pool.query(`SELECT COUNT(*) AS total FROM productos p JOIN categorias c ON c.categoria_id = p.categoria_id${w}`, args);
     const [rows] = await pool.query(`${SELECT}${w} ORDER BY c.categoria_id, p.nombre LIMIT ? OFFSET ?`, [...args, size, (page - 1) * size]);
+    log.info(`CARTA: ${rows.length} producto(s) leídos de fk_inventory.productos` + (todos ? " (vista ADMIN: incluye no disponibles)" : " (solo disponibles)") +
+      (categoria ? `, categoría ${categoria}` : ""), { correlationId: req.correlationId });
     res.json({ items: rows.map(todos ? dtoAdmin : dtoPublico), page, total });
   }));
 
@@ -79,6 +82,7 @@ async function main() {
       if (e.code === "ER_DUP_ENTRY") throw E.conflict("Ya existe un producto con ese nombre");
       throw e;
     }
+    log.info(`PRODUCTO CREADO en fk_inventory.productos: "${b.nombre.trim()}" $${b.precio}`, { usuario: req.user.usuario, correlationId: req.correlationId });
     res.status(201).json({ id });
   }));
 
@@ -97,6 +101,8 @@ async function main() {
     }
     if (!r.affectedRows) throw E.notFound("Producto no encontrado");
     const [[p]] = await pool.query(`${SELECT} WHERE p.producto_id = ?`, [id]);
+    log.info(`PRODUCTO ACTUALIZADO en fk_inventory.productos: "${p.nombre}" precio=$${p.precio} disponible=${p.disponible ? "sí" : "no"}`,
+      { usuario: req.user.usuario, correlationId: req.correlationId });
     res.json(dtoAdmin(p));
   }));
 

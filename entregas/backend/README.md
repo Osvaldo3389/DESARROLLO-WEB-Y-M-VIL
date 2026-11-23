@@ -159,6 +159,41 @@ que el correo quedó en la bandeja de prueba y deja el enlace.
 * Correos: `shared/correo.js` usa **Resend** (API HTTP, como ConviData) si existe el secreto `resend-api-key`; si no, el simulador `mail-sandbox`. Lo usan clients (verificación de cuenta), payments (boleta) y auth (usuario y clave temporal del personal).
 * Compatible con **MySQL 8** y **MariaDB 10.4+** (la de XAMPP).
 
+## Demo modular en contenedores (integración de punta a punta por módulo)
+
+Cada semana se muestra **un módulo integrado de punta a punta**, con un contenedor por pieza. El módulo 1 es
+**Login + Productos**:
+
+```
+navegador → fk-frontend (Apache, :8080) → fk-gateway (API Gateway, :8000) → fk-auth (Auth Service) → fk-inventory (backend) → fk-mysql
+```
+
+Requisito: **Docker Desktop** encendido. En Windows basta con doble clic:
+
+| Archivo | Qué hace |
+|---|---|
+| `demo-modulo1.bat` | Construye y levanta los contenedores del módulo y abre http://localhost:8080 |
+| `demo-logs.bat` | Una ventana de log por contenedor: frontend, gateway, auth, backend y lo que los backend hacen en MySQL |
+| `demo-logs-juntos.bat` | Todos los logs en una ventana (cada línea con el nombre de su contenedor) |
+| `demo-intruso.bat` | Un contenedor "intruso" intenta saltarse la seguridad (4 intentos) y todos quedan `[RECHAZADO]` en los logs |
+| `demo-traza.bat` | Pega el `X-Correlation-Id` que muestra el navegador y sigue esa llamada por gateway → auth → backend → BD |
+| `demo-ver-bd.bat` | Muestra la tabla `fk_inventory.productos` dentro del contenedor MySQL |
+| `demo-detener.bat` | Detiene la demo (`demo-detener.bat borrar` además borra la base) |
+
+Qué deja cada contenedor en su log (formato legible, `LOG_FORMAT=pretty` y `LOG_DETALLE=on`):
+
+- **fk-gateway**: `==> PUT /api/v1/products/... recibido desde http://localhost:8080`, `-> Auth Service: validar sesión y permiso`,
+  `<- Auth Service: sesión VÁLIDA ... permiso productos.administrar CONCEDIDO`, `-> enrutando ... a inventory con la credencial 'gw-inventory-token'`.
+- **fk-auth**: `AUTENTICACIÓN [OK] firma RS256 válida ...`, `AUTORIZACIÓN [CONCEDIDA] ... (fk_auth.rol_permisos)` o `[DENEGADA]`; `LOGIN [OK]`.
+- **fk-inventory**: `[OK] Credencial de servicio verificada: llamador=gateway, coincide con el secreto 'gw-inventory-token'`
+  (o `[RECHAZADO] ... no coincide con ninguno de mis secretos`), `BD fk_inventory: MODIFICA UPDATE productos -> 1 fila(s) afectada(s)`.
+- Todas las líneas de una misma llamada llevan el mismo `cid=` (los 8 primeros caracteres del `X-Correlation-Id`).
+
+Cómo se arma: `docker-compose.demo.yml` (perfiles por módulo, `MODULOS=auth,inventory` en el gateway) y
+`demo/frontend/Dockerfile` (la página apunta al gateway con `js/config.js`). Las rutas de módulos no desplegados
+responden `503 MODULO_NO_DESPLEGADO` y el panel oculta sus pestañas. Para los próximos módulos (pedidos, pagos) se agrega
+su servicio con su perfil y su nombre en `MODULOS`.
+
 ## Puesta en marcha con Docker (opcional)
 
 Requisitos: Docker Desktop y Node.js 20+ (solo para generar los secretos). Docker levanta su propio MySQL y MongoDB.

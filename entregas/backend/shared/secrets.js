@@ -3,6 +3,7 @@
 //  - VaultSecretProvider: HashiCorp Vault KV v2 con autenticación AppRole (SECRET_PROVIDER=vault).
 const fs = require("fs");
 const path = require("path");
+const log = require("./log");
 
 class FileSecretProvider {
   constructor(dir) {
@@ -15,6 +16,8 @@ class FileSecretProvider {
     if (!fs.existsSync(file)) throw new Error(`Secreto no disponible: ${ref}`);
     const value = fs.readFileSync(file, "utf8").trim();
     this.cache.set(ref, value);
+    // nunca el valor: solo la referencia y de dónde se leyó
+    log.paso(`Secret Manager: secreto '${ref}' cargado`, { origen: this.dir === "/run/secrets" ? "Docker secret" : "carpeta secrets", ruta: file });
     return value;
   }
   rotar(ref) {
@@ -52,6 +55,7 @@ class VaultSecretProvider {
     const j = await r.json();
     const value = String(j.data.data.value).trim();
     this.cache.set(ref, value);
+    log.paso(`Secret Manager: secreto '${ref}' leído desde Vault`, { ruta: `${this.mount}/${this.prefix}/${ref}` });
     return value;
   }
   rotar(ref) {

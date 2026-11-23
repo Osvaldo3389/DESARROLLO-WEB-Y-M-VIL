@@ -119,7 +119,7 @@ async function main() {
   };
 
   const app = createApp();
-  app.use(serviceAuth([{ caller: "gateway", value: await secrets.obtener("gw-graphql-token") }]));
+  app.use(serviceAuth([{ caller: "gateway", ref: "gw-graphql-token", value: await secrets.obtener("gw-graphql-token") }]));
 
   app.post("/graphql", allowCallers("gateway"), h(async (req, res) => {
     const t = req.headers["x-user-token"];

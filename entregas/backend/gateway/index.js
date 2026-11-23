@@ -20,6 +20,18 @@ const DESTINOS = {
   audit: process.env.AUDIT_URL || "http://audit:8087",
 };
 const FRONTEND = process.env.FRONTEND_URL || "http://frontend:80";
+// Demo modular: solo se publican las rutas de los módulos desplegados (MODULOS=auth,inventory → login + carta).
+// Las rutas de un módulo no desplegado responden 503 MODULO_NO_DESPLEGADO sin intentar conectarse.
+const MODULOS = (process.env.MODULOS || Object.keys(DESTINOS).join(",")).split(",").map((x) => x.trim()).filter(Boolean);
+const desplegado = (t) => MODULOS.includes(t);
+// Frontend en su propio contenedor/origen (p. ej. http://localhost:8080): orígenes autorizados para llamar a la API con cookies
+const CORS_ORIGINS = (process.env.CORS_ORIGINS || "").split(",").map((x) => x.trim()).filter(Boolean);
+// En HTTP local (demo) las cookies van sin "Secure"; con HTTPS (por defecto) siempre Secure
+const COOKIE_SECURE = process.env.COOKIE_SECURE !== "off";
+// Cada ruta con sesión se valida en el Auth Service (POST /introspect): firma, vigencia, cuenta activa y permisos en la BD
+const INTROSPECCION = process.env.INTROSPECCION !== "off";
+// SERVIR_FRONTEND=off: el gateway solo atiende /api (el frontend vive en su propio contenedor)
+const SERVIR_FRONTEND = process.env.SERVIR_FRONTEND !== "off";
 // Modo local: el gateway sirve directamente la carpeta del frontend (sus .php son HTML estático), sin Apache ni PHP
 const FRONTEND_DIR = process.env.FRONTEND_DIR ? require("path").resolve(process.env.FRONTEND_DIR) : null;
 const TIPOS = { ".php": "text/html; charset=utf-8", ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
@@ -104,12 +116,18 @@ async function main() {
   const secrets = createSecretProvider();
   const jwks = createJwks(DESTINOS.auth);
   const tokens = {};
-  for (const s of Object.keys(DESTINOS)) tokens[s] = await secrets.obtener(`gw-${s}-token`);
-  const webhookSecret = await secrets.obtener("servipag-webhook-secret");
-  const claveIp = await secrets.obtener("audit-ip-key");
-  const hashIp = (ip) => crypto.createHmac("sha256", claveIp).update(ip).digest("hex").slice(0, 16);
+  log.info(`API Gateway: módulos desplegados = ${MODULOS.join(", ")}`);
+  // credencial de servicio propia para cada destino (gw-<destino>-token), leída del Secret Manager; nunca se registra el valor
+  for (const s of Object.keys(DESTINOS).filter(desplegado)) tokens[s] = await secrets.obtener(`gw-${s}-token`);
+  const webhookSecret = desplegado("payments") ? await secrets.obtener("servipag-webhook-secret") : null;
+  const claveIp = desplegado("audit") ? await secrets.obtener("audit-ip-key") : null;
+  const hashIp = (ip) => (claveIp ? crypto.createHmac("sha256", claveIp).update(ip).digest("hex").slice(0, 16) : null);
+  const publicadas = ROUTES.filter((r) => desplegado(r.target));
+  log.info(`API Gateway: ${publicadas.length} de ${ROUTES.length} rutas activas (${[...new Set(publicadas.map((r) => r.target))].join(", ")}); ` +
+    `validación de sesión ${INTROSPECCION ? "en el Auth Service (introspección)" : "local con la JWKS"}`);
+  if (CORS_ORIGINS.length) log.info(`API Gateway: frontend autorizado (CORS) = ${CORS_ORIGINS.join(", ")}`);
   let enviando = false;
-  setInterval(async () => {
+  if (desplegado("audit")) setInterval(async () => {
     if (enviando || !bitacora.length) return;
     enviando = true;
     const lote = bitacora.splice(0, 200);
@@ -123,6 +141,27 @@ async function main() {
     } finally { enviando = false; }
   }, Number(process.env.AUDIT_FLUSH_MS || 1000)).unref();
 
+  // Pide al Auth Service que valide la sesión (firma RS256, vigencia, cuenta activa) y el permiso de la ruta (BD fk_auth).
+  async function validarEnAuth(token, ruta, correlationId) {
+    const t0 = Date.now();
+    log.paso(`-> Auth Service: validar sesión y permiso (POST ${DESTINOS.auth}/introspect)`, { ruta: ruta.id, permiso: ruta.permiso || "-", correlationId });
+    let r;
+    try {
+      r = await fetch(`${DESTINOS.auth}/introspect`, { method: "POST", signal: AbortSignal.timeout(2500),
+        headers: { Authorization: `Bearer ${tokens.auth}`, "Content-Type": "application/json", "X-Correlation-Id": correlationId },
+        body: JSON.stringify({ token, permiso: ruta.permiso || null, roles: ruta.roles || null, ruta: ruta.id }) });
+    } catch (e) {
+      log.warn("Auth Service no responde: no se puede validar la sesión", { correlationId });
+      throw Object.assign(new Error("No se pudo validar la sesión"), { status: 503, code: "SERVICE_UNAVAILABLE" });
+    }
+    const j = await r.json().catch(() => null);
+    if (!r.ok || !j) throw Object.assign(new Error("No se pudo validar la sesión"), { status: 503, code: "SERVICE_UNAVAILABLE" });
+    if (j.active) log.paso(`<- Auth Service: sesión VÁLIDA usuario=${j.usuario || "-"} rol=${j.rol}` +
+      (ruta.permiso ? `, permiso ${ruta.permiso} ${j.autorizado ? "CONCEDIDO" : "DENEGADO"}` : ""), { ms: Date.now() - t0, correlationId });
+    else log.paso(`<- Auth Service: sesión NO válida (${j.motivo || "token inválido"})`, { ms: Date.now() - t0, correlationId });
+    return j;
+  }
+
   async function manejarApi(req, res, url, correlationId, cookiesReq) {
     const { ruta, permitidos } = buscarRuta(req.method, url.pathname);
     if (!ruta) {
@@ -130,13 +169,17 @@ async function main() {
       return enviar(res, 404, errorJson("NOT_FOUND", "Ruta no encontrada"));
     }
     req.routeId = ruta.id;
+    if (!desplegado(ruta.target)) {
+      log.warn(`${ruta.id} ${req.method} ${ruta.path}: el módulo '${ruta.target}' no está desplegado en esta demo -> 503`, { correlationId });
+      return enviar(res, 503, errorJson("MODULO_NO_DESPLEGADO", `El módulo ${ruta.target} no está desplegado en esta demo`));
+    }
     const params = {};
     const m = ruta.re.exec(url.pathname);
     ruta.keys.forEach((k, i) => { params[k] = m[i + 1]; });
     const ip = req.socket.remoteAddress || "";
     const t0 = Date.now();
     res.on("finish", () => {
-      if (!debeAuditar(ruta, req.method, res.statusCode)) return;
+      if (!claveIp || !debeAuditar(ruta, req.method, res.statusCode)) return;
       const recurso = params.id || params.pedidoId || params.folio || params.rol || null;
       registrarAuditoria({
         ts: new Date().toISOString(), correlationId, ruta: ruta.id, metodo: req.method, path: ruta.path,
@@ -153,21 +196,40 @@ async function main() {
     } else if (ruta.access === "jwt" || ruta.access === "optional") {
       const at = cookiesReq.fk_at;
       if (at) {
-        try { user = await verifyUserToken(at, jwks); } catch (e) {
-          if (ruta.access === "jwt") return enviar(res, e.status || 401, errorJson(e.code || "UNAUTHORIZED", e.message));
+        try {
+          if (INTROSPECCION) {
+            const v = await validarEnAuth(at, ruta, correlationId);
+            if (!v.active) throw Object.assign(new Error(v.mensaje || "Sesión inválida"), { status: 401, code: v.codigo || "UNAUTHORIZED" });
+            user = { sub: v.sub, rol: v.rol, nombre: v.nombre, usuario: v.usuario || null, permisos: Array.isArray(v.permisos) ? v.permisos : [], cc: !!v.cc, token: at };
+          } else {
+            user = await verifyUserToken(at, jwks);
+          }
+        } catch (e) {
+          if (ruta.access === "jwt") {
+            log.warn(`[RECHAZADO] ${ruta.id} ${req.method} ${url.pathname}: ${e.message} -> ${e.status || 401} (no se enruta)`, { correlationId });
+            return enviar(res, e.status || 401, errorJson(e.code || "UNAUTHORIZED", e.message));
+          }
         }
       }
       if (ruta.access === "jwt") {
-        if (!user) return enviar(res, 401, errorJson("UNAUTHORIZED", "Debes iniciar sesión"));
+        const rechazar = (status, code, msg, motivo) => {
+          log.warn(`[RECHAZADO] ${ruta.id} ${req.method} ${url.pathname}: ${motivo} -> ${status} (no se enruta)`, { correlationId });
+          return enviar(res, status, errorJson(code, msg));
+        };
+        if (!user) return rechazar(401, "UNAUTHORIZED", "Debes iniciar sesión", "la ruta requiere sesión y la solicitud no trae cookie de sesión");
         req.fkUser = user;
         // contraseña temporal: hasta cambiarla solo puede ver su cuenta, cambiar la clave y cerrar sesión
-        if (user.cc && !ruta.cambioClave) return enviar(res, 403, errorJson("PASSWORD_CHANGE_REQUIRED", "Debes cambiar tu contraseña temporal antes de continuar"));
-        // permisos del rol, leídos de la BD (fk_auth.rol_permisos) al iniciar o renovar la sesión
-        if (ruta.permiso && !(user.permisos || []).includes(ruta.permiso)) return enviar(res, 403, errorJson("FORBIDDEN", "No autorizado"));
-        if (ruta.roles && !ruta.roles.includes(user.rol)) return enviar(res, 403, errorJson("FORBIDDEN", "No autorizado"));
+        if (user.cc && !ruta.cambioClave) return rechazar(403, "PASSWORD_CHANGE_REQUIRED", "Debes cambiar tu contraseña temporal antes de continuar", "contraseña temporal pendiente");
+        // permisos del rol, leídos de la BD (fk_auth.rol_permisos) por el Auth Service
+        if (ruta.permiso && !(user.permisos || []).includes(ruta.permiso)) return rechazar(403, "FORBIDDEN", "No autorizado", `el rol ${user.rol} no tiene el permiso ${ruta.permiso}`);
+        if (ruta.roles && !ruta.roles.includes(user.rol)) return rechazar(403, "FORBIDDEN", "No autorizado", `rol ${user.rol} no permitido`);
+        log.paso(`[OK] ${ruta.id} autorizada: usuario=${user.usuario || "-"} rol=${user.rol}${ruta.permiso ? ` permiso=${ruta.permiso}` : ""}`, { correlationId });
       } else if (user && user.cc) {
         user = null; // ruta pública: con clave temporal pendiente se atiende como anónimo
       }
+      if (ruta.access === "optional" && !user) log.paso(`${ruta.id} es pública: se atiende como visitante (sin sesión)`, { correlationId });
+    } else if (ruta.access === "anon" || ruta.access === "session") {
+      log.paso(`${ruta.id} no requiere sesión previa (${ruta.access === "anon" ? "pública" : "usa la cookie de renovación"}): se reenvía al servicio dueño`, { correlationId });
     }
     req.rol = user ? user.rol : "ANONIMO";
     req.fkUser = user;
@@ -190,7 +252,10 @@ async function main() {
     const cacheKey = ruta.cacheSec && !user ? `${ruta.id}:${url.pathname}${url.search}` : null;
     if (cacheKey) {
       const c = cache.get(cacheKey);
-      if (c && c.exp > Date.now()) return enviar(res, c.status, c.body, { "X-Cache": "HIT" });
+      if (c && c.exp > Date.now()) {
+        log.paso(`${ruta.id} respondida desde la caché del gateway (carta pública, ${ruta.cacheSec} s): no se consulta a ${ruta.target}`, { correlationId });
+        return enviar(res, c.status, c.body, { "X-Cache": "HIT", "X-Destino": `${ruta.target} (caché)` });
+      }
     }
 
     // ---- cuerpo ----
@@ -226,14 +291,19 @@ async function main() {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), ruta.timeoutMs || 2500);
     let r;
+    const tDestino = Date.now();
+    log.paso(`-> enrutando ${req.method} ${url.pathname} a ${ruta.target} (${DESTINOS[ruta.target]}${destinoPath}) con la credencial de servicio 'gw-${ruta.target}-token'` +
+      (user ? " + JWT del usuario" : ""), { ruta: ruta.id, correlationId });
     try {
       r = await fetch(`${DESTINOS[ruta.target]}${destinoPath}${url.search}`, { method: req.method, headers, body, signal: ctrl.signal, redirect: "manual" });
     } catch (e) {
+      log.warn(`${ruta.target} no respondió (${e.name === "AbortError" ? "tiempo agotado" : "sin conexión"})`, { correlationId });
       return enviar(res, e.name === "AbortError" ? 504 : 503, errorJson(e.name === "AbortError" ? "GATEWAY_TIMEOUT" : "SERVICE_UNAVAILABLE", "Servicio no disponible"));
     } finally { clearTimeout(timer); }
+    log.paso(`<- ${ruta.target} respondió ${r.status}`, { ms: Date.now() - tDestino, correlationId });
     const data = Buffer.from(await r.arrayBuffer());
     if (r.status >= 400 && data.length < 4096) { try { res.fkMotivo = String(JSON.parse(data).error.code).slice(0, 40); } catch { /* sin código */ } }
-    const out = {};
+    const out = { "X-Destino": ruta.target };
     if (r.headers.get("content-type")) out["Content-Type"] = r.headers.get("content-type");
     if (ruta.idempotency && r.headers.get("idempotent-replayed")) out["Idempotent-Replayed"] = "true";
     if (ruta.descarga && r.status === 200) {
@@ -286,20 +356,60 @@ async function main() {
     fs.createReadStream(archivo).on("error", () => res.destroy()).pipe(res);
   }
 
+  // CORS: solo los orígenes del frontend autorizados (CORS_ORIGINS), con credenciales (cookies de sesión)
+  function aplicarCors(req, res) {
+    const origen = req.headers.origin;
+    if (!origen || !CORS_ORIGINS.includes(origen)) return false;
+    res.setHeader("Access-Control-Allow-Origin", origen);
+    res.setHeader("Access-Control-Allow-Credentials", "true");
+    res.setHeader("Access-Control-Expose-Headers", "X-Correlation-Id, X-Destino, X-Cache, Idempotent-Replayed, Content-Disposition");
+    res.setHeader("Vary", "Origin");
+    return true;
+  }
+
   async function handler(req, res) {
     const t0 = Date.now();
     const correlationId = crypto.randomUUID();
+    const ctx = log.contexto.getStore();
+    if (ctx) ctx.correlationId = correlationId;
     Object.entries(HEADERS_SEGURIDAD).forEach(([k, v]) => res.setHeader(k, v));
     res.setHeader("X-Correlation-Id", correlationId);
-    res.on("finish", () => log.info("req", { route: req.routeId || (req.url.startsWith("/api/") ? "-" : "frontend"), method: req.method,
-      path: req.url.split("?")[0], status: res.statusCode, rol: req.rol, ms: Date.now() - t0, correlationId }));
+    res.setHeader("X-Contenedor", "api-gateway");
+    const pathLog = req.url.split("?")[0];
+    res.on("finish", () => {
+      if (pathLog === "/health") return; // healthchecks de Docker
+      const datos = { route: req.routeId || (req.url.startsWith("/api/") ? "-" : "frontend"), method: req.method, path: pathLog, status: res.statusCode, rol: req.rol, ms: Date.now() - t0, correlationId };
+      if (log.PRETTY) log.info(`<== ${req.method} ${pathLog} -> ${res.statusCode}`, { ruta: datos.route, rol: req.rol, ms: datos.ms, correlationId });
+      else log.info("req", datos);
+    });
     try {
       const url = new URL(req.url, "https://localhost");
       const cookiesReq = leerCookies(req);
+      const conCors = aplicarCors(req, res);
+      if (req.method === "OPTIONS" && conCors) {   // verificación previa (preflight) del navegador
+        req.routeId = "CORS";
+        res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE");
+        res.setHeader("Access-Control-Allow-Headers", "Content-Type, X-CSRF-Token, Idempotency-Key");
+        res.setHeader("Access-Control-Max-Age", "600");
+        log.paso(`CORS: el navegador pregunta si ${req.headers.origin} puede llamar ${req.headers["access-control-request-method"] || ""} ${pathLog} -> permitido`, { correlationId });
+        res.writeHead(204);
+        return res.end();
+      }
+      if (url.pathname.startsWith("/api/")) log.paso(`==> ${req.method} ${url.pathname} recibido desde ${req.headers.origin || "el mismo origen"}`, { correlationId });
       // cookie anti-CSRF (no HttpOnly para que el frontend la copie a la cabecera)
-      if (!cookiesReq.fk_csrf) res.setHeader("Set-Cookie", [`fk_csrf=${crypto.randomBytes(24).toString("base64url")}; Path=/; Secure; SameSite=Strict`]);
+      if (!cookiesReq.fk_csrf) res.setHeader("Set-Cookie", [`fk_csrf=${crypto.randomBytes(24).toString("base64url")}; Path=/; ${COOKIE_SECURE ? "Secure; " : ""}SameSite=Strict`]);
       if (url.pathname === "/health") return enviar(res, 200, { status: "ok" });
+      if (url.pathname === "/api/v1/csrf") { req.routeId = "CSRF"; res.writeHead(204); return res.end(); } // entrega la cookie anti-CSRF
+      if (url.pathname === "/api/v1/modulos" && req.method === "GET") { req.routeId = "MODULOS"; return enviar(res, 200, { modulos: MODULOS }); }
       if (url.pathname.startsWith("/api/")) return await manejarApi(req, res, url, correlationId, cookiesReq);
+      if (!SERVIR_FRONTEND) {
+        if (url.pathname === "/" && ["GET", "HEAD"].includes(req.method)) {
+          req.routeId = "INFO";
+          return enviar(res, 200, { servicio: "Fukusuke API Gateway", modulos: MODULOS, frontend: CORS_ORIGINS,
+            rutas: ROUTES.filter((r) => desplegado(r.target)).map((r) => `${r.id} ${r.method} ${r.path} -> ${r.target}`) });
+        }
+        return enviar(res, 404, errorJson("NOT_FOUND", "El gateway solo atiende /api; la página está en el contenedor frontend"));
+      }
       return await manejarFrontend(req, res, url);
     } catch (e) {
       log.error("error en gateway", { msg: e.message, correlationId });
@@ -307,12 +417,13 @@ async function main() {
     }
   }
 
+  const conContexto = (req, res) => log.contexto.run({}, () => handler(req, res));
   const port = Number(process.env.PORT || 8443);
   const host = process.env.HOST || "0.0.0.0";
   if (process.env.TLS === "off") {
-    http.createServer(handler).listen(port, host, () => log.info("escuchando (HTTP, solo pruebas)", { port }));
+    http.createServer(conContexto).listen(port, host, () => log.info("escuchando (HTTP, solo demo/pruebas locales)", { port }));
   } else {
-    const server = https.createServer({ cert: await secrets.obtener("tls-gateway-cert"), key: await secrets.obtener("tls-gateway-key"), minVersion: "TLSv1.2" }, handler);
+    const server = https.createServer({ cert: await secrets.obtener("tls-gateway-cert"), key: await secrets.obtener("tls-gateway-key"), minVersion: "TLSv1.2" }, conContexto);
     server.headersTimeout = 10000;
     server.requestTimeout = 15000;
     server.listen(port, host, () => log.info("escuchando (HTTPS)", { host, port }));

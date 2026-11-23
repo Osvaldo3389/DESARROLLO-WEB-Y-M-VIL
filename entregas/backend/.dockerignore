@@ -5,3 +5,6 @@ tests
 *.md
 .env
 web
+docs
+demo
+*.bat

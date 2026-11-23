@@ -43,7 +43,7 @@ async function main() {
   const { db } = await conectarMongo(secrets, "audit");
   const eventos = db.collection("eventos");
   const jwks = createJwks(process.env.AUTH_URL || "http://auth:8086");
-  const tokens = [{ caller: "gateway", value: await secrets.obtener("gw-audit-token") }];
+  const tokens = [{ caller: "gateway", ref: "gw-audit-token", value: await secrets.obtener("gw-audit-token") }];
   const app = createApp({ jsonLimit: "256kb" });
   app.use(serviceAuth(tokens), userContext(jwks));
 

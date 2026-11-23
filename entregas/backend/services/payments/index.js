@@ -39,8 +39,8 @@ async function main() {
   const webhookSecret = await secrets.obtener("servipag-webhook-secret");
   const correo = await crearCorreo(secrets, { refSandbox: "mail-api-key-payments" });
   const tokens = [
-    { caller: "gateway", value: await secrets.obtener("gw-payments-token") },
-    { caller: "graphql", value: await secrets.obtener("gql-payments-read") },
+    { caller: "gateway", ref: "gw-payments-token", value: await secrets.obtener("gw-payments-token") },
+    { caller: "graphql", ref: "gql-payments-read", value: await secrets.obtener("gql-payments-read") },
   ];
 
   const obtenerPedido = async (pedidoId, correlationId) => {

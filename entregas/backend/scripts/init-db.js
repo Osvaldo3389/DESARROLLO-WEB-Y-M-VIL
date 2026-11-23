@@ -44,6 +44,8 @@ async function main() {
   await root.query("FLUSH PRIVILEGES");
   await root.end();
   console.log("Bases MySQL listas (un esquema y un usuario por servicio).");
+  // Demo modular sin MongoDB (módulo login + productos): MONGO=off omite analytics y bitácora
+  if (process.env.MONGO === "off") { console.log("MongoDB omitido (MONGO=off): este módulo solo usa MySQL."); return; }
   await require("./init-mongo").inicializar(secrets);
   console.log("Bases MongoDB listas (fk_analytics y fk_auditoria; ábrelas en MongoDB Compass: mongodb://localhost:27017).");
 }

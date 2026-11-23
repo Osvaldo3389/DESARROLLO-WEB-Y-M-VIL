@@ -1,9 +1,12 @@
-// Cliente de la API de Fukusuke (todas las llamadas pasan por el API Gateway, mismo origen).
+// Cliente de la API de Fukusuke: todas las llamadas pasan por el API Gateway (mismo origen, o el contenedor del gateway
+// definido en js/config.js cuando el frontend corre en su propio contenedor).
 // La sesión vive en cookies HttpOnly (el JavaScript no puede leer los tokens).
 // Este archivo solo guarda en sessionStorage el nombre, el usuario y el rol para pintar el menú (los permisos
 // reales los decide el servidor con fk_auth.rol_permisos; ocultar un botón no es control de acceso).
 const Api = (() => {
-    const BASE = "/api/v1";
+    const BASE = (window.FUKUSUKE_API_URL || "") + "/api/v1";
+    // "include" envía las cookies de sesión también cuando el gateway está en otro puerto del mismo host (demo en contenedores)
+    const CRED = window.FUKUSUKE_API_URL ? "include" : "same-origin";
     const CATEGORIAS = { rolls: "Rolls", temaki: "Temaki", sashimi: "Sashimi", combos: "Combos", entradas: "Entradas", bebidas: "Bebidas" };
 
     const leerCookie = (n) => {
@@ -11,18 +14,24 @@ const Api = (() => {
         return m ? m[1] : "";
     };
 
+    // La cookie anti-CSRF la entrega el gateway; si la página viene de otro contenedor, se pide antes del primer envío
+    async function asegurarCsrf() {
+        if (!leerCookie("fk_csrf")) await fetch(BASE + "/csrf", { credentials: CRED });
+    }
+
     async function pedir(method, ruta, body, headers = {}, reintentar = true) {
         const h = { ...headers };
+        if (method !== "GET") await asegurarCsrf();
         if (body !== undefined) h["Content-Type"] = "application/json";
         if (method !== "GET") h["X-CSRF-Token"] = leerCookie("fk_csrf");
         const r = await fetch(BASE + ruta, {
-            method, headers: h, credentials: "same-origin",
+            method, headers: h, credentials: CRED,
             body: body !== undefined ? JSON.stringify(body) : undefined,
         });
         let data = null;
         try { data = await r.json(); } catch (e) { data = null; }
         if (r.status === 401 && reintentar && data && data.error && data.error.code === "TOKEN_EXPIRED") {
-            const rr = await fetch(BASE + "/auth/refresh", { method: "POST", credentials: "same-origin",
+            const rr = await fetch(BASE + "/auth/refresh", { method: "POST", credentials: CRED,
                 headers: { "Content-Type": "application/json", "X-CSRF-Token": leerCookie("fk_csrf") }, body: "{}" });
             if (rr.ok) return pedir(method, ruta, body, headers, false);
             Sesion.limpiar();
@@ -56,9 +65,9 @@ const Api = (() => {
 
     // Descarga un archivo protegido (PDF o Excel) con la sesión actual y lo guarda con su nombre
     async function descargar(ruta, nombre, reintentar = true) {
-        const r = await fetch(BASE + ruta, { credentials: "same-origin" });
+        const r = await fetch(BASE + ruta, { credentials: CRED });
         if (r.status === 401 && reintentar) {
-            const rr = await fetch(BASE + "/auth/refresh", { method: "POST", credentials: "same-origin",
+            const rr = await fetch(BASE + "/auth/refresh", { method: "POST", credentials: CRED,
                 headers: { "Content-Type": "application/json", "X-CSRF-Token": leerCookie("fk_csrf") }, body: "{}" });
             if (rr.ok) return descargar(ruta, nombre, false);
         }
@@ -100,6 +109,8 @@ const Api = (() => {
         const reg = document.getElementById(idRegion);
         let comunas;
         try {
+            const mods = await modulos();
+            if (mods && !mods.includes("orders")) throw new Error("módulo de pedidos no desplegado en esta demo");
             const r = await pedir("GET", "/comunas");
             if (r === null || typeof r !== "object" || r.status !== 200 || !Array.isArray(r.data) || r.data.length === 0) {
                 throw new Error((r && r.message) || "respuesta inesperada");
@@ -123,7 +134,13 @@ const Api = (() => {
         return comunas;
     }
 
-    return { pedir, cargarCarta, graphql, uuid, descargar, llenarSelect, cargarComunas, CATEGORIAS };
+    // Módulos desplegados en el gateway (demo modular). Si no responde, se asume el sistema completo.
+    async function modulos() {
+        try { const r = await fetch(BASE + "/modulos", { credentials: CRED }); if (r.ok) return (await r.json()).modulos; } catch (e) { /* completo */ }
+        return null;
+    }
+
+    return { pedir, cargarCarta, graphql, uuid, descargar, llenarSelect, cargarComunas, modulos, CATEGORIAS };
 })();
 
 const Sesion = {

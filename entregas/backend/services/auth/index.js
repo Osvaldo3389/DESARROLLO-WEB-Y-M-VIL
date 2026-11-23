@@ -29,9 +29,10 @@ async function main() {
   const publicJwk = crypto.createPublicKey(privateKey).export({ format: "jwk" });
   const kid = sha256(JSON.stringify(publicJwk)).slice(0, 16);
   const tokens = [
-    { caller: "gateway", value: await secrets.obtener("gw-auth-token") },
-    { caller: "clients", value: await secrets.obtener("clients-auth-token") },
+    { caller: "gateway", ref: "gw-auth-token", value: await secrets.obtener("gw-auth-token") },
+    { caller: "clients", ref: "clients-auth-token", value: await secrets.obtener("clients-auth-token") },
   ];
+  log.info(`Auth Service: clave de firma RS256 cargada (kid ${kid}); solo la clave pública se publica en /.well-known/jwks.json`);
 
   const HASH_FICTICIO = bcrypt.hashSync(crypto.randomUUID(), BCRYPT_COSTO);
   const app = createApp();
@@ -44,8 +45,10 @@ async function main() {
   const jwksLocal = { getKey: async (k) => { if (k !== kid) throw E.unauthorized("Token con clave desconocida"); return publicKey; } };
   app.use(serviceAuth(tokens), userContext(jwksLocal));
 
+  // COOKIE_SECURE=off solo en la demo local por HTTP (http://localhost); con HTTPS siempre Secure
+  const SECURE = process.env.COOKIE_SECURE === "off" ? "" : " Secure;";
   const cookie = (name, value, maxAge, pathAttr) =>
-    `${name}=${value}; Path=${pathAttr}; Max-Age=${maxAge}; HttpOnly; Secure; SameSite=Strict`;
+    `${name}=${value}; Path=${pathAttr}; Max-Age=${maxAge}; HttpOnly;${SECURE} SameSite=Strict`;
 
   // Permisos del rol guardados en la BD (fk_auth.rol_permisos). Van en el JWT: el gateway autoriza cada ruta con ellos.
   async function permisosDe(conn, rol) {
@@ -90,6 +93,42 @@ async function main() {
     return m ? m[1] : null;
   };
 
+  // Introspección (solo el gateway): ¿esta sesión es válida y puede usar esta ruta? Antes de enrutar cualquier llamada con
+  // sesión, el gateway pregunta aquí. Se verifica la firma RS256 con la clave propia, emisor, audiencia y vencimiento, que la
+  // cuenta siga ACTIVA en la BD y los permisos ACTUALES del rol (fk_auth.rol_permisos), así un permiso quitado rige al tiro.
+  app.post("/introspect", allowCallers("gateway"), h(async (req, res) => {
+    assertObject(req.body);
+    const token = typeof req.body.token === "string" ? req.body.token : "";
+    const permiso = req.body.permiso ? String(req.body.permiso) : null;
+    const ruta = req.body.ruta ? String(req.body.ruta).slice(0, 10) : "-";
+    const cid = req.correlationId;
+    log.paso(`Validación pedida por el gateway para ${ruta}${permiso ? ` (permiso ${permiso})` : ""}`, { correlationId: cid });
+    const noValida = (motivo, codigo = "UNAUTHORIZED", mensaje = "Sesión inválida") => {
+      log.warn(`AUTENTICACIÓN [RECHAZADA] ${motivo}`, { ruta, correlationId: cid });
+      return res.json({ active: false, motivo, codigo, mensaje });
+    };
+    let p;
+    try {
+      p = jwt.verify(token, publicKey, { algorithms: ["RS256"], issuer: ISSUER, audience: AUDIENCE });
+    } catch (err) {
+      if (err.name === "TokenExpiredError") return noValida("token vencido", "TOKEN_EXPIRED", "Sesión expirada");
+      return noValida("firma o formato del token inválido");
+    }
+    const minutos = Math.max(0, Math.round((p.exp * 1000 - Date.now()) / 60000));
+    log.paso(`AUTENTICACIÓN [OK] firma RS256 válida (kid ${kid}), emisor ${ISSUER}, vence en ${minutos} min`, { correlationId: cid });
+    const [[c]] = await pool.query("SELECT cuenta_id, usuario, nombre, rol, estado, debe_cambiar_clave FROM cuentas WHERE cuenta_id = ?", [p.sub]);
+    if (!c || c.estado !== "ACTIVA") return noValida("la cuenta ya no está activa en la BD");
+    const permisos = await permisosDe(pool, c.rol);
+    const autorizado = (!permiso || permisos.includes(permiso)) && (!Array.isArray(req.body.roles) || req.body.roles.includes(c.rol));
+    if (permiso) {
+      if (autorizado) log.info(`AUTORIZACIÓN [CONCEDIDA] usuario=${c.usuario || "-"} rol=${c.rol} tiene el permiso ${permiso} (fk_auth.rol_permisos)`, { ruta, correlationId: cid });
+      else log.warn(`AUTORIZACIÓN [DENEGADA] usuario=${c.usuario || "-"} rol=${c.rol} NO tiene el permiso ${permiso}`, { ruta, correlationId: cid });
+    } else {
+      log.info(`AUTENTICACIÓN [OK] sesión válida usuario=${c.usuario || "-"} rol=${c.rol} (ruta sin permiso especial)`, { ruta, correlationId: cid });
+    }
+    res.json({ active: true, sub: c.cuenta_id, usuario: c.usuario, nombre: c.nombre, rol: c.rol, permisos, cc: c.debe_cambiar_clave ? 1 : 0, autorizado });
+  }));
+
   // R05 — S05 iniciar sesión con nombre de usuario o correo (campo "usuario"; "email" se acepta por compatibilidad)
   app.post("/login", allowCallers("gateway"), h(async (req, res) => {
     assertObject(req.body);
@@ -109,8 +148,10 @@ async function main() {
           [intentos >= MAX_INTENTOS ? 0 : intentos, intentos, MAX_INTENTOS, BLOQUEO_MIN, c.cuenta_id]);
         if (intentos >= MAX_INTENTOS) throw E.tooMany("Cuenta bloqueada temporalmente. Intenta más tarde.");
       }
+      log.warn("LOGIN [RECHAZADO] credenciales inválidas (no se registra qué se escribió)", { correlationId: req.correlationId });
       throw E.unauthorized("Credenciales inválidas");
     }
+    log.paso(`LOGIN: contraseña verificada con bcrypt contra el hash guardado en fk_auth.cuentas (usuario=${c.usuario || "-"})`, { correlationId: req.correlationId });
     if (!c.email_verificado) throw E.forbidden("Debes confirmar tu correo antes de ingresar");
     if (c.estado !== "ACTIVA") throw E.forbidden("Cuenta no habilitada");
     const rt = await tx(pool, async (conn) => {
@@ -121,6 +162,7 @@ async function main() {
       return emitirRefresh(conn, c.cuenta_id, crypto.randomUUID());
     });
     setSesion(res, await emitirAccess(pool, c), rt);
+    log.info(`LOGIN [OK] usuario=${c.usuario || "-"} rol=${c.rol}: sesión emitida (JWT RS256 de 15 min + renovación de 7 días en cookies HttpOnly)`, { correlationId: req.correlationId });
     res.json(sesionDTO(c));
   }));
 
