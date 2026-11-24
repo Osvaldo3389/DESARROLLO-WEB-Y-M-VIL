@@ -1,10 +1,12 @@
 # Fukusuke Sushi-Delivery — DEMO MODULAR EN CONTENEDORES (integración de punta a punta por módulo)
 #
 #   Módulo 1 · LOGIN + PRODUCTOS:  frontend → api-gateway → auth-service → inventory (backend) → MySQL
-#     demo-modulo1.bat      (equivale a: docker compose -f docker-compose.demo.yml --profile productos up -d --build)
+#     + creación de cuentas: clients (registro de clientes) y el correo de prueba (mail-sandbox) para activarlas
+#     demo-modulo1.bat      (equivale a: docker compose -f docker-compose.demo.yml --profile productos --profile cuentas up -d --build)
 #
 #   Página (contenedor frontend):      http://localhost:8080
-#   API Gateway (contenedor gateway):  http://localhost:8000      (los demás contenedores no publican puertos)
+#   API Gateway (contenedor gateway):  http://localhost:8000
+#   Bandeja de correo de prueba:       http://localhost:8025      (los demás contenedores no publican puertos)
 #
 # Los secretos salen de la carpeta ./secrets (npm run secrets) y cada contenedor recibe SOLO los suyos en /run/secrets.
 # Logs legibles paso a paso (LOG_FORMAT=pretty, LOG_DETALLE=on): docker logs -f fk-gateway | fk-auth | fk-inventory | fk-frontend
@@ -64,7 +66,7 @@ services:
     secrets: [auth-jwt-private-key, gw-auth-token, clients-auth-token, mail-api-key-auth, db-auth]
     depends_on:
       db-init: { condition: service_completed_successfully }
-    networks: [backend, data]
+    networks: [backend, data, proveedores]
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8086/health || exit 1"]
       interval: 5s
@@ -92,6 +94,45 @@ services:
       interval: 5s
       retries: 30
 
+  # ---------------- Backend de cuentas de clientes (registro y activación por correo) ----------------
+  clients:
+    <<: *node
+    container_name: fk-clients
+    profiles: [cuentas]
+    command: ["node", "services/clients/index.js"]
+    environment:
+      SERVICE_NAME: clients
+      PORT: "8083"
+      DB_HOST: mysql
+      AUTH_URL: http://auth:8086
+      MAIL_URL: http://mail-sandbox:8025
+      PUBLIC_URL: http://localhost:8080
+      COBERTURA_COMUNAS: Maipú
+      LOG_FORMAT: pretty
+      LOG_DETALLE: "on"
+    secrets: [gw-clients-token, orders-clients-token, payments-clients-token, clients-auth-token, mail-api-key-clients, rut-encryption-key, db-clients]
+    depends_on:
+      db-init: { condition: service_completed_successfully }
+    networks: [backend, data, proveedores]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8083/health || exit 1"]
+      interval: 5s
+      retries: 30
+
+  # Proveedor de correo de PRUEBA: recibe los correos (activar cuenta, cuentas del personal) y los muestra en http://localhost:8025
+  mail-sandbox:
+    <<: *node
+    container_name: fk-correo
+    profiles: [cuentas]
+    command: ["node", "sandbox/mail/index.js"]
+    environment:
+      SERVICE_NAME: correo-prueba
+      PORT: "8025"
+      LOG_FORMAT: pretty
+    secrets: [mail-api-key-clients, mail-api-key-payments, mail-api-key-auth]
+    ports: ["8025:8025"]
+    networks: [proveedores]
+
   # ---------------- API Gateway ----------------
   gateway:
     <<: *node
@@ -102,14 +143,15 @@ services:
       PORT: "8000"
       TLS: "off"                     # demo local por HTTP (como el gateway de ejemplo del curso); el despliegue completo usa HTTPS
       SERVIR_FRONTEND: "off"         # la página la sirve el contenedor frontend
-      MODULOS: ${MODULOS:-auth,inventory}
+      MODULOS: ${MODULOS:-auth,inventory,clients}
       CORS_ORIGINS: http://localhost:8080,http://127.0.0.1:8080
       COOKIE_SECURE: "off"
       AUTH_URL: http://auth:8086
       INVENTORY_URL: http://inventory:8081
+      CLIENTS_URL: http://clients:8083
       LOG_FORMAT: pretty
       LOG_DETALLE: "on"
-    secrets: [gw-auth-token, gw-inventory-token]
+    secrets: [gw-auth-token, gw-inventory-token, gw-clients-token]
     ports: ["8000:8000"]
     depends_on:
       auth: { condition: service_healthy }
@@ -158,6 +200,7 @@ networks:
   edge: {}                       # lo único accesible desde el navegador: frontend (8080) y gateway (8000)
   backend: { internal: true }    # gateway ↔ auth ↔ backends: sin acceso desde fuera
   data: { internal: true }       # servicios ↔ MySQL: cada uno con su propio usuario y esquema
+  proveedores: {}                # servicios ↔ proveedor de correo (de prueba)
 
 volumes:
   demo-mysql-data: {}
@@ -174,6 +217,11 @@ secrets:   # generados con: npm run secrets (carpeta ./secrets, ignorada por git
   gql-inventory-read: { file: ./secrets/gql-inventory-read }
   gw-auth-token: { file: ./secrets/gw-auth-token }
   gw-inventory-token: { file: ./secrets/gw-inventory-token }
+  gw-clients-token: { file: ./secrets/gw-clients-token }
+  orders-clients-token: { file: ./secrets/orders-clients-token }
+  payments-clients-token: { file: ./secrets/payments-clients-token }
+  mail-api-key-clients: { file: ./secrets/mail-api-key-clients }
+  mail-api-key-payments: { file: ./secrets/mail-api-key-payments }
   mail-api-key-auth: { file: ./secrets/mail-api-key-auth }
   orders-inventory-token: { file: ./secrets/orders-inventory-token }
   rut-encryption-key: { file: ./secrets/rut-encryption-key }

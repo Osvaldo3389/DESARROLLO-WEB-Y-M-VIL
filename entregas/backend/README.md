@@ -162,10 +162,11 @@ que el correo quedó en la bandeja de prueba y deja el enlace.
 ## Demo modular en contenedores (integración de punta a punta por módulo)
 
 Cada semana se muestra **un módulo integrado de punta a punta**, con un contenedor por pieza. El módulo 1 es
-**Login + Productos**:
+**Login + Productos** (con creación de cuentas):
 
 ```
 navegador → fk-frontend (Apache, :8080) → fk-gateway (API Gateway, :8000) → fk-auth (Auth Service) → fk-inventory (backend) → fk-mysql
+                                                                         └→ fk-clients (registro de clientes) → fk-correo (correo de prueba, :8025)
 ```
 
 Requisito: **Docker Desktop** encendido. En Windows basta con doble clic:
@@ -173,6 +174,7 @@ Requisito: **Docker Desktop** encendido. En Windows basta con doble clic:
 | Archivo | Qué hace |
 |---|---|
 | `demo-modulo1.bat` | Construye y levanta los contenedores del módulo y abre http://localhost:8080 |
+| `demo-cuentas.bat` | Muestra los usuarios de la demo (admin, dueno, despacho, cliente) y sus contraseñas iniciales, y cómo crear cuentas nuevas |
 | `demo-logs.bat` | Una ventana de log por contenedor: frontend, gateway, auth, backend y lo que los backend hacen en MySQL |
 | `demo-logs-juntos.bat` | Todos los logs en una ventana (cada línea con el nombre de su contenedor) |
 | `demo-intruso.bat` | Un contenedor "intruso" intenta saltarse la seguridad (4 intentos) y todos quedan `[RECHAZADO]` en los logs |

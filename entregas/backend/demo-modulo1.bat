@@ -29,8 +29,8 @@ if not exist "secrets\gw-auth-token" (
 )
 echo Construyendo y levantando los contenedores (la primera vez descarga imagenes: puede tardar varios minutos)...
 echo.
-set MODULOS=auth,inventory
-docker compose -f docker-compose.demo.yml --profile productos up -d --build
+set MODULOS=auth,inventory,clients
+docker compose -f docker-compose.demo.yml --profile productos --profile cuentas up -d --build
 if errorlevel 1 (
   echo.
   echo [X] No se pudieron levantar los contenedores. Revisa el mensaje de arriba.
@@ -55,9 +55,9 @@ echo ================================================================
 echo   LISTO
 echo   Pagina (contenedor frontend):   http://localhost:8080
 echo   API Gateway (contenedor):       http://localhost:8000
+echo   Correos de prueba (activar cuentas): http://localhost:8025
 echo.
-echo   Entra con el usuario  admin  y la contrasena de CUENTAS.txt
-echo   (es la misma de tu modo local: sale de secrets\seed-admin-password)
+echo   Usuarios: admin, dueno, despacho y cliente. Contrasenas: demo-cuentas.bat
 echo.
 echo   Logs por contenedor:  demo-logs.bat   (una ventana por contenedor)
 echo   Prueba de rechazos:   demo-intruso.bat
