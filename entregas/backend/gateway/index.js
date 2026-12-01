@@ -7,6 +7,7 @@ const http = require("http");
 const { createSecretProvider } = require("../shared/secrets");
 const { createJwks, verifyUserToken, safeEqual } = require("../shared/auth");
 const log = require("../shared/log");
+const { grpc, cargarContrato } = require("../shared/grpc");
 const ROUTES = require("./routes");
 
 const DESTINOS = {
@@ -32,6 +33,8 @@ const COOKIE_SECURE = process.env.COOKIE_SECURE !== "off";
 const INTROSPECCION = process.env.INTROSPECCION !== "off";
 // SERVIR_FRONTEND=off: el gateway solo atiende /api (el frontend vive en su propio contenedor)
 const SERVIR_FRONTEND = process.env.SERVIR_FRONTEND !== "off";
+// Dirección gRPC del servicio orders (proto/orders.proto). Solo se usa en la ruta R42 (cola de cocina en vivo).
+const ORDERS_GRPC = process.env.ORDERS_GRPC || "orders:50051";
 // Modo local: el gateway sirve directamente la carpeta del frontend (sus .php son HTML estático), sin Apache ni PHP
 const FRONTEND_DIR = process.env.FRONTEND_DIR ? require("path").resolve(process.env.FRONTEND_DIR) : null;
 const TIPOS = { ".php": "text/html; charset=utf-8", ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
@@ -162,6 +165,47 @@ async function main() {
     return j;
   }
 
+  // Cliente gRPC del servicio orders (se crea al primer uso)
+  let clienteCocina = null;
+  const cocina = () => {
+    if (!clienteCocina) { const { KitchenOrders } = cargarContrato(); clienteCocina = new KitchenOrders(ORDERS_GRPC, grpc.credentials.createInsecure()); }
+    return clienteCocina;
+  };
+  // R42: abre StreamKitchenOrders en orders y reenvía cada evento al navegador como Server-Sent Events (text/event-stream)
+  function cocinaEnVivo(req, res, user, ruta, correlationId) {
+    const md = new grpc.Metadata();
+    md.set("authorization", `Bearer ${tokens.orders}`);
+    md.set("x-user-token", user.token);
+    md.set("x-correlation-id", correlationId);
+    log.paso(`-> gRPC KitchenOrders/StreamKitchenOrders a orders (${ORDERS_GRPC}) con la credencial de servicio 'gw-orders-token' + JWT del usuario; ` +
+      "cada evento se reenvía al navegador (SSE)", { ruta: ruta.id, correlationId });
+    const call = cocina().StreamKitchenOrders({ incluir_cola_actual: true }, md);
+    res.writeHead(200, { "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-store", "X-Accel-Buffering": "no", "X-Destino": "orders (gRPC)" });
+    res.write("retry: 3000\n\n");
+    let eventos = 0;
+    call.on("data", (ev) => {
+      eventos += 1;
+      if (ev.tipo !== "SNAPSHOT") log.paso(`<- gRPC ${ev.tipo} pedido ${ev.pedido.pedido_id.slice(0, 8)} (${ev.pedido.estado}) -> reenviado al navegador`, { correlationId });
+      res.write(`event: pedido\ndata: ${JSON.stringify(ev)}\n\n`);
+    });
+    call.on("error", (e) => {
+      if (e.code !== grpc.status.CANCELLED) {
+        log.warn(`<- gRPC StreamKitchenOrders terminó: ${grpc.status[e.code] || e.code} (${e.details})`, { correlationId });
+        res.write(`event: fallo\ndata: ${JSON.stringify({ codigo: grpc.status[e.code] || String(e.code), mensaje: e.details })}\n\n`);
+      }
+      res.end();
+    });
+    call.on("end", () => res.end());
+    const ping = setInterval(() => res.write(": ping\n\n"), 20000);
+    const tope = setTimeout(() => { call.cancel(); res.end(); }, 10 * 60 * 1000); // el navegador se reconecta (y renueva la sesión)
+    res.on("close", () => {
+      clearInterval(ping);
+      clearTimeout(tope);
+      call.cancel();
+      log.paso(`gRPC StreamKitchenOrders cerrado: ${eventos} evento(s) reenviados al navegador`, { correlationId });
+    });
+  }
+
   async function manejarApi(req, res, url, correlationId, cookiesReq) {
     const { ruta, permitidos } = buscarRuta(req.method, url.pathname);
     if (!ruta) {
@@ -247,6 +291,7 @@ async function main() {
       if (!h || !cookiesReq.fk_csrf || !safeEqual(String(h), cookiesReq.fk_csrf)) return enviar(res, 403, errorJson("CSRF", "Token anti-CSRF inválido"));
     }
     if (ruta.idempotency && !req.headers["idempotency-key"]) return enviar(res, 400, errorJson("BAD_REQUEST", "Falta Idempotency-Key"));
+    if (ruta.sse) return cocinaEnVivo(req, res, user, ruta, correlationId);
 
     // ---- caché de carta (solo anónimo) ----
     const cacheKey = ruta.cacheSec && !user ? `${ruta.id}:${url.pathname}${url.search}` : null;

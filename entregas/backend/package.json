@@ -24,6 +24,8 @@
     "correo": "node scripts/correo.js"
   },
   "dependencies": {
+    "@grpc/grpc-js": "1.14.7",
+    "@grpc/proto-loader": "0.8.1",
     "bcryptjs": "2.4.3",
     "dataloader": "2.2.3",
     "exceljs": "4.4.0",

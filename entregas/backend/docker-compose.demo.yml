@@ -4,6 +4,9 @@
 #     + creación de cuentas: clients (registro de clientes) y el correo de prueba (mail-sandbox) para activarlas
 #     demo-modulo1.bat      (equivale a: docker compose -f docker-compose.demo.yml --profile productos --profile cuentas up -d --build)
 #
+#   Módulo 2 · PEDIDOS + PAGO + DESPACHO EN VIVO (gRPC): + orders (servidor gRPC KitchenOrders), payments, graphql y el
+#     simulador de Servipag.   demo-modulo2.bat  (--profile productos --profile cuentas --profile pedidos)
+#
 #   Página (contenedor frontend):      http://localhost:8080
 #   API Gateway (contenedor gateway):  http://localhost:8000
 #   Bandeja de correo de prueba:       http://localhost:8025      (los demás contenedores no publican puertos)
@@ -133,6 +136,96 @@ services:
     ports: ["8025:8025"]
     networks: [proveedores]
 
+  # ---------------- Módulo 2: pedidos, pagos y despacho en vivo (gRPC) ----------------
+  orders:
+    <<: *node
+    container_name: fk-orders
+    profiles: [pedidos]
+    command: ["node", "services/orders/index.js"]
+    environment:
+      SERVICE_NAME: orders
+      PORT: "8082"
+      GRPC_PORT: "50051"             # servidor gRPC KitchenOrders (proto/orders.proto), solo red interna
+      DB_HOST: mysql
+      AUTH_URL: http://auth:8086
+      INVENTORY_URL: http://inventory:8081
+      CLIENTS_URL: http://clients:8083
+      ANALYTICS_URL: "off"           # sin analytics en la demo: los eventos de venta quedan en el outbox
+      COBERTURA_COMUNAS: Maipú
+      LOG_FORMAT: pretty
+      LOG_DETALLE: "on"
+    secrets: [gw-orders-token, payments-orders-token, gql-orders-read, orders-inventory-token, orders-clients-token, analytics-ingest-token, db-orders]
+    depends_on:
+      db-init: { condition: service_completed_successfully }
+    networks: [backend, data]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8082/health || exit 1"]
+      interval: 5s
+      retries: 30
+
+  payments:
+    <<: *node
+    container_name: fk-payments
+    profiles: [pedidos]
+    command: ["node", "services/payments/index.js"]
+    environment:
+      SERVICE_NAME: payments
+      PORT: "8084"
+      DB_HOST: mysql
+      AUTH_URL: http://auth:8086
+      ORDERS_URL: http://orders:8082
+      CLIENTS_URL: http://clients:8083
+      SERVIPAG_URL: http://servipag-sandbox:8090
+      MAIL_URL: http://mail-sandbox:8025
+      PUBLIC_URL: http://localhost:8080
+      LOG_FORMAT: pretty
+      LOG_DETALLE: "on"
+    secrets: [gw-payments-token, gql-payments-read, payments-orders-token, payments-clients-token, servipag-api-key, servipag-webhook-secret, mail-api-key-payments, db-payments]
+    depends_on:
+      db-init: { condition: service_completed_successfully }
+    networks: [backend, data, proveedores]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8084/health || exit 1"]
+      interval: 5s
+      retries: 30
+
+  graphql:
+    <<: *node
+    container_name: fk-graphql
+    profiles: [pedidos]
+    command: ["node", "graphql-gateway/index.js"]
+    environment:
+      SERVICE_NAME: graphql
+      PORT: "4000"
+      AUTH_URL: http://auth:8086
+      ORDERS_URL: http://orders:8082
+      INVENTORY_URL: http://inventory:8081
+      PAYMENTS_URL: http://payments:8084
+      LOG_FORMAT: pretty
+      LOG_DETALLE: "on"
+    secrets: [gw-graphql-token, gql-orders-read, gql-inventory-read, gql-payments-read]
+    networks: [backend]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:4000/health || exit 1"]
+      interval: 5s
+      retries: 30
+
+  # Simulador del proveedor de pagos Servipag: página de pago en http://localhost:8090 y aviso firmado al gateway
+  servipag-sandbox:
+    <<: *node
+    container_name: fk-servipag
+    profiles: [pedidos]
+    command: ["node", "sandbox/servipag/index.js"]
+    environment:
+      SERVICE_NAME: servipag-sandbox
+      PORT: "8090"
+      WEBHOOK_URL: http://gateway:8000/api/v1/payments/webhooks/servipag
+      SERVIPAG_PUBLIC_URL: http://localhost:8090
+      LOG_FORMAT: pretty
+    secrets: [servipag-api-key, servipag-webhook-secret, tls-ca-cert]
+    ports: ["8090:8090"]
+    networks: [proveedores]
+
   # ---------------- API Gateway ----------------
   gateway:
     <<: *node
@@ -149,13 +242,17 @@ services:
       AUTH_URL: http://auth:8086
       INVENTORY_URL: http://inventory:8081
       CLIENTS_URL: http://clients:8083
+      ORDERS_URL: http://orders:8082
+      ORDERS_GRPC: orders:50051      # cliente gRPC de KitchenOrders (cola de cocina en vivo, ruta R42)
+      PAYMENTS_URL: http://payments:8084
+      GRAPHQL_URL: http://graphql:4000
       LOG_FORMAT: pretty
       LOG_DETALLE: "on"
-    secrets: [gw-auth-token, gw-inventory-token, gw-clients-token]
+    secrets: [gw-auth-token, gw-inventory-token, gw-clients-token, gw-orders-token, gw-payments-token, gw-graphql-token, servipag-webhook-secret]
     ports: ["8000:8000"]
     depends_on:
       auth: { condition: service_healthy }
-    networks: [edge, backend]
+    networks: [edge, backend, proveedores]
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8000/health || exit 1"]
       interval: 5s
@@ -184,6 +281,19 @@ services:
       GATEWAY_URL: http://gateway:8000
       INVENTORY_URL: http://inventory:8081
     networks: [backend]
+
+  # demo-grpc.bat → prueba de punta a punta del módulo 2 con gRPC (pedido, pago en Servipag, cola en vivo, despacho)
+  prueba-grpc:
+    image: fukusuke/backend:demo
+    profiles: [pruebas]
+    command: ["node", "scripts/demo-grpc.js"]
+    environment:
+      GATEWAY_URL: http://gateway:8000
+      ORDERS_GRPC: orders:50051
+      SERVIPAG_URL: http://servipag-sandbox:8090
+      SECRETS_DIR: /run/secrets
+    secrets: [seed-despacho-password, seed-cliente-base-password]
+    networks: [backend, proveedores]
 
   # ---------------- Observabilidad (opcional) ----------------
   # Visor web de los logs de todos los contenedores: http://localhost:9999   (demo-observabilidad.bat)
@@ -218,6 +328,16 @@ secrets:   # generados con: npm run secrets (carpeta ./secrets, ignorada por git
   gw-auth-token: { file: ./secrets/gw-auth-token }
   gw-inventory-token: { file: ./secrets/gw-inventory-token }
   gw-clients-token: { file: ./secrets/gw-clients-token }
+  gw-orders-token: { file: ./secrets/gw-orders-token }
+  gw-payments-token: { file: ./secrets/gw-payments-token }
+  gw-graphql-token: { file: ./secrets/gw-graphql-token }
+  payments-orders-token: { file: ./secrets/payments-orders-token }
+  gql-orders-read: { file: ./secrets/gql-orders-read }
+  gql-payments-read: { file: ./secrets/gql-payments-read }
+  analytics-ingest-token: { file: ./secrets/analytics-ingest-token }
+  servipag-api-key: { file: ./secrets/servipag-api-key }
+  servipag-webhook-secret: { file: ./secrets/servipag-webhook-secret }
+  tls-ca-cert: { file: ./secrets/tls-ca-cert }
   orders-clients-token: { file: ./secrets/orders-clients-token }
   payments-clients-token: { file: ./secrets/payments-clients-token }
   mail-api-key-clients: { file: ./secrets/mail-api-key-clients }

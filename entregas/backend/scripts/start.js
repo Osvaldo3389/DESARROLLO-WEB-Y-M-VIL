@@ -58,6 +58,7 @@ function entorno() {
     MONGO_HOST: process.env.MONGO_HOST || "127.0.0.1",
     MONGO_PORT: process.env.MONGO_PORT || "27017",
     MAIL_URL: url("mail-sandbox"), SERVIPAG_URL: url("servipag-sandbox"),
+    ORDERS_GRPC: `127.0.0.1:${process.env.GRPC_PORT || 50051}`, // gRPC de orders (proto/orders.proto), solo local
     // la página v1.1 conectada a la API vive en ./web (repositorio: entregas/backend/web);
     // ../frontend es el frontend de la Evaluación 1 tal como se entregó (funciona solo, sin backend)
     FRONTEND_DIR: process.env.FRONTEND_DIR || [path.join(RAIZ, "web"), path.join(RAIZ, "..", "frontend")]

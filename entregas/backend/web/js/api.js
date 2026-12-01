@@ -140,7 +140,11 @@ const Api = (() => {
         return null;
     }
 
-    return { pedir, cargarCarta, graphql, uuid, descargar, llenarSelect, cargarComunas, modulos, CATEGORIAS };
+    // URL completa de una ruta de la API (para EventSource) y si se envían las cookies a otro origen
+    const url = (ruta) => BASE + ruta;
+    const conCookies = CRED === "include";
+
+    return { pedir, cargarCarta, graphql, uuid, descargar, llenarSelect, cargarComunas, modulos, url, conCookies, CATEGORIAS };
 })();
 
 const Sesion = {

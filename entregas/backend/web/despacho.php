@@ -38,7 +38,7 @@
         <div class="container">
             <div class="seccion-titulo">
                 <h2>Panel de despacho</h2>
-                <p>Pedidos pagados en orden de llegada (RF13). Se actualiza cada 10 segundos.</p>
+                <p>Pedidos pagados en orden de llegada (RF13). <span id="estado-vivo" class="small text-muted">Conectando…</span></p>
             </div>
             <div id="aviso-despacho" class="alerta-radio mb-3 d-none"></div>
             <div id="cola-despacho"></div>
@@ -56,7 +56,8 @@
     <script src="js/api.js"></script>
     <script src="js/carrito.js"></script>
     <script>
-        // P10: cola vía GraphQL G02 (orders + inventory) y cambios de estado vía S18.
+        // P10: cola EN VIVO por gRPC (orders → StreamKitchenOrders → API Gateway → Server-Sent Events) y cambios de
+        // estado vía S18. Si el stream no está disponible, se usa la consulta GraphQL G02 cada 10 segundos.
         const ETIQUETA = { PAGADO: "Pagado · por preparar", EN_PREPARACION: "En preparación", EN_CAMINO: "En camino" };
         const aviso = document.getElementById("aviso-despacho");
         let cola = [];
@@ -65,6 +66,54 @@
             aviso.classList.remove("d-none");
             aviso.classList.toggle("alerta-error", !!error);
             aviso.textContent = t;
+        }
+
+        const vivo = document.getElementById("estado-vivo");
+        const nombreItem = (i) => i.nombre || (i.producto && i.producto.nombre) || "Producto";
+        let fuente = null, enVivo = false, fallos = 0, sondeo = null;
+
+        // Pedido del contrato gRPC (snake_case) a la forma que usa la página
+        const dePedidoGrpc = (p) => ({ pedidoId: p.pedido_id, estado: p.estado, pagadoEn: p.pagado_en, calle: p.calle, numero: p.numero,
+            comuna: p.comuna, items: (p.items || []).map(i => ({ productoId: i.producto_id, nombre: i.nombre, cantidad: i.cantidad })) });
+
+        function aplicarEvento(ev) {
+            const p = dePedidoGrpc(ev.pedido);
+            cola = cola.filter(x => x.pedidoId !== p.pedidoId);
+            if (ev.tipo !== "SALE_DE_COLA") cola.push(p);
+            cola.sort((a, b) => String(a.pagadoEn).localeCompare(String(b.pagadoEn)));
+            if (ev.tipo === "NUEVO") mostrarAviso("Nuevo pedido pagado: " + p.pedidoId.slice(0, 8).toUpperCase());
+            pintar();
+        }
+
+        function usarSondeo(motivo) {
+            enVivo = false;
+            if (fuente) { fuente.close(); fuente = null; }
+            vivo.textContent = "Se actualiza cada 10 segundos" + (motivo ? " (" + motivo + ")" : "") + ".";
+            cargarCola();
+            if (!sondeo) sondeo = setInterval(cargarCola, 10000);
+        }
+
+        function conectarEnVivo() {
+            const s = Sesion.actual();
+            if (!s || !["DESPACHO", "ADMIN"].includes(s.rol) || !window.EventSource) return usarSondeo();
+            fuente = new EventSource(Api.url("/orders/kitchen-stream"), { withCredentials: Api.conCookies });
+            fuente.onopen = () => {
+                fallos = 0; enVivo = true; cola = []; pintar();
+                vivo.innerHTML = '<span style="color:#16a34a">●</span> En vivo por gRPC (StreamKitchenOrders)';
+            };
+            fuente.addEventListener("pedido", (e) => aplicarEvento(JSON.parse(e.data)));
+            fuente.addEventListener("fallo", (e) => { // el servidor gRPC rechazó o cortó el stream
+                const d = JSON.parse(e.data);
+                mostrarAviso("Cola en vivo no disponible: " + d.mensaje, true);
+                usarSondeo("sin gRPC");
+            });
+            fuente.onerror = async () => {
+                if (fuente && fuente.readyState === EventSource.CONNECTING) { vivo.textContent = "Reconectando…"; return; } // se reconecta solo
+                fuente && fuente.close(); fuente = null; enVivo = false;
+                if (++fallos > 3) return usarSondeo("sin conexión en vivo");
+                try { await Api.pedir("GET", "/auth/me"); } catch (err) { if (err.status === 401) return usarSondeo(); } // renueva la sesión si venció
+                setTimeout(conectarEnVivo, 3000);
+            };
         }
 
         async function cargarCola() {
@@ -90,7 +139,7 @@
                             <div class="text-muted small">Pagado ${new Date(p.pagadoEn).toLocaleString("es-CL")} · ${escapar(p.calle)} ${escapar(p.numero)}, ${escapar(p.comuna)}</div></div>
                         <span class="estado-badge">${ETIQUETA[p.estado] || p.estado}</span>
                     </div>
-                    <ul class="mt-2 mb-2">${p.items.map(i => `<li>${i.cantidad} x ${escapar(i.producto ? i.producto.nombre : "Producto")}</li>`).join("")}</ul>
+                    <ul class="mt-2 mb-2">${p.items.map(i => `<li>${i.cantidad} x ${escapar(nombreItem(i))}</li>`).join("")}</ul>
                     ${p.estado === "PAGADO" ? `<button class="btn-principal" style="color:#fff;" onclick="avanzar('${p.pedidoId}', 'EN_PREPARACION')">Tomar e imprimir orden</button>` : ""}
                     ${p.estado === "EN_PREPARACION" ? `<button class="btn-principal" style="color:#fff;" onclick="avanzar('${p.pedidoId}', 'EN_CAMINO')">Entregar a chofer</button>` : ""}
                     ${p.estado === "EN_CAMINO" ? `<button class="btn-principal" style="color:#fff;" onclick="avanzar('${p.pedidoId}', 'ENTREGADO')">Marcar entregado</button>` : ""}
@@ -108,7 +157,7 @@
                 const r = await Api.pedir("PATCH", "/orders/" + pedidoId + "/estado", body);
                 if (estado === "EN_PREPARACION") imprimir(cola.find(p => p.pedidoId === pedidoId), r.ordenDespacho);
                 mostrarAviso("Pedido " + pedidoId.slice(0, 8).toUpperCase() + ": " + estado.replace("_", " ").toLowerCase());
-                cargarCola();
+                if (!enVivo) cargarCola(); // en vivo, el cambio llega solo por el stream gRPC
             } catch (e) { mostrarAviso(e.message, true); }
         }
 
@@ -116,14 +165,13 @@
             const div = document.getElementById("orden-imprimir");
             div.innerHTML = `<h3>FUKUSUKE · Orden de despacho</h3><p>Orden ${orden.ordenId.slice(0, 8).toUpperCase()} · ${new Date(orden.impresaEn).toLocaleString("es-CL")}</p>
                 <p><strong>Entregar en:</strong> ${escapar(p.calle)} ${escapar(p.numero)}, ${escapar(p.comuna)}</p>
-                <ul>${p.items.map(i => `<li>${i.cantidad} x ${escapar(i.producto ? i.producto.nombre : "Producto")}</li>`).join("")}</ul>`;
+                <ul>${p.items.map(i => `<li>${i.cantidad} x ${escapar(nombreItem(i))}</li>`).join("")}</ul>`;
             div.classList.remove("d-none");
             window.print();
             div.classList.add("d-none");
         }
 
-        cargarCola();
-        setInterval(cargarCola, 10000);
+        conectarEnVivo();
     </script>
 </body>
 </html>

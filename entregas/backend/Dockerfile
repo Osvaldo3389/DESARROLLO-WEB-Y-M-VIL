@@ -4,6 +4,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force
 COPY shared ./shared
+COPY proto ./proto
 COPY services ./services
 COPY gateway ./gateway
 COPY graphql-gateway ./graphql-gateway

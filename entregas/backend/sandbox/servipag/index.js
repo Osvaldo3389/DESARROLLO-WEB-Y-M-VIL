@@ -3,6 +3,7 @@
 process.env.SERVICE_NAME = "servipag-sandbox";
 const crypto = require("crypto");
 const https = require("https");
+const http = require("http");
 const express = require("express");
 const { createApp, finish, listen, h } = require("../../shared/service");
 const { createSecretProvider } = require("../../shared/secrets");
@@ -38,7 +39,8 @@ async function main() {
     const firma = crypto.createHmac("sha256", webhookSecret).update(`${ts}.${body}`).digest("hex");
     const url = new URL(WEBHOOK_URL);
     return new Promise((resolve) => {
-      const req = https.request({ hostname: url.hostname, port: url.port, path: url.pathname, method: "POST", ca,
+      // https con la CA de desarrollo (sistema completo) o http (demo local en contenedores, gateway en :8000)
+      const req = (url.protocol === "http:" ? http : https).request({ hostname: url.hostname, port: url.port, path: url.pathname, method: "POST", ca,
         headers: { "Content-Type": "application/json", "Content-Length": Buffer.byteLength(body), "X-Signature": `t=${ts},v1=${firma}` } }, (r) => {
         r.resume(); r.on("end", () => resolve(r.statusCode));
       });

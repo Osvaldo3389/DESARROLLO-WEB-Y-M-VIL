@@ -58,4 +58,7 @@ module.exports = [
   R("R39", "GET", "/api/v1/orders", "orders", "/orders", "jwt", { permiso: "pedidos.listar", rate: [60, 60, USER] }),
   R("R40", "PUT", "/api/v1/roles/:rol/permisos", "auth", "/roles/:rol/permisos", "jwt", { permiso: "roles.administrar", rate: [20, 60, USER], csrf: true }),
   R("R41", "GET", "/api/v1/comunas", "orders", "/comunas", "optional", { rate: [60, 60, IP], cacheSec: 300 }),
+  // Cola de cocina EN VIVO: el gateway es cliente gRPC de orders (proto/orders.proto, StreamKitchenOrders) y reenvía
+  // cada evento al navegador como Server-Sent Events. sse: true → no se usa HTTP hacia orders, sino el stream gRPC.
+  R("R42", "GET", "/api/v1/orders/kitchen-stream", "orders", "grpc:KitchenOrders/StreamKitchenOrders", "jwt", { permiso: "despacho.gestionar", rate: [30, 60, USER], sse: true }),
 ];

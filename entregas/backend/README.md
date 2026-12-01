@@ -142,7 +142,7 @@ que el correo quedó en la bandeja de prueba y deja el enlace.
 | `gateway` (API Gateway HTTPS; también sirve la página) | 8443 (Docker: **443**) | Borde | — |
 | `auth` (Auth Service, JWT RS256 + JWKS) | 8086 | Seguridad | `fk_auth` |
 | `inventory` | 8081 | Transaccional | `fk_inventory` |
-| `orders` | 8082 | Transaccional | `fk_orders` |
+| `orders` (+ servidor **gRPC** `KitchenOrders`) | 8082 · gRPC **50051** | Transaccional | `fk_orders` |
 | `clients` | 8083 | Transaccional | `fk_clients` |
 | `payments` (cajero virtual y boletas) | 8084 | Transaccional | `fk_payments` |
 | `analytics` (reporte de ventas, exportación PDF/Excel) | 8085 | Analítica | **MongoDB** `fk_analytics` |
@@ -154,7 +154,15 @@ que el correo quedó en la bandeja de prueba y deja el enlace.
 * Cada servicio tiene **su esquema y su usuario de base de datos** (MySQL: solo SELECT/INSERT/UPDATE/DELETE sobre su esquema; MongoDB: rol `readWrite` solo sobre su base) y recibe **solo los secretos que necesita**. Las cuentas administradoras (root de MySQL y de MongoDB) solo las usa `npm run setup`.
 * **Persistencia mixta:** pedidos, pagos, inventario, clientes y cuentas siguen en MySQL (transacciones); las ventas para reportes y la bitácora van a MongoDB (documentos, agregaciones, borrado automático de la bitácora a los 180 días con un índice TTL).
 * **Bitácora:** el gateway registra cada acción que cambia datos, cada descarga y cada rechazo (401/403/429) con ruta, resultado, actor (id y rol) y la IP *hasheada*; sin datos personales. El ADMIN la ve en *Panel admin → Bitácora*.
-* Rutas públicas: lista explícita R01–R41 en `gateway/routes.js` (todo lo demás responde 404/405); cada ruta con sesión pide un **permiso** que sale de `fk_auth.rol_permisos`. Nuevas: R32 bitácora, R33 reporte en PDF/Excel, R34 boleta en PDF, R35 cambiar contraseña, R36 mi cuenta, R37 restablecer contraseña, R38 roles y permisos, **R39 pedidos en curso** (S37), **R40 dar o quitar privilegios** (S38), **R41 comunas con despacho** (S39, pública).
+* Rutas públicas: lista explícita R01–R42 en `gateway/routes.js` (todo lo demás responde 404/405); cada ruta con sesión pide un **permiso** que sale de `fk_auth.rol_permisos`. Nuevas: R32 bitácora, R33 reporte en PDF/Excel, R34 boleta en PDF, R35 cambiar contraseña, R36 mi cuenta, R37 restablecer contraseña, R38 roles y permisos, **R39 pedidos en curso** (S37), **R40 dar o quitar privilegios** (S38), **R41 comunas con despacho** (S39, pública), **R42 cola de cocina en vivo** (gRPC, ver abajo).
+* **gRPC (contrato `proto/orders.proto`):** `orders` es servidor gRPC del servicio `fukusuke.orders.v1.KitchenOrders`
+  (`StreamKitchenOrders`, *server streaming*, y `GetKitchenOrder`). El **API Gateway es el cliente gRPC**: en
+  `GET /api/v1/orders/kitchen-stream` (R42, permiso `despacho.gestionar`) abre el stream y reenvía cada evento al
+  navegador como Server-Sent Events. Así la pantalla de despacho recibe al instante `NUEVO` (pedido pagado),
+  `CAMBIO_ESTADO` y `SALE_DE_COLA` (entregado o anulado) en vez de consultar cada 10 s; si el stream no está
+  disponible, vuelve sola a la consulta GraphQL. El puerto 50051 solo existe en la red interna; cada llamada lleva
+  en la *metadata* la credencial de servicio `gw-orders-token` (comparada en tiempo constante) y el JWT del usuario
+  con el permiso `despacho.gestionar`, si no responde `UNAUTHENTICATED` / `PERMISSION_DENIED`.
 * **Ideas de las prácticas del curso (Semana 3):** `GET /api/v1/comunas` responde con el formato `{status, message, data}` de `practica1.js`, y la página arma el `<select>` de comuna recorriendo `data` con `createElement` / `setAttribute` / `innerText` como en `practica2.js` (sin `innerHTML`); si la API no responde, `try/catch` deja la comuna del local (`js/api.js` → `llenarSelect` y `cargarComunas`).
 * Correos: `shared/correo.js` usa **Resend** (API HTTP, como ConviData) si existe el secreto `resend-api-key`; si no, el simulador `mail-sandbox`. Lo usan clients (verificación de cuenta), payments (boleta) y auth (usuario y clave temporal del personal).
 * Compatible con **MySQL 8** y **MariaDB 10.4+** (la de XAMPP).
@@ -169,11 +177,22 @@ navegador → fk-frontend (Apache, :8080) → fk-gateway (API Gateway, :8000) �
                                                                          └→ fk-clients (registro de clientes) → fk-correo (correo de prueba, :8025)
 ```
 
+El módulo 2 es **Pedidos + pago + despacho en vivo (gRPC)**; agrega 4 contenedores:
+
+```
+cliente: carrito → fk-gateway → fk-auth → fk-orders (crea el pedido) → fk-mysql
+         pago    → fk-gateway → fk-payments → fk-servipag (:8090, simulador) → aviso firmado → fk-gateway → fk-payments → fk-orders (PAGADO)
+despacho: pantalla → fk-gateway ══gRPC StreamKitchenOrders══> fk-orders :50051   (cada evento vuelve al navegador por SSE)
+boleta:  fk-gateway → fk-graphql → orders + inventory + payments
+```
+
 Requisito: **Docker Desktop** encendido. En Windows basta con doble clic:
 
 | Archivo | Qué hace |
 |---|---|
 | `demo-modulo1.bat` | Construye y levanta los contenedores del módulo y abre http://localhost:8080 |
+| `demo-modulo2.bat` | Igual, con el módulo 2: orders (servidor gRPC), payments, graphql y el simulador de Servipag |
+| `demo-grpc.bat` | Prueba automática del módulo 2 (10 pasos): gRPC directo sin credencial o con una falsa → `UNAUTHENTICATED`, cliente sin permiso → 403, compra + pago en Servipag → la cocina recibe `NUEVO` al instante, despacho lo lleva a `ENTREGADO` |
 | `demo-cuentas.bat` | Muestra los usuarios de la demo (admin, dueno, despacho, cliente) y sus contraseñas iniciales, y cómo crear cuentas nuevas |
 | `demo-logs.bat` | Una ventana de log por contenedor: frontend, gateway, auth, backend y lo que los backend hacen en MySQL |
 | `demo-logs-juntos.bat` | Todos los logs en una ventana (cada línea con el nombre de su contenedor) |
@@ -189,12 +208,16 @@ Qué deja cada contenedor en su log (formato legible, `LOG_FORMAT=pretty` y `LOG
 - **fk-auth**: `AUTENTICACIÓN [OK] firma RS256 válida ...`, `AUTORIZACIÓN [CONCEDIDA] ... (fk_auth.rol_permisos)` o `[DENEGADA]`; `LOGIN [OK]`.
 - **fk-inventory**: `[OK] Credencial de servicio verificada: llamador=gateway, coincide con el secreto 'gw-inventory-token'`
   (o `[RECHAZADO] ... no coincide con ninguno de mis secretos`), `BD fk_inventory: MODIFICA UPDATE productos -> 1 fila(s) afectada(s)`.
+- **fk-orders (gRPC)**: `gRPC StreamKitchenOrders: [OK] credencial de servicio verificada, llamador=gateway`,
+  `SNAPSHOT de N pedido(s) en cola leídos de fk_orders.pedidos`, `-> NUEVO: pedido c568… (PAGADO) enviado a 1 pantalla(s)`
+  o `[RECHAZADO] llamada SIN credencial de servicio -> UNAUTHENTICATED`. En **fk-gateway**: `-> gRPC KitchenOrders/StreamKitchenOrders
+  a orders (orders:50051)` y `<- gRPC NUEVO pedido … -> reenviado al navegador`.
 - Todas las líneas de una misma llamada llevan el mismo `cid=` (los 8 primeros caracteres del `X-Correlation-Id`).
 
 Cómo se arma: `docker-compose.demo.yml` (perfiles por módulo, `MODULOS=auth,inventory` en el gateway) y
 `demo/frontend/Dockerfile` (la página apunta al gateway con `js/config.js`). Las rutas de módulos no desplegados
-responden `503 MODULO_NO_DESPLEGADO` y el panel oculta sus pestañas. Para los próximos módulos (pedidos, pagos) se agrega
-su servicio con su perfil y su nombre en `MODULOS`.
+responden `503 MODULO_NO_DESPLEGADO` y el panel oculta sus pestañas. Cada módulo nuevo agrega sus servicios con su
+perfil (`pedidos` en el módulo 2) y su nombre en `MODULOS`.
 
 ## Puesta en marcha con Docker (opcional)
 
@@ -220,6 +243,9 @@ npm run start:bg     # levanta todo en segundo plano
 npm test             # integración + seguridad (T01–T23, V1–V14) → tests/resultados/resultados.json
 npm stop
 ```
+
+Prueba del contrato gRPC en contenedores (no necesita MongoDB): `demo-modulo2.bat` y luego `demo-grpc.bat`
+(`docker compose -f docker-compose.demo.yml --profile pruebas run --rm prueba-grpc`).
 
 Opcionales: `python tests/ui/flujo_ui.py` (recorrido en el navegador con Playwright) y
 `k6 run tests/load/fukusuke.js` (carga; ver encabezado del archivo).

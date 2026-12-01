@@ -27,14 +27,14 @@ workspace "Fukusuke" "Caso 19 - Fukusuke Sushi-Delivery: modelo C4 del backend i
                 tags "Frontend"
             }
 
-            apiGateway = container "API Gateway" "Unico punto de entrada HTTPS; lista explicita de rutas R01-R41; registra la bitacora; tambien sirve el frontend." "Node.js 22 (gateway/)" {
+            apiGateway = container "API Gateway" "Unico punto de entrada HTTPS; lista explicita de rutas R01-R42; registra la bitacora; tambien sirve el frontend." "Node.js 22 (gateway/)" {
                 tags "Gateway"
 
                 // C3 - Componentes internos del API Gateway.
                 httpEntry = component "Adaptador HTTPS" "Termina TLS, asigna X-Correlation-Id, lee cookies y sirve el frontend (solo GET/HEAD)." "gateway/index.js" {
                     tags "EntradaC3"
                 }
-                routeTable = component "Tabla de rutas R01-R41" "Verbo + ruta externa -> servicio y ruta interna. Lo que no esta en la lista responde 404/405." "gateway/routes.js" {
+                routeTable = component "Tabla de rutas R01-R42" "Verbo + ruta externa -> servicio y ruta interna. Lo que no esta en la lista responde 404/405." "gateway/routes.js" {
                     tags "AplicacionC3"
                 }
                 identityFilter = component "Filtro de identidad y permisos" "Verifica JWT RS256 con la JWKS, el permiso que pide cada ruta (viene del JWT, leido de rol_permisos), bloquea todo salvo Mi cuenta si la contrasena es temporal, y CSRF de doble envio; descarta cabeceras de identidad del navegador." "verifyUserToken + permisos" {
@@ -205,6 +205,7 @@ workspace "Fukusuke" "Caso 19 - Fukusuke Sushi-Delivery: modelo C4 del backend i
         sistema.apiGateway -> sistema.authService "Obtiene la JWKS y enruta login, refresh y usuarios" "HTTPS/JSON"
         sistema.apiGateway -> sistema.inventory "Enruta la carta y la administracion de productos" "HTTP/JSON + token de servicio"
         sistema.apiGateway -> sistema.orders "Enruta operaciones de pedidos" "HTTP/JSON + token de servicio"
+        sistema.apiGateway -> sistema.orders "Abre la cola de cocina en vivo (StreamKitchenOrders, proto/orders.proto) y la reenvia al navegador por SSE" "gRPC + token de servicio en metadata"
         sistema.apiGateway -> sistema.clients "Enruta registro, perfil y mantenedor de clientes" "HTTP/JSON + token de servicio"
         sistema.apiGateway -> sistema.payments "Enruta pagos, avisos del proveedor y boletas" "HTTP/JSON + token de servicio"
         sistema.apiGateway -> sistema.analytics "Enruta el reporte de ventas y su descarga" "HTTP/JSON + token de servicio"

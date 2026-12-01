@@ -115,6 +115,7 @@ services:
     environment:
       SERVICE_NAME: orders
       PORT: "8082"
+      GRPC_PORT: "50051"             # servidor gRPC KitchenOrders (proto/orders.proto), solo red interna
       AUTH_URL: http://auth:8086
       INVENTORY_URL: http://inventory:8081
       ORDERS_URL: http://orders:8082
@@ -266,6 +267,7 @@ services:
     environment:
       SERVICE_NAME: gateway
       PORT: "8443"
+      ORDERS_GRPC: orders:50051      # cliente gRPC de KitchenOrders (cola de cocina en vivo, ruta R42)
       FRONTEND_URL: http://frontend:80
       AUTH_URL: http://auth:8086
       INVENTORY_URL: http://inventory:8081

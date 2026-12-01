@@ -1,0 +1,54 @@
+// Contrato gRPC de la cocina y el despacho de Fukusuke (RF13: cola de despacho en orden de llegada).
+// Servidor: servicio orders (puerto 50051, red interna "backend"). Cliente: API Gateway, que reenvía el stream
+// al navegador de la cocina (despacho.php) como Server-Sent Events.
+// Seguridad: metadata "authorization: Bearer <credencial de servicio>" + "x-user-token: <JWT del usuario>" con el
+// permiso despacho.gestionar. Sin eso el servidor responde UNAUTHENTICATED o PERMISSION_DENIED.
+syntax = "proto3";
+
+package fukusuke.orders.v1;
+
+service KitchenOrders {
+  // Abre un canal en vivo: primero entrega la cola actual (SNAPSHOT) y luego cada cambio:
+  // pedido pagado (NUEVO), tomado o entregado al chofer (CAMBIO_ESTADO) y entregado o anulado (SALE_DE_COLA).
+  rpc StreamKitchenOrders (StreamKitchenOrdersRequest) returns (stream KitchenOrderEvent);
+
+  // Consulta puntual de un pedido de la cola.
+  rpc GetKitchenOrder (GetKitchenOrderRequest) returns (KitchenOrder);
+}
+
+message StreamKitchenOrdersRequest {
+  bool incluir_cola_actual = 1;   // true: parte con la cola actual (pagados, en preparación y en camino)
+}
+
+message GetKitchenOrderRequest {
+  string pedido_id = 1;
+}
+
+message KitchenItem {
+  string producto_id = 1;
+  string nombre = 2;
+  int32 cantidad = 3;
+}
+
+message KitchenOrder {
+  string pedido_id = 1;
+  string estado = 2;              // PAGADO | EN_PREPARACION | EN_CAMINO | ENTREGADO | ANULADO
+  string pagado_en = 3;           // ISO-8601 (UTC)
+  string calle = 4;
+  string numero = 5;
+  string comuna = 6;
+  repeated KitchenItem items = 7;
+}
+
+message KitchenOrderEvent {
+  enum Tipo {
+    TIPO_DESCONOCIDO = 0;
+    SNAPSHOT = 1;        // pedido que ya estaba en la cola al conectarse
+    NUEVO = 2;           // pedido recién pagado: entra a la cola
+    CAMBIO_ESTADO = 3;   // EN_PREPARACION o EN_CAMINO
+    SALE_DE_COLA = 4;    // ENTREGADO o ANULADO
+  }
+  Tipo tipo = 1;
+  KitchenOrder pedido = 2;
+  string ocurrido_en = 3;  // ISO-8601 (UTC)
+}

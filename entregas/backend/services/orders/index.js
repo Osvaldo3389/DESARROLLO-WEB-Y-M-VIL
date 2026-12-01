@@ -1,6 +1,7 @@
 // orders — ciclo de vida del pedido, anulaciones (RF3), cola y estados de despacho (RF13). Autoridad del estado.
 process.env.SERVICE_NAME = process.env.SERVICE_NAME || "orders";
 const crypto = require("crypto");
+const { EventEmitter } = require("events");
 const { createApp, finish, listen, h } = require("../../shared/service");
 const { createSecretProvider } = require("../../shared/secrets");
 const { createPool, tx } = require("../../shared/db");
@@ -9,6 +10,7 @@ const { callService } = require("../../shared/http");
 const { E } = require("../../shared/errors");
 const log = require("../../shared/log");
 const V = require("../../shared/validate");
+const { iniciarGrpc } = require("./grpc");
 
 const INVENTORY = process.env.INVENTORY_URL || "http://inventory:8081";
 const CLIENTS = process.env.CLIENTS_URL || "http://clients:8083";
@@ -38,6 +40,35 @@ async function main() {
     { caller: "payments", ref: "payments-orders-token", value: await secrets.obtener("payments-orders-token") },
     { caller: "graphql", ref: "gql-orders-read", value: await secrets.obtener("gql-orders-read") },
   ];
+
+  // ---------- cola de cocina en vivo (gRPC StreamKitchenOrders) ----------
+  const cocina = new EventEmitter();
+  const EN_COLA = ["PAGADO", "EN_PREPARACION", "EN_CAMINO"];
+  const aCocina = (p, items) => ({
+    pedido_id: p.pedido_id, estado: p.estado, pagado_en: iso(p.pagado_en) || "", calle: p.envio_calle || "", numero: p.envio_numero || "",
+    comuna: p.envio_comuna || "",
+    items: items.filter((i) => i.pedido_id === p.pedido_id && i.estado === "VIGENTE")
+      .map((i) => ({ producto_id: i.producto_id, nombre: i.nombre_producto, cantidad: i.cantidad })),
+  });
+  async function pedidoCocina(id) {
+    const [[p]] = await pool.query("SELECT * FROM pedidos WHERE pedido_id = ?", [id]);
+    if (!p) return null;
+    const [items] = await pool.query("SELECT * FROM detalles WHERE pedido_id = ?", [id]);
+    return aCocina(p, items);
+  }
+  async function colaActual() {
+    const [rows] = await pool.query("SELECT * FROM pedidos WHERE estado IN (?) ORDER BY pagado_en ASC, pedido_id ASC LIMIT 50", [EN_COLA]);
+    const ids = rows.map((r) => r.pedido_id);
+    const [items] = ids.length ? await pool.query("SELECT * FROM detalles WHERE pedido_id IN (?)", [ids]) : [[]];
+    return rows.map((p) => aCocina(p, items));
+  }
+  // Se llama DESPUÉS del commit: la pantalla de cocina nunca ve un cambio que se deshizo
+  async function avisarCocina(tipo, id) {
+    try {
+      const pedido = await pedidoCocina(id);
+      if (pedido) cocina.emit("evento", { tipo, pedido, ocurrido_en: new Date().toISOString() });
+    } catch (e) { log.warn("no se pudo avisar a la cocina", { msg: e.message }); }
+  }
 
   // ---------- utilidades ----------
   async function cargarPedido(conn, id, lock = false) {
@@ -85,7 +116,7 @@ async function main() {
   // (máx. 2.000 eventos por ciclo) y nunca corre dos ciclos a la vez.
   let despachando = false;
   async function despacharOutbox() {
-    if (despachando) return;
+    if (despachando || ANALYTICS === "off") return; // demo modular sin analytics: los eventos quedan en el outbox
     despachando = true;
     try {
       for (let lote = 0; lote < 20; lote++) {
@@ -213,7 +244,7 @@ async function main() {
     const itemId = V.requireUUID(req.params.itemId, "itemId");
     V.assertObject(req.body);
     if (!V.isStr(req.body.motivo, 5, 200)) throw E.badRequest("El motivo debe tener entre 5 y 200 caracteres");
-    await tx(pool, async (conn) => {
+    const efectoCocina = await tx(pool, async (conn) => {
       const p = await cargarPedido(conn, id, true);
       verificarAcceso(p, req.user);
       const it = p.items.find((i) => i.detalle_id === itemId);
@@ -231,7 +262,9 @@ async function main() {
           total: -(it.cantidad * it.precio_unitario), pedidos: total === 0 ? -1 : 0,
           items: [{ productoId: it.producto_id, nombre: it.nombre_producto, cantidad: -it.cantidad, subtotal: -(it.cantidad * it.precio_unitario) }] });
       }
+      return EN_COLA.includes(p.estado) ? (total === 0 ? "SALE_DE_COLA" : "CAMBIO_ESTADO") : null;
     });
+    if (efectoCocina) await avisarCocina(efectoCocina, id);
     res.json(dto(await cargarPedido(pool, id)));
   }));
 
@@ -330,6 +363,7 @@ async function main() {
       const [[o]] = await conn.query("SELECT * FROM ordenes_despacho WHERE pedido_id = ?", [id]);
       return o;
     });
+    await avisarCocina(estado === "ENTREGADO" ? "SALE_DE_COLA" : "CAMBIO_ESTADO", id);
     res.json({ pedidoId: id, estado, ordenDespacho: { ordenId: orden.orden_id, impresaEn: iso(orden.impresa_en), chofer: orden.chofer } });
   }));
 
@@ -345,20 +379,26 @@ async function main() {
   app.patch("/internal/orders/:id/estado", allowCallers("payments"), h(async (req, res) => {
     const id = V.requireUUID(req.params.id);
     if (!req.body || req.body.estado !== "PAGADO") throw E.forbidden("payments solo puede marcar PAGADO");
+    let recienPagado = false;
     const p = await tx(pool, async (conn) => {
       const ped = await cargarPedido(conn, id, true);
       if (!ped) throw E.notFound();
       if (ped.estado !== "PENDIENTE_PAGO") return ped; // ya procesado
+      recienPagado = true;
       await conn.query("UPDATE pedidos SET estado = 'PAGADO', pagado_en = UTC_TIMESTAMP(3) WHERE pedido_id = ?", [id]);
       const actualizado = await cargarPedido(conn, id);
       await encolarEvento(conn, "PedidoPagado", eventoVenta(actualizado, "PedidoPagado"));
       return actualizado;
     });
     despacharOutbox().catch(() => {});
+    if (recienPagado) await avisarCocina("NUEVO", id);
     res.json({ pedidoId: id, estado: p.estado });
   }));
 
   finish(app);
   listen(app, Number(process.env.PORT || 8082));
+  // gRPC (proto/orders.proto): solo el API Gateway puede llamarlo, con su credencial de servicio gw-orders-token
+  iniciarGrpc({ tokens: tokens.filter((t) => t.caller === "gateway"), jwks, colaActual, pedidoCocina, cocina,
+    host: process.env.GRPC_HOST || process.env.HOST || "0.0.0.0", port: Number(process.env.GRPC_PORT || 50051) });
 }
 main().catch((e) => { console.error(e); process.exit(1); });
