@@ -254,7 +254,7 @@ Opcionales: `python tests/ui/flujo_ui.py` (recorrido en el navegador con Playwri
 
 | Archivo | Qué contiene |
 |---|---|
-| `Fukusuke_Evaluacion2_Backend.docx` | Informe de los 10 módulos (matrices, contratos, permisos, rutas, secretos, GraphQL, ADR, pruebas) |
+| `Fukusuke_Evaluacion2_Backend.docx` | Informe de los 10 módulos (matrices, contratos, permisos, rutas, secretos, GraphQL, gRPC, ADR, pruebas) y, en la versión 2, el despliegue por módulos en Docker Desktop (10.7) |
 | `Fukusuke_Diagramas.drawio` | UML del dominio y del API Gateway, mapa de componentes, secuencia pedido-pago y despliegue (Docker y XAMPP) |
 | `Fukusuke.dsl` | Modelo C4 en Structurizr DSL: contexto, contenedores, componentes, flujos F01–F04 (cada uno con su prueba) y despliegue. Para verlo: pegarlo en https://structurizr.com/dsl |
 
