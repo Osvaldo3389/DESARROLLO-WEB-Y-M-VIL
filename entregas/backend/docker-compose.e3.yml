@@ -1,0 +1,426 @@
+# Fukusuke Sushi-Delivery — DESPLIEGUE E3 (integración completa, validación basada en evidencias)
+#
+# Todos los componentes reales en contenedores: frontend (Apache/PHP), API Gateway, Auth Service, administrador de
+# secretos (HashiCorp Vault en MODO SERVIDOR), GraphQL Gateway, inventory, orders (+ servidor gRPC), clients, payments,
+# analytics (MongoDB), audit (MongoDB) y MySQL. Dobles de prueba declarados: simulador de Servipag y de correo.
+#
+#   e3-desplegar.bat      → secretos de desarrollo, Vault (inicializar/deshacer sellado, AppRoles), build y arranque
+#   e3-probar.bat RUNxx   → protocolo de validación (tests/e3) con evidencias en evidencias/RUNxx
+#   e3-rotacion.bat       → rotación de una credencial interna con continuidad del pago (C5)
+#   e3-restaurar.bat      → vuelve al estado inicial de datos (no toca Vault)        e3-detener.bat [borrar]
+#
+# Secretos: cada servicio recibe SOLO su role-id y secret-id de Vault (Docker secret /run/secrets/vault-role-id y
+# vault-secret-id) y lee del administrador únicamente sus referencias (política fk-<servicio>, shared/mapa-secretos.js).
+# Los valores nunca están en variables de entorno, imágenes, repositorio ni logs. Solo db-init (arranque de las bases)
+# y los simuladores de proveedores externos usan Docker secrets de archivo.
+#
+# Puertos publicados: 8080 (página), 8000 (API Gateway), 8090 (Servipag sandbox), 8025 (correo de prueba) y Vault solo
+# en 127.0.0.1:8200 para el operador. Todo lo demás vive en redes internas.
+name: fukusuke-e3
+
+x-node: &node
+  build: .
+  image: fukusuke/backend:e3
+  restart: unless-stopped
+  init: true          # tini como PID 1: reenvía SIGHUP (recarga de secretos tras una rotación) al proceso Node
+
+x-vault-env: &vault-env
+  SECRET_PROVIDER: vault
+  VAULT_ADDR: http://vault:8200
+  VAULT_ROLE_ID_FILE: /run/secrets/vault-role-id
+  VAULT_SECRET_ID_FILE: /run/secrets/vault-secret-id
+  SECRETS_TTL_MS: "30000"
+  LOG_FORMAT: pretty
+  LOG_DETALLE: "on"
+
+services:
+  # ---------------- Administrador de secretos ----------------
+  vault:
+    image: hashicorp/vault:1.18
+    container_name: fk-vault
+    restart: unless-stopped
+    cap_add: [IPC_LOCK]
+    command: ["server"]
+    environment:
+      VAULT_ADDR: "http://127.0.0.1:8200"
+      # almacenamiento persistente en volumen; auditoría en /vault/logs (la activa scripts/vault-servidor.js)
+      VAULT_LOCAL_CONFIG: '{"storage": {"file": {"path": "/vault/file"}}, "listener": [{"tcp": {"address": "0.0.0.0:8200", "tls_disable": true}}], "disable_mlock": true, "api_addr": "http://vault:8200", "ui": false}'
+    volumes: [vault-data:/vault/file, vault-logs:/vault/logs]
+    ports: ["127.0.0.1:8200:8200"]   # solo el operador (este equipo); los servicios lo usan por la red interna "secretos"
+    networks: [secretos, operacion]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- 'http://127.0.0.1:8200/v1/sys/health?sealedcode=200&uninitcode=200' >/dev/null || exit 1"]
+      interval: 5s
+      retries: 30
+
+  # ---------------- Persistencia ----------------
+  mysql:
+    image: mysql:8.0
+    container_name: fk-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/db-root
+    secrets: [db-root]
+    volumes: [e3-mysql-data:/var/lib/mysql]
+    networks: [data]
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$(cat /run/secrets/db-root)\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+
+  mongo:
+    image: mongo:8.0
+    container_name: fk-mongo
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: "fk_admin"
+      MONGO_INITDB_ROOT_PASSWORD_FILE: /run/secrets/mongo-root
+    secrets: [mongo-root]
+    volumes: [e3-mongo-data:/data/db]
+    networks: [data]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      retries: 30
+
+  # Arranque de las bases (se ejecuta y termina): esquema y usuario por servicio en MySQL, usuarios por base en MongoDB,
+  # migraciones y la carta real + cuentas del local + cliente de prueba. Usa Docker secrets de archivo (infraestructura).
+  db-init:
+    <<: *node
+    container_name: fk-db-init
+    restart: "no"
+    command: ["sh", "-c", "node scripts/init-db.js && node scripts/seed.js"]
+    environment:
+      DB_HOST: "mysql"
+      MONGO_HOST: "mongo"
+      MONGO_ROOT_USER: "fk_admin"
+    secrets: [db-root, db-auth, db-inventory, db-orders, db-clients, db-payments, mongo-root, mongo-analytics, mongo-audit, rut-encryption-key,
+              seed-admin-password, seed-despacho-password, seed-dueno-password, seed-cliente-base-password]
+    depends_on:
+      mysql: { condition: service_healthy }
+      mongo: { condition: service_healthy }
+    networks: [data]
+
+  auth:
+    <<: *node
+    container_name: fk-auth
+    command: ["node", "services/auth/index.js"]
+    environment:
+      <<: *vault-env
+      SERVICE_NAME: "auth-service"
+      PORT: "8086"
+      DB_HOST: "mysql"
+      COOKIE_SECURE: "off"
+      PUBLIC_URL: "http://localhost:8080"
+      MAIL_URL: "http://mail-sandbox:8025"
+    secrets:
+      - { source: vault-auth-role-id, target: vault-role-id }
+      - { source: vault-auth-secret-id, target: vault-secret-id }
+    depends_on:
+      db-init: { condition: service_completed_successfully }
+      vault: { condition: service_healthy }
+    networks: [backend, data, secretos, proveedores]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8086/health || exit 1"]
+      interval: 5s
+      retries: 30
+
+  inventory:
+    <<: *node
+    container_name: fk-inventory
+    command: ["node", "services/inventory/index.js"]
+    environment:
+      <<: *vault-env
+      SERVICE_NAME: "inventory"
+      PORT: "8081"
+      DB_HOST: "mysql"
+      AUTH_URL: "http://auth:8086"
+    secrets:
+      - { source: vault-inventory-role-id, target: vault-role-id }
+      - { source: vault-inventory-secret-id, target: vault-secret-id }
+    depends_on:
+      db-init: { condition: service_completed_successfully }
+      vault: { condition: service_healthy }
+    networks: [backend, data, secretos]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8081/health || exit 1"]
+      interval: 5s
+      retries: 30
+
+  clients:
+    <<: *node
+    container_name: fk-clients
+    command: ["node", "services/clients/index.js"]
+    environment:
+      <<: *vault-env
+      SERVICE_NAME: "clients"
+      PORT: "8083"
+      DB_HOST: "mysql"
+      AUTH_URL: "http://auth:8086"
+      MAIL_URL: "http://mail-sandbox:8025"
+      PUBLIC_URL: "http://localhost:8080"
+      COBERTURA_COMUNAS: "Maipú"
+    secrets:
+      - { source: vault-clients-role-id, target: vault-role-id }
+      - { source: vault-clients-secret-id, target: vault-secret-id }
+    depends_on:
+      db-init: { condition: service_completed_successfully }
+      vault: { condition: service_healthy }
+    networks: [backend, data, secretos, proveedores]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8083/health || exit 1"]
+      interval: 5s
+      retries: 30
+
+  orders:
+    <<: *node
+    container_name: fk-orders
+    command: ["node", "services/orders/index.js"]
+    environment:
+      <<: *vault-env
+      SERVICE_NAME: "orders"
+      PORT: "8082"
+      GRPC_PORT: "50051"
+      DB_HOST: "mysql"
+      AUTH_URL: "http://auth:8086"
+      INVENTORY_URL: "http://inventory:8081"
+      CLIENTS_URL: "http://clients:8083"
+      ANALYTICS_URL: "http://analytics:8085"
+      COBERTURA_COMUNAS: "Maipú"
+      OUTBOX_INTERVAL_MS: "5000"
+    secrets:
+      - { source: vault-orders-role-id, target: vault-role-id }
+      - { source: vault-orders-secret-id, target: vault-secret-id }
+    depends_on:
+      db-init: { condition: service_completed_successfully }
+      vault: { condition: service_healthy }
+    networks: [backend, data, secretos]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8082/health || exit 1"]
+      interval: 5s
+      retries: 30
+
+  payments:
+    <<: *node
+    container_name: fk-payments
+    command: ["node", "services/payments/index.js"]
+    environment:
+      <<: *vault-env
+      SERVICE_NAME: "payments"
+      PORT: "8084"
+      DB_HOST: "mysql"
+      AUTH_URL: "http://auth:8086"
+      ORDERS_URL: "http://orders:8082"
+      CLIENTS_URL: "http://clients:8083"
+      SERVIPAG_URL: "http://servipag-sandbox:8090"
+      MAIL_URL: "http://mail-sandbox:8025"
+      PUBLIC_URL: "http://localhost:8080"
+      OUTBOX_INTERVAL_MS: "5000"
+    secrets:
+      - { source: vault-payments-role-id, target: vault-role-id }
+      - { source: vault-payments-secret-id, target: vault-secret-id }
+    depends_on:
+      db-init: { condition: service_completed_successfully }
+      vault: { condition: service_healthy }
+    networks: [backend, data, secretos, proveedores]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8084/health || exit 1"]
+      interval: 5s
+      retries: 30
+
+  analytics:
+    <<: *node
+    container_name: fk-analytics
+    command: ["node", "services/analytics/index.js"]
+    environment:
+      <<: *vault-env
+      SERVICE_NAME: "analytics"
+      PORT: "8085"
+      MONGO_HOST: "mongo"
+      AUTH_URL: "http://auth:8086"
+    secrets:
+      - { source: vault-analytics-role-id, target: vault-role-id }
+      - { source: vault-analytics-secret-id, target: vault-secret-id }
+    depends_on:
+      db-init: { condition: service_completed_successfully }
+      vault: { condition: service_healthy }
+    networks: [backend, data, secretos]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8085/health || exit 1"]
+      interval: 5s
+      retries: 30
+
+  audit:
+    <<: *node
+    container_name: fk-audit
+    command: ["node", "services/audit/index.js"]
+    environment:
+      <<: *vault-env
+      SERVICE_NAME: "audit"
+      PORT: "8087"
+      MONGO_HOST: "mongo"
+      AUTH_URL: "http://auth:8086"
+    secrets:
+      - { source: vault-audit-role-id, target: vault-role-id }
+      - { source: vault-audit-secret-id, target: vault-secret-id }
+    depends_on:
+      db-init: { condition: service_completed_successfully }
+      vault: { condition: service_healthy }
+    networks: [backend, data, secretos]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8087/health || exit 1"]
+      interval: 5s
+      retries: 30
+
+  graphql:
+    <<: *node
+    container_name: fk-graphql
+    command: ["node", "graphql-gateway/index.js"]
+    environment:
+      <<: *vault-env
+      SERVICE_NAME: "graphql"
+      PORT: "4000"
+      AUTH_URL: "http://auth:8086"
+      ORDERS_URL: "http://orders:8082"
+      INVENTORY_URL: "http://inventory:8081"
+      PAYMENTS_URL: "http://payments:8084"
+    secrets:
+      - { source: vault-graphql-role-id, target: vault-role-id }
+      - { source: vault-graphql-secret-id, target: vault-secret-id }
+    depends_on:
+      db-init: { condition: service_completed_successfully }
+      vault: { condition: service_healthy }
+    networks: [backend, secretos]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:4000/health || exit 1"]
+      interval: 5s
+      retries: 30
+
+  gateway:
+    <<: *node
+    container_name: fk-gateway
+    command: ["node", "gateway/index.js"]
+    environment:
+      <<: *vault-env
+      SERVICE_NAME: "api-gateway"
+      PORT: "8000"
+      TLS: "off"
+      SERVIR_FRONTEND: "off"
+      MODULOS: "auth,inventory,orders,clients,payments,analytics,graphql,audit"
+      CORS_ORIGINS: "http://localhost:8080,http://127.0.0.1:8080"
+      COOKIE_SECURE: "off"
+      AUTH_URL: "http://auth:8086"
+      INVENTORY_URL: "http://inventory:8081"
+      CLIENTS_URL: "http://clients:8083"
+      ORDERS_URL: "http://orders:8082"
+      ORDERS_GRPC: "orders:50051"
+      PAYMENTS_URL: "http://payments:8084"
+      ANALYTICS_URL: "http://analytics:8085"
+      GRAPHQL_URL: "http://graphql:4000"
+      AUDIT_URL: "http://audit:8087"
+    secrets:
+      - { source: vault-gateway-role-id, target: vault-role-id }
+      - { source: vault-gateway-secret-id, target: vault-secret-id }
+    ports: ["8000:8000"]
+    depends_on:
+      auth: { condition: service_healthy }
+    networks: [edge, backend, secretos, proveedores]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8000/health || exit 1"]
+      interval: 5s
+      retries: 30
+
+  # ---------------- Dobles de prueba de proveedores externos (declarados) ----------------
+  servipag-sandbox:
+    <<: *node
+    container_name: fk-servipag
+    command: ["node", "sandbox/servipag/index.js"]
+    environment:
+      SERVICE_NAME: "servipag-sandbox"
+      PORT: "8090"
+      WEBHOOK_URL: "http://gateway:8000/api/v1/payments/webhooks/servipag"
+      SERVIPAG_PUBLIC_URL: "http://localhost:8090"
+      LOG_FORMAT: "pretty"
+    secrets: [servipag-api-key, servipag-webhook-secret, tls-ca-cert]
+    ports: ["8090:8090"]
+    networks: [proveedores]
+
+  mail-sandbox:
+    <<: *node
+    container_name: fk-correo
+    command: ["node", "sandbox/mail/index.js"]
+    environment:
+      SERVICE_NAME: "correo-prueba"
+      PORT: "8025"
+      LOG_FORMAT: "pretty"
+    secrets: [mail-api-key-clients, mail-api-key-payments, mail-api-key-auth]
+    ports: ["8025:8025"]
+    networks: [proveedores]
+
+  # ---------------- Frontend ----------------
+  frontend:
+    build:
+      context: ./web
+      dockerfile: ../demo/frontend/Dockerfile
+    image: fukusuke/frontend:e3
+    container_name: fk-frontend
+    restart: unless-stopped
+    ports: ["8080:80"]
+    depends_on:
+      gateway: { condition: service_started }
+    networks: [edge]
+
+networks:
+  edge: {}                        # navegador ↔ frontend (8080) y API Gateway (8000)
+  backend: { internal: true }     # gateway ↔ auth ↔ microservicios ↔ GraphQL (gRPC 50051 de orders solo aquí)
+  data: { internal: true }        # servicios ↔ MySQL / MongoDB (un usuario por servicio)
+  secretos: { internal: true }    # servicios ↔ Vault
+  operacion: {}                   # solo Vault, para publicar 127.0.0.1:8200 al operador
+  proveedores: {}                 # gateway/servicios ↔ simuladores de Servipag y correo
+
+volumes:
+  vault-data: {}
+  vault-logs: {}
+  e3-mysql-data: {}
+  e3-mongo-data: {}
+
+secrets:   # ./secrets (ignorada por git): npm run secrets + scripts/vault-servidor.js (credenciales AppRole en secrets/vault)
+  db-root: { file: ./secrets/db-root }
+  db-auth: { file: ./secrets/db-auth }
+  db-inventory: { file: ./secrets/db-inventory }
+  db-orders: { file: ./secrets/db-orders }
+  db-clients: { file: ./secrets/db-clients }
+  db-payments: { file: ./secrets/db-payments }
+  mongo-root: { file: ./secrets/mongo-root }
+  mongo-analytics: { file: ./secrets/mongo-analytics }
+  mongo-audit: { file: ./secrets/mongo-audit }
+  rut-encryption-key: { file: ./secrets/rut-encryption-key }
+  seed-admin-password: { file: ./secrets/seed-admin-password }
+  seed-despacho-password: { file: ./secrets/seed-despacho-password }
+  seed-dueno-password: { file: ./secrets/seed-dueno-password }
+  seed-cliente-base-password: { file: ./secrets/seed-cliente-base-password }
+  servipag-api-key: { file: ./secrets/servipag-api-key }
+  servipag-webhook-secret: { file: ./secrets/servipag-webhook-secret }
+  tls-ca-cert: { file: ./secrets/tls-ca-cert }
+  mail-api-key-clients: { file: ./secrets/mail-api-key-clients }
+  mail-api-key-payments: { file: ./secrets/mail-api-key-payments }
+  mail-api-key-auth: { file: ./secrets/mail-api-key-auth }
+  vault-auth-role-id: { file: ./secrets/vault/auth-role-id }
+  vault-auth-secret-id: { file: ./secrets/vault/auth-secret-id }
+  vault-inventory-role-id: { file: ./secrets/vault/inventory-role-id }
+  vault-inventory-secret-id: { file: ./secrets/vault/inventory-secret-id }
+  vault-clients-role-id: { file: ./secrets/vault/clients-role-id }
+  vault-clients-secret-id: { file: ./secrets/vault/clients-secret-id }
+  vault-orders-role-id: { file: ./secrets/vault/orders-role-id }
+  vault-orders-secret-id: { file: ./secrets/vault/orders-secret-id }
+  vault-payments-role-id: { file: ./secrets/vault/payments-role-id }
+  vault-payments-secret-id: { file: ./secrets/vault/payments-secret-id }
+  vault-analytics-role-id: { file: ./secrets/vault/analytics-role-id }
+  vault-analytics-secret-id: { file: ./secrets/vault/analytics-secret-id }
+  vault-audit-role-id: { file: ./secrets/vault/audit-role-id }
+  vault-audit-secret-id: { file: ./secrets/vault/audit-secret-id }
+  vault-graphql-role-id: { file: ./secrets/vault/graphql-role-id }
+  vault-graphql-secret-id: { file: ./secrets/vault/graphql-secret-id }
+  vault-gateway-role-id: { file: ./secrets/vault/gateway-role-id }
+  vault-gateway-secret-id: { file: ./secrets/vault/gateway-secret-id }
