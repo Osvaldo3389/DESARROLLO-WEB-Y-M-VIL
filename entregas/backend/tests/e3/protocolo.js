@@ -4,9 +4,10 @@
 // RUN (ejecución), E (evidencia). Las pantallas P01–P12 y los servicios S/G/R son los de la Unidad 2.
 // Regla: los criterios se fijaron ANTES de ejecutar; un cambio posterior se registra en CAMBIOS con su motivo.
 
-const VERSION = "PROTO-1.0";
+const VERSION = "PROTO-1.1";
 const CAMBIOS = [
   { version: "PROTO-1.0", fecha: "2026-12-08", cambio: "Versión inicial: 16 requisitos, 13 flujos, 22 criterios y 22 pruebas.", repetir: "—" },
+  { version: "PROTO-1.1", fecha: "2026-12-08", cambio: "Solo procedimiento de PR08 (tras RUN01): si la boleta no carga en la interfaz se registra como paso fallido con captura, en vez de interrumpir la prueba (en RUN01 quedó 'bloqueada' por esa espera). Ningún criterio cambia.", repetir: "PR08" },
 ];
 
 const REQUISITOS = [

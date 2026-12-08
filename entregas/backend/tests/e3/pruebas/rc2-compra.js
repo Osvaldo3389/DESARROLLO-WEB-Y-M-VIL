@@ -308,10 +308,12 @@ module.exports = {
         try {
           await UI.login(page, "cliente", ctx.claves.cliente);
           await page.goto(compra.url);
-          await page.waitForSelector("#sello-boleta:has-text('Pago confirmado')", { timeout: 20000 });
-          await UI.esperar(async () => (await page.locator("#aviso-parcial:not(.d-none)").count()) > 0, 8000);
+          // PROTO-1.1: si la boleta no carga se registra como paso fallido con su captura (no interrumpe la prueba)
+          const cargo = await page.waitForSelector("#sello-boleta:has-text('Pago confirmado')", { timeout: 20000 }).then(() => true).catch(() => false);
+          if (cargo) await UI.esperar(async () => (await page.locator("#aviso-parcial:not(.d-none)").count()) > 0, 8000);
           uiAviso = await page.locator("#aviso-parcial:not(.d-none)").count() > 0 ? (await page.textContent("#aviso-parcial")).trim() : null;
           P.evidencia("captura", "ui-boleta-inventory-detenido.png", await page.screenshot({ fullPage: true }), "boleta.php con inventory detenido: debe avisar que faltan datos");
+          P.paso("La boleta carga en la interfaz con inventory detenido", cargo, cargo ? "sello 'Pago confirmado' visible" : `no cargó en 20 s: "${(await page.textContent("#items-boleta")).replace(/\s+/g, " ").trim().slice(0, 80)}"`);
           P.paso("La interfaz no presenta la boleta parcial como completa (aviso visible)", !!uiAviso, uiAviso || "sin aviso visible");
         } finally { await bctx.close(); }
       }

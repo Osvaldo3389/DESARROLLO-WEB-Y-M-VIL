@@ -55,7 +55,7 @@ module.exports = {
         try {
           await page.goto(`${A.CONFIG.front}/menu.php`);
           await page.waitForSelector("#lista-productos .text-danger, #lista-productos .tarjeta-producto", { timeout: 15000 });
-          const mensaje = (await page.textContent("#lista-productos")).trim();
+          const mensaje = (await page.textContent("#lista-productos")).replace(/\s+/g, " ").trim();
           const tarjetas = await page.locator("#lista-productos .tarjeta-producto").count();
           P.evidencia("captura", `ui-carta-sin-inventory-${vp}.png`, await page.screenshot(), `menu.php con inventory detenido (${vp})`);
           const okUi = /No pudimos cargar la carta/.test(mensaje) && tarjetas === 0;
