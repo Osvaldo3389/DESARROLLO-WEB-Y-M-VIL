@@ -48,10 +48,11 @@ async function main() {
   const secrets = createSecretProvider();
   const jwks = createJwks(process.env.AUTH_URL || "http://auth:8086");
   const tk = {
-    orders: await secrets.obtener("gql-orders-read"),
-    inventory: await secrets.obtener("gql-inventory-read"),
-    payments: await secrets.obtener("gql-payments-read"),
+    orders: secrets.porReferencia("gql-orders-read"),       // se resuelven en cada llamada (rotación)
+    inventory: secrets.porReferencia("gql-inventory-read"),
+    payments: secrets.porReferencia("gql-payments-read"),
   };
+  for (const f of Object.values(tk)) await f();
   const schema = buildSchema(SDL);
   const registradas = {};
   for (const [nombre, def] of Object.entries(OPERACIONES)) {

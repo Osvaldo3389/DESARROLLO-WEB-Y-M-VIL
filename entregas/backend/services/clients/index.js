@@ -22,7 +22,8 @@ async function main() {
   const pool = await createPool(secrets, "clients");
   const jwks = createJwks(AUTH);
   const cif = crearCifrador(await secrets.obtener("rut-encryption-key"));
-  const clientsAuthToken = await secrets.obtener("clients-auth-token");
+  const clientsAuthToken = secrets.porReferencia("clients-auth-token"); // se resuelve en cada llamada (rotación)
+  await clientsAuthToken();
   const correo = await crearCorreo(secrets, { refSandbox: "mail-api-key-clients" });
   const tokens = [
     { caller: "gateway", ref: "gw-clients-token", value: await secrets.obtener("gw-clients-token") },

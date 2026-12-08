@@ -118,10 +118,11 @@ function registrarAuditoria(ev) {
 async function main() {
   const secrets = createSecretProvider();
   const jwks = createJwks(DESTINOS.auth);
-  const tokens = {};
+  // credencial de servicio propia para cada destino (gw-<destino>-token): se lee del Secret Manager en cada uso
+  // (caché con vencimiento + SIGHUP), así una rotación no exige reiniciar el gateway; nunca se registra el valor
+  const tok = (destino, forzar = false) => secrets.obtener(`gw-${destino}-token`, { forzar });
   log.info(`API Gateway: módulos desplegados = ${MODULOS.join(", ")}`);
-  // credencial de servicio propia para cada destino (gw-<destino>-token), leída del Secret Manager; nunca se registra el valor
-  for (const s of Object.keys(DESTINOS).filter(desplegado)) tokens[s] = await secrets.obtener(`gw-${s}-token`);
+  for (const s of Object.keys(DESTINOS).filter(desplegado)) await tok(s); // falla al arrancar si falta alguna
   const webhookSecret = desplegado("payments") ? await secrets.obtener("servipag-webhook-secret") : null;
   const claveIp = desplegado("audit") ? await secrets.obtener("audit-ip-key") : null;
   const hashIp = (ip) => (claveIp ? crypto.createHmac("sha256", claveIp).update(ip).digest("hex").slice(0, 16) : null);
@@ -136,7 +137,7 @@ async function main() {
     const lote = bitacora.splice(0, 200);
     try {
       const r = await fetch(`${DESTINOS.audit}/internal/events`, { method: "POST", signal: AbortSignal.timeout(3000),
-        headers: { Authorization: `Bearer ${tokens.audit}`, "Content-Type": "application/json" }, body: JSON.stringify({ eventos: lote }) });
+        headers: { Authorization: `Bearer ${await tok("audit")}`, "Content-Type": "application/json" }, body: JSON.stringify({ eventos: lote }) });
       if (r.status >= 500) throw new Error(`audit respondió ${r.status}`);
     } catch (e) {
       bitacora.unshift(...lote.slice(0, MAX_BITACORA - bitacora.length)); // se reintenta en el próximo ciclo
@@ -151,7 +152,7 @@ async function main() {
     let r;
     try {
       r = await fetch(`${DESTINOS.auth}/introspect`, { method: "POST", signal: AbortSignal.timeout(2500),
-        headers: { Authorization: `Bearer ${tokens.auth}`, "Content-Type": "application/json", "X-Correlation-Id": correlationId },
+        headers: { Authorization: `Bearer ${await tok("auth")}`, "Content-Type": "application/json", "X-Correlation-Id": correlationId },
         body: JSON.stringify({ token, permiso: ruta.permiso || null, roles: ruta.roles || null, ruta: ruta.id }) });
     } catch (e) {
       log.warn("Auth Service no responde: no se puede validar la sesión", { correlationId });
@@ -172,9 +173,9 @@ async function main() {
     return clienteCocina;
   };
   // R42: abre StreamKitchenOrders en orders y reenvía cada evento al navegador como Server-Sent Events (text/event-stream)
-  function cocinaEnVivo(req, res, user, ruta, correlationId) {
+  async function cocinaEnVivo(req, res, user, ruta, correlationId) {
     const md = new grpc.Metadata();
-    md.set("authorization", `Bearer ${tokens.orders}`);
+    md.set("authorization", `Bearer ${await tok("orders")}`);
     md.set("x-user-token", user.token);
     md.set("x-correlation-id", correlationId);
     log.paso(`-> gRPC KitchenOrders/StreamKitchenOrders a orders (${ORDERS_GRPC}) con la credencial de servicio 'gw-orders-token' + JWT del usuario; ` +
@@ -327,7 +328,7 @@ async function main() {
 
     // ---- reenvío al destino interno (solo cabeceras permitidas) ----
     const destinoPath = ruta.targetPath.replace(/:(\w+)/g, (_, k) => encodeURIComponent(decodeURIComponent(params[k])));
-    const headers = { Authorization: `Bearer ${tokens[ruta.target]}`, "X-Correlation-Id": correlationId };
+    const headers = { Authorization: `Bearer ${await tok(ruta.target)}`, "X-Correlation-Id": correlationId };
     if (body) headers["Content-Type"] = "application/json";
     if (user) headers["X-User-Token"] = user.token;
     if (ruta.idempotency) headers["Idempotency-Key"] = String(req.headers["idempotency-key"]).slice(0, 64);
@@ -345,8 +346,22 @@ async function main() {
       log.warn(`${ruta.target} no respondió (${e.name === "AbortError" ? "tiempo agotado" : "sin conexión"})`, { correlationId });
       return enviar(res, e.name === "AbortError" ? 504 : 503, errorJson(e.name === "AbortError" ? "GATEWAY_TIMEOUT" : "SERVICE_UNAVAILABLE", "Servicio no disponible"));
     } finally { clearTimeout(timer); }
+    let data = Buffer.from(await r.arrayBuffer());
+    // 401 por credencial de SERVICIO (no del usuario): puede ser una rotación recién hecha → releer el secreto y reintentar una vez
+    if (r.status === 401 && data.length < 4096 && /credencial de servicio/i.test(data.toString("utf8"))) {
+      const anterior = headers.Authorization;
+      headers.Authorization = `Bearer ${await tok(ruta.target, true)}`;
+      if (headers.Authorization !== anterior) {
+        log.info(`${ruta.target} rechazó la credencial 'gw-${ruta.target}-token': se releyó del Secret Manager (versión nueva) y se reintenta`, { correlationId });
+        try {
+          r = await fetch(`${DESTINOS[ruta.target]}${destinoPath}${url.search}`, { method: req.method, headers, body, signal: AbortSignal.timeout(ruta.timeoutMs || 2500), redirect: "manual" });
+          data = Buffer.from(await r.arrayBuffer());
+        } catch (e) {
+          return enviar(res, 503, errorJson("SERVICE_UNAVAILABLE", "Servicio no disponible"));
+        }
+      }
+    }
     log.paso(`<- ${ruta.target} respondió ${r.status}`, { ms: Date.now() - tDestino, correlationId });
-    const data = Buffer.from(await r.arrayBuffer());
     if (r.status >= 400 && data.length < 4096) { try { res.fkMotivo = String(JSON.parse(data).error.code).slice(0, 40); } catch { /* sin código */ } }
     const out = { "X-Destino": ruta.target };
     if (r.headers.get("content-type")) out["Content-Type"] = r.headers.get("content-type");

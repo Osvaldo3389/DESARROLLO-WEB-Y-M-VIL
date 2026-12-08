@@ -1,7 +1,23 @@
 // Cliente HTTP interno con timeout, token de servicio y propagación de identidad verificada.
+// token: texto o función del Secret Manager (secrets.porReferencia(ref)). Con función, si el destino responde 401 por
+// credencial de servicio (p. ej. justo después de una rotación) se relee el secreto y se reintenta UNA vez.
 const { E } = require("./errors");
+const log = require("./log");
 
 async function callService(url, { method = "GET", token, userToken, body, timeoutMs = 2000, correlationId, headers = {} } = {}) {
+  const valorToken = typeof token === "function" ? await token(false) : token;
+  const r = await llamar(url, { method, token: valorToken, userToken, body, timeoutMs, correlationId, headers });
+  if (r.status === 401 && typeof token === "function" && r.body && r.body.error && /credencial de servicio/i.test(r.body.error.message || "")) {
+    const nuevo = await token(true);
+    if (nuevo !== valorToken) {
+      log.info(`credencial de servicio '${token.ref}' rechazada por ${new URL(url).host}: se releyó del Secret Manager (versión nueva) y se reintenta`, { correlationId });
+      return llamar(url, { method, token: nuevo, userToken, body, timeoutMs, correlationId, headers });
+    }
+  }
+  return r;
+}
+
+async function llamar(url, { method, token, userToken, body, timeoutMs, correlationId, headers }) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   const h = { ...headers };

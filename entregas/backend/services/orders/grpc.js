@@ -5,7 +5,7 @@
 // constante con el secreto 'gw-orders-token', y el JWT del usuario re-verificado con la JWKS de Auth con el permiso
 // despacho.gestionar. Sin eso: UNAUTHENTICATED o PERMISSION_DENIED. Todo queda en el log con el correlationId.
 const { grpc, cargarContrato } = require("../../shared/grpc");
-const { safeEqual, verifyUserToken } = require("../../shared/auth");
+const { verifyUserToken, verificarCredencial } = require("../../shared/auth");
 const log = require("../../shared/log");
 
 function iniciarGrpc({ tokens, jwks, colaActual, pedidoCocina, cocina, host, port }) {
@@ -17,12 +17,16 @@ function iniciarGrpc({ tokens, jwks, colaActual, pedidoCocina, cocina, host, por
   async function autorizar(call, metodo, cid) {
     const md = call.metadata;
     const m = /^Bearer (.+)$/.exec(String(md.get("authorization")[0] || ""));
-    const t = m && tokens.find((x) => safeEqual(x.value, m[1]));
-    if (!t) {
-      log.warn(`gRPC ${metodo} [RECHAZADO] ${m ? "la credencial no coincide con mis secretos" : "llamada SIN credencial de servicio"} -> UNAUTHENTICATED`, { correlationId: cid });
+    // misma verificación que HTTP: versión vigente del secreto o la anterior solo dentro del período de gracia
+    const v = m ? await verificarCredencial(m[1], tokens) : { ok: false };
+    if (!v.ok) {
+      const motivo = !m ? "llamada SIN credencial de servicio" : v.cual === "revocada"
+        ? `credencial ANTERIOR de '${v.ref}' (huella ${v.huella}), rotada y con la gracia vencida` : "la credencial no coincide con mis secretos";
+      log.warn(`gRPC ${metodo} [RECHAZADO] ${motivo} -> UNAUTHENTICATED`, { correlationId: cid });
       throw error(grpc.status.UNAUTHENTICATED, "Credencial de servicio inválida");
     }
-    log.paso(`gRPC ${metodo}: [OK] credencial de servicio verificada, llamador=${t.caller} (secreto '${t.ref}')`, { correlationId: cid });
+    const t = v.t;
+    log.paso(`gRPC ${metodo}: [OK] credencial de servicio verificada, llamador=${t.caller} (secreto '${v.ref}'${v.cual === "anterior" ? ", versión anterior en gracia" : ""}, huella ${v.huella})`, { correlationId: cid });
     let user;
     try {
       user = await verifyUserToken(String(md.get("x-user-token")[0] || ""), jwks);

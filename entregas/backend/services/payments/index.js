@@ -33,8 +33,10 @@ async function main() {
   const secrets = createSecretProvider();
   const pool = await createPool(secrets, "payments");
   const jwks = createJwks(process.env.AUTH_URL || "http://auth:8086");
-  const ordToken = await secrets.obtener("payments-orders-token");
-  const cliToken = await secrets.obtener("payments-clients-token");
+  // credenciales internas: se resuelven en cada llamada (caché con vencimiento + rotación), no quedan fijas al arrancar
+  const ordToken = secrets.porReferencia("payments-orders-token");
+  const cliToken = secrets.porReferencia("payments-clients-token");
+  await ordToken(); await cliToken(); // falla al arrancar si el administrador de secretos no las entrega
   const servipagKey = await secrets.obtener("servipag-api-key");
   const webhookSecret = await secrets.obtener("servipag-webhook-secret");
   const correo = await crearCorreo(secrets, { refSandbox: "mail-api-key-payments" });

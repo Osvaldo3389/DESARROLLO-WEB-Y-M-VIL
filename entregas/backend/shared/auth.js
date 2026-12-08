@@ -54,8 +54,41 @@ function safeEqual(a, b) {
 }
 
 // tokens: [{ caller: 'gateway', ref: 'gw-inventory-token', value: '...' }, ...]
-// Cada servicio compara la credencial recibida con SUS secretos (cargados del Secret Manager) en tiempo constante.
-// Se registra quién llamó y con qué secreto se verificó (nunca el valor); los rechazos se registran siempre.
+// Cada servicio compara la credencial recibida con SUS secretos en tiempo constante. Desde la E3 los valores no quedan
+// fijos al arrancar: se leen del Secret Manager (caché con vencimiento) y cada referencia acepta su versión VIGENTE y,
+// solo durante el período de gracia de una rotación, la ANTERIOR. Pasada la gracia la anterior se rechaza.
+// Si la credencial no coincide con nada se relee el Secret Manager (máximo una vez cada 5 s) antes de rechazar: así
+// una rotación no corta llamadas aunque el llamador recargue antes que el verificador.
+// Se registra quién llamó, con qué secreto y qué versión (huella), nunca el valor; los rechazos se registran siempre.
+let ultimaRelectura = 0;
+async function verificarCredencial(valor, tokens) {
+  const { proveedorActual, huella } = require("./secrets");
+  const secrets = proveedorActual();
+  const probar = async (forzar) => {
+    for (const t of tokens) {
+      const ref = t.ref || t.caller;
+      let c;
+      if (secrets && t.ref) {
+        try { c = await secrets.credencial(ref, { forzar }); } catch { c = null; }
+      }
+      if (!c) c = { vigente: t.value, anterior: null, anteriorHasta: null, version: null };
+      if (c.vigente && safeEqual(c.vigente, valor)) return { ok: true, t, ref, version: c.version, huella: huella(c.vigente), cual: "vigente" };
+      if (c.anterior && safeEqual(c.anterior, valor)) {
+        const vigenteHasta = c.anteriorHasta ? Date.parse(c.anteriorHasta) : 0;
+        if (Date.now() <= vigenteHasta) return { ok: true, t, ref, version: null, huella: huella(c.anterior), cual: "anterior", hasta: c.anteriorHasta };
+        return { ok: false, t, ref, huella: huella(c.anterior), cual: "revocada", hasta: c.anteriorHasta };
+      }
+    }
+    return null;
+  };
+  let res = await probar(false);
+  if (!res && secrets && Date.now() - ultimaRelectura > 5000) {
+    ultimaRelectura = Date.now();
+    res = await probar(true);
+  }
+  return res || { ok: false };
+}
+
 function serviceAuth(tokens) {
   const refs = tokens.map((x) => x.ref || x.caller).join(", ");
   return (req, res, next) => {
@@ -67,14 +100,22 @@ function serviceAuth(tokens) {
       log.warn(`[RECHAZADO] ${req.method} ${req.path}: llamada SIN credencial de servicio -> 401, no se atiende`, { correlationId: cid });
       return next(E.unauthorized("Falta credencial de servicio"));
     }
-    const t = tokens.find((x) => safeEqual(x.value, m[1]));
-    if (!t) {
-      log.warn(`[RECHAZADO] ${req.method} ${req.path}: la credencial no coincide con ninguno de mis secretos (${refs}) -> 401, no se atiende`, { correlationId: cid });
-      return next(E.unauthorized("Credencial de servicio inválida"));
-    }
-    req.caller = t.caller;
-    log.paso(`[OK] Credencial de servicio verificada: llamador=${t.caller}, coincide con el secreto '${t.ref || t.caller}'`, { metodo: req.method, path: req.path, correlationId: cid });
-    next();
+    verificarCredencial(m[1], tokens).then((v) => {
+      if (!v.ok && v.cual === "revocada") {
+        log.warn(`[RECHAZADO] ${req.method} ${req.path}: credencial ANTERIOR de '${v.ref}' (huella ${v.huella}): fue rotada y su período de gracia venció (${v.hasta}) -> 401, no se atiende`, { correlationId: cid });
+        return next(E.unauthorized("Credencial de servicio revocada"));
+      }
+      if (!v.ok) {
+        log.warn(`[RECHAZADO] ${req.method} ${req.path}: la credencial no coincide con ninguno de mis secretos (${refs}) -> 401, no se atiende`, { correlationId: cid });
+        return next(E.unauthorized("Credencial de servicio inválida"));
+      }
+      req.caller = v.t.caller;
+      req.credencial = { ref: v.ref, cual: v.cual, version: v.version };
+      const ver = v.version ? ` v${v.version}` : "";
+      if (v.cual === "anterior") log.info(`[OK] Credencial de servicio verificada con la versión ANTERIOR${ver} de '${v.ref}' (huella ${v.huella}), aceptada por período de gracia hasta ${v.hasta}: llamador=${v.t.caller}`, { metodo: req.method, path: req.path, correlationId: cid });
+      else log.paso(`[OK] Credencial de servicio verificada: llamador=${v.t.caller}, coincide con el secreto '${v.ref}'${ver} (huella ${v.huella})`, { metodo: req.method, path: req.path, correlationId: cid });
+      next();
+    }).catch(next);
   };
 }
 
@@ -119,4 +160,4 @@ const requirePermiso = (...permisos) => (req, res, next) => {
 };
 const tienePermiso = (user, permiso) => !!(user && user.permisos && user.permisos.includes(permiso));
 
-module.exports = { ISSUER, AUDIENCE, createJwks, verifyUserToken, serviceAuth, allowCallers, userContext, requireUser, requirePermiso, tienePermiso, safeEqual };
+module.exports = { ISSUER, AUDIENCE, createJwks, verifyUserToken, serviceAuth, verificarCredencial, allowCallers, userContext, requireUser, requirePermiso, tienePermiso, safeEqual };

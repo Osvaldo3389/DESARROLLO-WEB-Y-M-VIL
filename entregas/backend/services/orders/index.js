@@ -32,9 +32,11 @@ async function main() {
   const secrets = createSecretProvider();
   const pool = await createPool(secrets, "orders");
   const jwks = createJwks(process.env.AUTH_URL || "http://auth:8086");
-  const invToken = await secrets.obtener("orders-inventory-token");
-  const cliToken = await secrets.obtener("orders-clients-token");
-  const anaToken = await secrets.obtener("analytics-ingest-token");
+  // credenciales internas: se resuelven en cada llamada (caché con vencimiento + rotación), no quedan fijas al arrancar
+  const invToken = secrets.porReferencia("orders-inventory-token");
+  const cliToken = secrets.porReferencia("orders-clients-token");
+  const anaToken = secrets.porReferencia("analytics-ingest-token");
+  await invToken(); await cliToken(); await anaToken();
   const tokens = [
     { caller: "gateway", ref: "gw-orders-token", value: await secrets.obtener("gw-orders-token") },
     { caller: "payments", ref: "payments-orders-token", value: await secrets.obtener("payments-orders-token") },
