@@ -101,6 +101,33 @@ setInterval(() => { const a = Date.now(); for (const [k, v] of ventanas) if (a >
 
 const cache = new Map();
 
+// Circuito por destino (INC01): si un microservicio no respondió (sin conexión o tiempo agotado), durante CIRCUITO_MS
+// las solicitudes a ese destino se responden 503 de inmediato en vez de esperar otra vez el tiempo de espera completo.
+// Mientras el circuito está abierto el gateway consulta /health del destino cada segundo y lo cierra apenas responde,
+// así la recuperación no espera a que venza el circuito ni depende del tráfico de los usuarios.
+const CIRCUITO_MS = Number(process.env.CIRCUITO_MS || 5000);
+const caidos = new Map(); // destino -> { hasta, sonda }
+function abrirCircuito(destino, url) {
+  const c = caidos.get(destino);
+  if (c) { c.hasta = Date.now() + CIRCUITO_MS; return; }
+  const nuevo = { hasta: Date.now() + CIRCUITO_MS };
+  nuevo.sonda = setInterval(() => log.contexto.run({}, async () => { // sin el correlationId de la solicitud que lo abrió
+    try {
+      const r = await fetch(`${url}/health`, { signal: AbortSignal.timeout(800) });
+      if (r.ok) cerrarCircuito(destino, "su /health respondió");
+    } catch { /* sigue caído */ }
+  }), 1000);
+  nuevo.sonda.unref();
+  caidos.set(destino, nuevo);
+}
+function cerrarCircuito(destino, motivo) {
+  const c = caidos.get(destino);
+  if (!c) return;
+  clearInterval(c.sonda);
+  caidos.delete(destino);
+  log.info(`[CIRCUITO CERRADO] ${destino} volvió a responder (${motivo})`);
+}
+
 // ---------- bitácora de auditoría (servicio audit, MongoDB) ----------
 // Se registra toda operación que cambia datos, todo acceso a datos personales o descargas (ruta.audit) y todo rechazo
 // de seguridad (401/403/429). El registro va a un búfer en memoria y se envía en lotes cada segundo: nunca demora
@@ -326,6 +353,13 @@ async function main() {
       }
     }
 
+    // ---- circuito abierto: el destino falló hace instantes ----
+    if (caidos.has(ruta.target) && caidos.get(ruta.target).hasta > Date.now()) {
+      const seg = Math.ceil((caidos.get(ruta.target).hasta - Date.now()) / 1000);
+      log.warn(`[CIRCUITO ABIERTO] ${ruta.target} no respondió hace instantes: ${ruta.id} se responde 503 sin esperar (se reintenta en ${seg} s)`, { correlationId });
+      return enviar(res, 503, errorJson("SERVICE_UNAVAILABLE", "Servicio no disponible, intenta nuevamente en unos segundos"), { "Retry-After": String(seg) });
+    }
+
     // ---- reenvío al destino interno (solo cabeceras permitidas) ----
     const destinoPath = ruta.targetPath.replace(/:(\w+)/g, (_, k) => encodeURIComponent(decodeURIComponent(params[k])));
     const headers = { Authorization: `Bearer ${await tok(ruta.target)}`, "X-Correlation-Id": correlationId };
@@ -343,7 +377,8 @@ async function main() {
     try {
       r = await fetch(`${DESTINOS[ruta.target]}${destinoPath}${url.search}`, { method: req.method, headers, body, signal: ctrl.signal, redirect: "manual" });
     } catch (e) {
-      log.warn(`${ruta.target} no respondió (${e.name === "AbortError" ? "tiempo agotado" : "sin conexión"})`, { correlationId });
+      abrirCircuito(ruta.target, DESTINOS[ruta.target]);
+      log.warn(`${ruta.target} no respondió (${e.name === "AbortError" ? "tiempo agotado" : `sin conexión: ${(e.cause && e.cause.code) || e.message}`}); circuito abierto ${CIRCUITO_MS / 1000} s`, { correlationId });
       return enviar(res, e.name === "AbortError" ? 504 : 503, errorJson(e.name === "AbortError" ? "GATEWAY_TIMEOUT" : "SERVICE_UNAVAILABLE", "Servicio no disponible"));
     } finally { clearTimeout(timer); }
     let data = Buffer.from(await r.arrayBuffer());
@@ -361,6 +396,7 @@ async function main() {
         }
       }
     }
+    cerrarCircuito(ruta.target, `respondió ${r.status}`);
     log.paso(`<- ${ruta.target} respondió ${r.status}`, { ms: Date.now() - tDestino, correlationId });
     if (r.status >= 400 && data.length < 4096) { try { res.fkMotivo = String(JSON.parse(data).error.code).slice(0, 40); } catch { /* sin código */ } }
     const out = { "X-Destino": ruta.target };

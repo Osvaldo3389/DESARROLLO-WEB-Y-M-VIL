@@ -23,6 +23,9 @@ x-node: &node
   image: fukusuke/backend:e3
   restart: unless-stopped
   init: true          # tini como PID 1: reenvía SIGHUP (recarga de secretos tras una rotación) al proceso Node
+  # INC01: el nombre de un contenedor detenido no se resuelve y, en una red interna, la consulta DNS esperaba hasta el
+  # tiempo de espera del cliente (2–2,5 s) y bloqueaba el pool de hilos de Node. Con 1 s y 1 intento falla rápido.
+  dns_opt: ["timeout:1", "attempts:1"]
 
 x-vault-env: &vault-env
   SECRET_PROVIDER: vault

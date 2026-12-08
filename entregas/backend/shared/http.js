@@ -32,7 +32,9 @@ async function llamar(url, { method, token, userToken, body, timeoutMs, correlat
     try { json = text ? JSON.parse(text) : null; } catch { json = null; }
     return { status: r.status, body: json };
   } catch (err) {
-    throw E.unavailable(`Dependencia no disponible (${new URL(url).host})`);
+    // al cliente final no se le muestran nombres de servicios, hosts ni puertos internos (INC02): eso queda solo en el log
+    log.warn(`dependencia interna no disponible: ${new URL(url).host} (${err.name === "AbortError" ? "tiempo agotado" : (err.cause && err.cause.code) || err.message})`, { correlationId });
+    throw E.unavailable("No pudimos completar la operación en este momento. Intenta nuevamente en unos segundos.");
   } finally {
     clearTimeout(timer);
   }
