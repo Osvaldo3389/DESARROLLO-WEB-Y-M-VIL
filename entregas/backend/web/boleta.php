@@ -41,6 +41,7 @@
                     <span class="text-muted small" id="emision-boleta"></span>
                 </div>
 
+                <div id="aviso-parcial" class="alerta-radio alerta-error d-none" role="alert"></div>
                 <div id="items-boleta"></div>
 
                 <div class="boleta-linea mt-2">
@@ -83,6 +84,8 @@
         const contenedor = document.getElementById("items-boleta");
         const sello = document.getElementById("sello-boleta");
         let intentos = 0;
+        let temporizador = null;
+        const reintentar = (ms) => { if (intentos++ < 10) { clearTimeout(temporizador); temporizador = setTimeout(cargarBoleta, ms); } };
 
         async function cargarBoleta() {
             if (!pedidoId) { contenedor.innerHTML = `<p class="text-muted text-center">Sin pedido para mostrar.</p>`; sello.textContent = "—"; return; }
@@ -97,6 +100,17 @@
                     <span>${formatearCLP(i.subtotal)}</span>
                 </div>`).join("");
             document.getElementById("total-boleta").textContent = formatearCLP(resumen.total);
+            // Respuesta parcial de GraphQL (un subsistema no respondió): se avisa en pantalla, no se presenta como completa
+            const aviso = document.getElementById("aviso-parcial");
+            if (r.errors && r.errors.length) {
+                const QUE = { INVENTORY_UNAVAILABLE: "los nombres de los productos", PAYMENTS_UNAVAILABLE: "el estado del pago" };
+                const faltan = [...new Set(r.errors.map(e => QUE[e.extensions && e.extensions.code] || "parte de la información"))];
+                aviso.textContent = "Boleta incompleta: en este momento no pudimos obtener " + faltan.join(" y ") + ". Los montos son los registrados; vuelve a cargar en unos segundos.";
+                aviso.classList.remove("d-none");
+                reintentar(3000);
+            } else {
+                aviso.classList.add("d-none");
+            }
             const pago = resumen.pago;
             document.getElementById("metodo-boleta").textContent = pago ? (pago.metodo === "SERVIPAG" ? "Servipag" : "Depósito bancario") : "—";
             if (pago && pago.estado === "APROBADO") {
@@ -115,9 +129,8 @@
                 contenedor.insertAdjacentHTML("beforeend", `<p class="text-center mt-2"><a href="pago.php">Intentar nuevamente</a></p>`);
             } else {
                 sello.textContent = "⏳ Pago pendiente de confirmación";
-                if (intentos++ < 10) setTimeout(cargarBoleta, 2000);
+                reintentar(2000);
             }
-            if (r.errors) console.warn("Respuesta parcial:", r.errors);
         }
         cargarBoleta();
     </script>
