@@ -1,0 +1,6 @@
+mongosh> db = db.getSiblingDB("fk_analytics"); printjson(db.getCollectionNames()); db.getCollectionNames().forEach(c => print(c + ": " + db[c].countDocuments()));
+test> [
+  'eventos'
+]
+eventos: 26
+

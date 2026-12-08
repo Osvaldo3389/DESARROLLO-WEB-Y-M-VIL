@@ -1,0 +1,297 @@
+[
+  {
+    "quien": "CLIENTE",
+    "inicio": "2026-12-08T22:58:03.422Z",
+    "method": "GET",
+    "ruta": "/api/v1/orders/0a0f1b20-8027-4f65-af41-5e1ec35f403a",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Cookie": "[enmascarado]"
+      }
+    },
+    "respuesta": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "9c1eeb2d-1840-4635-89a2-4a9f11a25e5e",
+        "x-destino": "orders"
+      },
+      "body": {
+        "pedidoId": "0a0f1b20-8027-4f65-af41-5e1ec35f403a",
+        "estado": "PAGADO",
+        "total": 11980,
+        "creadoEn": "2026-12-08T22:57:02.679Z",
+        "pagadoEn": "2026-12-08T22:57:03.507Z",
+        "comuna": "Maipú",
+        "items": [
+          {
+            "itemId": "6f9eaad3-7b72-45c5-aa25-1bf336a5d52b",
+            "productoId": "c11def20-ef6f-483b-a26b-f7475f68c5e3",
+            "nombre": "Bebida Lata 350cc",
+            "cantidad": 1,
+            "precioUnitario": 1490,
+            "subtotal": 0,
+            "estado": "ANULADO",
+            "motivo": "Me equivoqué de bebida"
+          },
+          {
+            "itemId": "bfb20e7d-5088-48eb-976d-a5ceba12d65b",
+            "productoId": "26229394-7bb0-4376-8673-b22fcf153c95",
+            "nombre": "California Roll",
+            "cantidad": 2,
+            "precioUnitario": 5990,
+            "subtotal": 11980,
+            "estado": "VIGENTE"
+          }
+        ]
+      }
+    },
+    "cid": "9c1eeb2d-1840-4635-89a2-4a9f11a25e5e",
+    "ms": 29
+  },
+  {
+    "quien": "CLIENTE",
+    "inicio": "2026-12-08T22:58:03.451Z",
+    "method": "GET",
+    "ruta": "/api/v1/payments/4d0576f5-400a-4560-8788-a02fe117f0be/boleta",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Cookie": "[enmascarado]"
+      }
+    },
+    "respuesta": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "7b526f0d-17b6-4579-9010-31300c53d411",
+        "x-destino": "payments"
+      },
+      "body": {
+        "folio": "B-000001",
+        "fechaEmision": "2026-12-08T22:57:03.000Z",
+        "cajeroVirtual": "Cajero Virtual 01",
+        "pedidoId": "0a0f1b20-8027-4f65-af41-5e1ec35f403a",
+        "items": [
+          {
+            "nombre": "California Roll",
+            "cantidad": 2,
+            "subtotal": 11980,
+            "precioUnitario": 5990
+          }
+        ],
+        "total": 11980,
+        "metodoPago": "SERVIPAG"
+      }
+    },
+    "cid": "7b526f0d-17b6-4579-9010-31300c53d411",
+    "ms": 27
+  },
+  {
+    "quien": "CLIENTE",
+    "inicio": "2026-12-08T22:58:03.478Z",
+    "method": "POST",
+    "ruta": "/api/v1/graphql",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Cookie": "[enmascarado]",
+        "X-CSRF-Token": "[enmascarado]",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "operationName": "ResumenPedido",
+        "variables": {
+          "pedidoId": "0a0f1b20-8027-4f65-af41-5e1ec35f403a"
+        }
+      }
+    },
+    "respuesta": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "31cc7c99-dfc9-409b-b080-bcdab649ff06",
+        "x-destino": "graphql"
+      },
+      "body": {
+        "data": {
+          "resumenPedido": {
+            "pedidoId": "0a0f1b20-8027-4f65-af41-5e1ec35f403a",
+            "estado": "PAGADO",
+            "total": 11980,
+            "creadoEn": "2026-12-08T22:57:02.679Z",
+            "items": [
+              {
+                "cantidad": 1,
+                "precioUnitario": 1490,
+                "subtotal": 0,
+                "estado": "ANULADO",
+                "producto": {
+                  "id": "c11def20-ef6f-483b-a26b-f7475f68c5e3",
+                  "nombre": "Bebida Lata 350cc",
+                  "imagen": "img/bebida-lata.jpg"
+                }
+              },
+              {
+                "cantidad": 2,
+                "precioUnitario": 5990,
+                "subtotal": 11980,
+                "estado": "VIGENTE",
+                "producto": {
+                  "id": "26229394-7bb0-4376-8673-b22fcf153c95",
+                  "nombre": "California Roll",
+                  "imagen": "img/california-roll.jpg"
+                }
+              }
+            ],
+            "pago": {
+              "pagoId": "4d0576f5-400a-4560-8788-a02fe117f0be",
+              "estado": "APROBADO",
+              "metodo": "SERVIPAG",
+              "folioBoleta": "B-000001"
+            }
+          }
+        },
+        "extensions": {
+          "llamadasInventario": 1
+        }
+      }
+    },
+    "cid": "31cc7c99-dfc9-409b-b080-bcdab649ff06",
+    "ms": 35
+  },
+  {
+    "quien": "CLIENTE nuevo (escritorio)",
+    "inicio": "2026-12-08T22:58:03.513Z",
+    "method": "GET",
+    "ruta": "/api/v1/orders/0a0f1b20-8027-4f65-af41-5e1ec35f403a",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Cookie": "[enmascarado]"
+      }
+    },
+    "respuesta": {
+      "status": 404,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "c3b628b4-bc93-4f37-baa1-9cfe7761df5f",
+        "x-destino": "orders"
+      },
+      "body": {
+        "error": {
+          "code": "NOT_FOUND",
+          "message": "Pedido no encontrado"
+        }
+      }
+    },
+    "cid": "c3b628b4-bc93-4f37-baa1-9cfe7761df5f",
+    "ms": 15
+  },
+  {
+    "quien": "CLIENTE nuevo (escritorio)",
+    "inicio": "2026-12-08T22:58:03.528Z",
+    "method": "GET",
+    "ruta": "/api/v1/payments/4d0576f5-400a-4560-8788-a02fe117f0be/boleta",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Cookie": "[enmascarado]"
+      }
+    },
+    "respuesta": {
+      "status": 404,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "1183e8c0-3320-425a-8ac1-d52082939c3e",
+        "x-destino": "payments"
+      },
+      "body": {
+        "error": {
+          "code": "NOT_FOUND",
+          "message": "Pago no encontrado"
+        }
+      }
+    },
+    "cid": "1183e8c0-3320-425a-8ac1-d52082939c3e",
+    "ms": 13
+  },
+  {
+    "quien": "CLIENTE nuevo (escritorio)",
+    "inicio": "2026-12-08T22:58:03.541Z",
+    "method": "GET",
+    "ruta": "/api/v1/payments/4d0576f5-400a-4560-8788-a02fe117f0be/boleta/pdf",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Cookie": "[enmascarado]"
+      }
+    },
+    "respuesta": {
+      "status": 404,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "a03c25a9-5ea1-42bd-bfda-1ec851886b75",
+        "x-destino": "payments"
+      },
+      "body": {
+        "error": {
+          "code": "NOT_FOUND",
+          "message": "Pago no encontrado"
+        }
+      }
+    },
+    "cid": "a03c25a9-5ea1-42bd-bfda-1ec851886b75",
+    "ms": 12
+  },
+  {
+    "quien": "CLIENTE nuevo (escritorio)",
+    "inicio": "2026-12-08T22:58:03.553Z",
+    "method": "POST",
+    "ruta": "/api/v1/graphql",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Cookie": "[enmascarado]",
+        "X-CSRF-Token": "[enmascarado]",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "operationName": "ResumenPedido",
+        "variables": {
+          "pedidoId": "0a0f1b20-8027-4f65-af41-5e1ec35f403a"
+        }
+      }
+    },
+    "respuesta": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "15c51792-2186-4ee4-8645-88d957c6684d",
+        "x-destino": "graphql"
+      },
+      "body": {
+        "data": {
+          "resumenPedido": null
+        },
+        "errors": [
+          {
+            "message": "Pedido no encontrado",
+            "path": [
+              "resumenPedido"
+            ],
+            "extensions": {
+              "code": "NOT_FOUND"
+            }
+          }
+        ],
+        "extensions": {
+          "llamadasInventario": 0
+        }
+      }
+    },
+    "cid": "15c51792-2186-4ee4-8645-88d957c6684d",
+    "ms": 18
+  }
+]

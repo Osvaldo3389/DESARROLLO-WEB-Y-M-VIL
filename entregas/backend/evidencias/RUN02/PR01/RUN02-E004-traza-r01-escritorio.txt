@@ -1,0 +1,13 @@
+===== fk-gateway (5 línea(s) con cid=881d37ac) =====
+19:55:35 INFO  [api-gateway] ==> GET /api/v1/products recibido desde http://localhost:8080  cid=881d37ac
+19:55:35 INFO  [api-gateway] R01 es pública: se atiende como visitante (sin sesión)  cid=881d37ac
+19:55:35 INFO  [api-gateway] -> enrutando GET /api/v1/products a inventory (http://inventory:8081/products) con la credencial de servicio 'gw-inventory-token'  ruta=R01 cid=881d37ac
+19:55:35 INFO  [api-gateway] <- inventory respondió 200  ms=53 cid=881d37ac
+19:55:35 INFO  [api-gateway] <== GET /api/v1/products -> 200  ruta=R01 rol=ANONIMO ms=60 cid=881d37ac
+
+===== fk-inventory (5 línea(s) con cid=881d37ac) =====
+19:55:35 INFO  [inventory] [OK] Credencial de servicio verificada: llamador=gateway, coincide con el secreto 'gw-inventory-token' v1 (huella affa2360)  metodo=GET path=/products cid=881d37ac
+19:55:35 INFO  [inventory] BD fk_inventory: CONSULTA SELECT COUNT productos, categorias -> total 11  ms=31 cid=881d37ac
+19:55:35 INFO  [inventory] BD fk_inventory: CONSULTA SELECT productos, categorias -> 11 fila(s) leída(s)  ms=2 cid=881d37ac
+19:55:35 INFO  [inventory] CARTA: 11 producto(s) leídos de fk_inventory.productos (solo disponibles)  cid=881d37ac
+19:55:35 INFO  [inventory] GET /products -> 200  llamador=gateway ms=46 cid=881d37ac

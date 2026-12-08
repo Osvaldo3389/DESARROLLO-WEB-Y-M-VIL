@@ -1,0 +1,12 @@
+mysql> SELECT c.email, c.nombre, LEFT(HEX(c.run_cifrado), 24) AS run_cifrado_hex, c.run_hash IS NOT NULL AS tiene_hash FROM fk_clients.clientes c WHERE c.email='e3.run03.movil.70884454@example.com';
+SELECT email, usuario, rol, email_verificado, estado FROM fk_auth.cuentas WHERE email='e3.run03.movil.70884454@example.com';
++-------------------------------------+----------------------------+--------------------------+------------+
+| email                               | nombre                     | run_cifrado_hex          | tiene_hash |
++-------------------------------------+----------------------------+--------------------------+------------+
+| e3.run03.movil.70884454@example.com | Valentina Soto (prueba E3) | 76313A53532F4E5567494634 |          1 |
++-------------------------------------+----------------------------+--------------------------+------------+
++-------------------------------------+---------------+---------+------------------+--------+
+| email                               | usuario       | rol     | email_verificado | estado |
++-------------------------------------+---------------+---------+------------------+--------+
+| e3.run03.movil.70884454@example.com | e3mov70884454 | CLIENTE |                1 | ACTIVA |
++-------------------------------------+---------------+---------+------------------+--------+

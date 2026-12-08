@@ -1,0 +1,20 @@
+mysql> SELECT pago_id, metodo, estado, monto FROM fk_payments.pagos WHERE pedido_id IN ('efdc85ae-568b-400f-9bbd-fbeead6cf0cf','3cfb32c3-0355-49bf-8a49-a9680083c757');
+SELECT numero_operacion, pago_id, fecha_deposito FROM fk_payments.depositos_confirmados WHERE numero_operacion='OP-RUN01-12036';
+SELECT pedido_id, estado FROM fk_orders.pedidos WHERE pedido_id IN ('efdc85ae-568b-400f-9bbd-fbeead6cf0cf','3cfb32c3-0355-49bf-8a49-a9680083c757');
++--------------------------------------+----------+-----------+-------+
+| pago_id                              | metodo   | estado    | monto |
++--------------------------------------+----------+-----------+-------+
+| bae23b64-f849-4d4b-b04f-f1a5c39bab4f | DEPOSITO | PENDIENTE |  9980 |
+| 0f713755-fa6e-4008-8cec-6ba4e06d0b5b | DEPOSITO | APROBADO  |  4990 |
++--------------------------------------+----------+-----------+-------+
++------------------+--------------------------------------+----------------+
+| numero_operacion | pago_id                              | fecha_deposito |
++------------------+--------------------------------------+----------------+
+| OP-RUN01-12036   | 0f713755-fa6e-4008-8cec-6ba4e06d0b5b | 2026-12-08     |
++------------------+--------------------------------------+----------------+
++--------------------------------------+----------------+
+| pedido_id                            | estado         |
++--------------------------------------+----------------+
+| 3cfb32c3-0355-49bf-8a49-a9680083c757 | PENDIENTE_PAGO |
+| efdc85ae-568b-400f-9bbd-fbeead6cf0cf | PAGADO         |
++--------------------------------------+----------------+

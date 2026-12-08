@@ -1,0 +1,369 @@
+{
+  "inicio": "2026-12-08T22:59:04.130Z",
+  "vault": [
+    {
+      "servicio": "auth",
+      "ok": true,
+      "propias": {
+        "auth-jwt-private-key": 200,
+        "gw-auth-token": 200,
+        "clients-auth-token": 200,
+        "mail-api-key-auth": 200,
+        "resend-api-key": 404,
+        "db-auth": 200
+      },
+      "ajenas": {
+        "gw-orders-token": 403,
+        "payments-orders-token": 403,
+        "rut-encryption-key": 403,
+        "servipag-webhook-secret": 403
+      },
+      "escribirPropia": 403,
+      "observado": "propias 5/6 → 200; ajenas gw-orders-token=403, payments-orders-token=403, rut-encryption-key=403, servipag-webhook-secret=403; escribir 403"
+    },
+    {
+      "servicio": "inventory",
+      "ok": true,
+      "propias": {
+        "gw-inventory-token": 200,
+        "orders-inventory-token": 200,
+        "gql-inventory-read": 200,
+        "db-inventory": 200
+      },
+      "ajenas": {
+        "auth-jwt-private-key": 403,
+        "gw-orders-token": 403,
+        "payments-orders-token": 403,
+        "rut-encryption-key": 403
+      },
+      "escribirPropia": 403,
+      "observado": "propias 4/4 → 200; ajenas auth-jwt-private-key=403, gw-orders-token=403, payments-orders-token=403, rut-encryption-key=403; escribir 403"
+    },
+    {
+      "servicio": "orders",
+      "ok": true,
+      "propias": {
+        "gw-orders-token": 200,
+        "payments-orders-token": 200,
+        "gql-orders-read": 200,
+        "orders-inventory-token": 200,
+        "orders-clients-token": 200,
+        "analytics-ingest-token": 200,
+        "db-orders": 200
+      },
+      "ajenas": {
+        "auth-jwt-private-key": 403,
+        "rut-encryption-key": 403,
+        "servipag-webhook-secret": 403,
+        "db-payments": 403
+      },
+      "escribirPropia": 403,
+      "observado": "propias 7/7 → 200; ajenas auth-jwt-private-key=403, rut-encryption-key=403, servipag-webhook-secret=403, db-payments=403; escribir 403"
+    },
+    {
+      "servicio": "clients",
+      "ok": true,
+      "propias": {
+        "gw-clients-token": 200,
+        "orders-clients-token": 200,
+        "payments-clients-token": 200,
+        "clients-auth-token": 200,
+        "mail-api-key-clients": 200,
+        "resend-api-key": 404,
+        "rut-encryption-key": 200,
+        "db-clients": 200
+      },
+      "ajenas": {
+        "auth-jwt-private-key": 403,
+        "gw-orders-token": 403,
+        "payments-orders-token": 403,
+        "servipag-webhook-secret": 403
+      },
+      "escribirPropia": 403,
+      "observado": "propias 7/8 → 200; ajenas auth-jwt-private-key=403, gw-orders-token=403, payments-orders-token=403, servipag-webhook-secret=403; escribir 403"
+    },
+    {
+      "servicio": "payments",
+      "ok": true,
+      "propias": {
+        "gw-payments-token": 200,
+        "gql-payments-read": 200,
+        "payments-orders-token": 200,
+        "payments-clients-token": 200,
+        "servipag-api-key": 200,
+        "servipag-webhook-secret": 200,
+        "mail-api-key-payments": 200,
+        "resend-api-key": 404,
+        "db-payments": 200
+      },
+      "ajenas": {
+        "auth-jwt-private-key": 403,
+        "gw-orders-token": 403,
+        "rut-encryption-key": 403,
+        "mongo-audit": 403
+      },
+      "escribirPropia": 403,
+      "observado": "propias 8/9 → 200; ajenas auth-jwt-private-key=403, gw-orders-token=403, rut-encryption-key=403, mongo-audit=403; escribir 403"
+    },
+    {
+      "servicio": "analytics",
+      "ok": true,
+      "propias": {
+        "gw-analytics-token": 200,
+        "analytics-ingest-token": 200,
+        "mongo-analytics": 200
+      },
+      "ajenas": {
+        "auth-jwt-private-key": 403,
+        "gw-orders-token": 403,
+        "payments-orders-token": 403,
+        "rut-encryption-key": 403
+      },
+      "escribirPropia": 403,
+      "observado": "propias 3/3 → 200; ajenas auth-jwt-private-key=403, gw-orders-token=403, payments-orders-token=403, rut-encryption-key=403; escribir 403"
+    },
+    {
+      "servicio": "audit",
+      "ok": true,
+      "propias": {
+        "gw-audit-token": 200,
+        "mongo-audit": 200
+      },
+      "ajenas": {
+        "auth-jwt-private-key": 403,
+        "gw-orders-token": 403,
+        "payments-orders-token": 403,
+        "rut-encryption-key": 403
+      },
+      "escribirPropia": 403,
+      "observado": "propias 2/2 → 200; ajenas auth-jwt-private-key=403, gw-orders-token=403, payments-orders-token=403, rut-encryption-key=403; escribir 403"
+    },
+    {
+      "servicio": "graphql",
+      "ok": true,
+      "propias": {
+        "gw-graphql-token": 200,
+        "gql-orders-read": 200,
+        "gql-inventory-read": 200,
+        "gql-payments-read": 200
+      },
+      "ajenas": {
+        "auth-jwt-private-key": 403,
+        "gw-orders-token": 403,
+        "payments-orders-token": 403,
+        "rut-encryption-key": 403
+      },
+      "escribirPropia": 403,
+      "observado": "propias 4/4 → 200; ajenas auth-jwt-private-key=403, gw-orders-token=403, payments-orders-token=403, rut-encryption-key=403; escribir 403"
+    },
+    {
+      "servicio": "gateway",
+      "ok": true,
+      "propias": {
+        "gw-auth-token": 200,
+        "gw-inventory-token": 200,
+        "gw-orders-token": 200,
+        "gw-clients-token": 200,
+        "gw-payments-token": 200,
+        "gw-analytics-token": 200,
+        "gw-graphql-token": 200,
+        "gw-audit-token": 200,
+        "audit-ip-key": 200,
+        "servipag-webhook-secret": 200
+      },
+      "ajenas": {
+        "auth-jwt-private-key": 403,
+        "payments-orders-token": 403,
+        "rut-encryption-key": 403,
+        "db-payments": 403
+      },
+      "escribirPropia": 403,
+      "observado": "propias 10/10 → 200; ajenas auth-jwt-private-key=403, payments-orders-token=403, rut-encryption-key=403, db-payments=403; escribir 403"
+    }
+  ],
+  "contenedores": [
+    {
+      "servicio": "auth",
+      "ok": true,
+      "archivos": [
+        "vault-role-id",
+        "vault-secret-id"
+      ],
+      "variablesSospechosas": [],
+      "observado": "/run/secrets: vault-role-id, vault-secret-id; variables con credenciales: ninguna"
+    },
+    {
+      "servicio": "inventory",
+      "ok": true,
+      "archivos": [
+        "vault-role-id",
+        "vault-secret-id"
+      ],
+      "variablesSospechosas": [],
+      "observado": "/run/secrets: vault-role-id, vault-secret-id; variables con credenciales: ninguna"
+    },
+    {
+      "servicio": "orders",
+      "ok": true,
+      "archivos": [
+        "vault-role-id",
+        "vault-secret-id"
+      ],
+      "variablesSospechosas": [],
+      "observado": "/run/secrets: vault-role-id, vault-secret-id; variables con credenciales: ninguna"
+    },
+    {
+      "servicio": "clients",
+      "ok": true,
+      "archivos": [
+        "vault-role-id",
+        "vault-secret-id"
+      ],
+      "variablesSospechosas": [],
+      "observado": "/run/secrets: vault-role-id, vault-secret-id; variables con credenciales: ninguna"
+    },
+    {
+      "servicio": "payments",
+      "ok": true,
+      "archivos": [
+        "vault-role-id",
+        "vault-secret-id"
+      ],
+      "variablesSospechosas": [],
+      "observado": "/run/secrets: vault-role-id, vault-secret-id; variables con credenciales: ninguna"
+    },
+    {
+      "servicio": "analytics",
+      "ok": true,
+      "archivos": [
+        "vault-role-id",
+        "vault-secret-id"
+      ],
+      "variablesSospechosas": [],
+      "observado": "/run/secrets: vault-role-id, vault-secret-id; variables con credenciales: ninguna"
+    },
+    {
+      "servicio": "audit",
+      "ok": true,
+      "archivos": [
+        "vault-role-id",
+        "vault-secret-id"
+      ],
+      "variablesSospechosas": [],
+      "observado": "/run/secrets: vault-role-id, vault-secret-id; variables con credenciales: ninguna"
+    },
+    {
+      "servicio": "graphql",
+      "ok": true,
+      "archivos": [
+        "vault-role-id",
+        "vault-secret-id"
+      ],
+      "variablesSospechosas": [],
+      "observado": "/run/secrets: vault-role-id, vault-secret-id; variables con credenciales: ninguna"
+    },
+    {
+      "servicio": "gateway",
+      "ok": true,
+      "archivos": [
+        "vault-role-id",
+        "vault-secret-id"
+      ],
+      "variablesSospechosas": [],
+      "observado": "/run/secrets: vault-role-id, vault-secret-id; variables con credenciales: ninguna"
+    }
+  ],
+  "mysql": [
+    {
+      "servicio": "auth",
+      "ok": true,
+      "grants": [
+        "GRANT USAGE ON *.* TO `fk_auth`@`%`",
+        "GRANT SELECT, INSERT, UPDATE, DELETE ON `fk_auth`.* TO `fk_auth`@`%`"
+      ],
+      "cruzado": {
+        "esquema": "fk_inventory",
+        "respuesta": "ERROR 1142 (42000) at line 1: SELECT command denied to user 'fk_auth'@'localhost' for table 'productos'"
+      },
+      "observado": "permisos solo en fk_auth: true; SELECT en fk_inventory: ERROR 1142 (42000) at line 1: SELECT command denied to user 'fk_auth'@'localhost' for table 'productos'"
+    },
+    {
+      "servicio": "inventory",
+      "ok": true,
+      "grants": [
+        "GRANT USAGE ON *.* TO `fk_inventory`@`%`",
+        "GRANT SELECT, INSERT, UPDATE, DELETE ON `fk_inventory`.* TO `fk_inventory`@`%`"
+      ],
+      "cruzado": {
+        "esquema": "fk_orders",
+        "respuesta": "ERROR 1142 (42000) at line 1: SELECT command denied to user 'fk_inventory'@'localhost' for table 'pedidos'"
+      },
+      "observado": "permisos solo en fk_inventory: true; SELECT en fk_orders: ERROR 1142 (42000) at line 1: SELECT command denied to user 'fk_inventory'@'localhost' for table 'pedidos'"
+    },
+    {
+      "servicio": "orders",
+      "ok": true,
+      "grants": [
+        "GRANT USAGE ON *.* TO `fk_orders`@`%`",
+        "GRANT SELECT, INSERT, UPDATE, DELETE ON `fk_orders`.* TO `fk_orders`@`%`"
+      ],
+      "cruzado": {
+        "esquema": "fk_clients",
+        "respuesta": "ERROR 1142 (42000) at line 1: SELECT command denied to user 'fk_orders'@'localhost' for table 'clientes'"
+      },
+      "observado": "permisos solo en fk_orders: true; SELECT en fk_clients: ERROR 1142 (42000) at line 1: SELECT command denied to user 'fk_orders'@'localhost' for table 'clientes'"
+    },
+    {
+      "servicio": "clients",
+      "ok": true,
+      "grants": [
+        "GRANT USAGE ON *.* TO `fk_clients`@`%`",
+        "GRANT SELECT, INSERT, UPDATE, DELETE ON `fk_clients`.* TO `fk_clients`@`%`"
+      ],
+      "cruzado": {
+        "esquema": "fk_payments",
+        "respuesta": "ERROR 1142 (42000) at line 1: SELECT command denied to user 'fk_clients'@'localhost' for table 'pagos'"
+      },
+      "observado": "permisos solo en fk_clients: true; SELECT en fk_payments: ERROR 1142 (42000) at line 1: SELECT command denied to user 'fk_clients'@'localhost' for table 'pagos'"
+    },
+    {
+      "servicio": "payments",
+      "ok": true,
+      "grants": [
+        "GRANT USAGE ON *.* TO `fk_payments`@`%`",
+        "GRANT SELECT, INSERT, UPDATE, DELETE ON `fk_payments`.* TO `fk_payments`@`%`"
+      ],
+      "cruzado": {
+        "esquema": "fk_auth",
+        "respuesta": "ERROR 1142 (42000) at line 1: SELECT command denied to user 'fk_payments'@'localhost' for table 'cuentas'"
+      },
+      "observado": "permisos solo en fk_payments: true; SELECT en fk_auth: ERROR 1142 (42000) at line 1: SELECT command denied to user 'fk_payments'@'localhost' for table 'cuentas'"
+    }
+  ],
+  "mongo": [
+    {
+      "servicio": "analytics_svc",
+      "ok": true,
+      "observado": "fk_analytics: permitido; fk_auditoria: Unauthorized"
+    },
+    {
+      "servicio": "audit_svc",
+      "ok": true,
+      "observado": "fk_auditoria: permitido; fk_analytics: Unauthorized"
+    }
+  ],
+  "red": [
+    {
+      "servicio": "fk-frontend → internos",
+      "ok": true,
+      "observado": "orders:8082=SIN ACCESO; payments:8084=SIN ACCESO; mysql:3306=SIN ACCESO; vault:8200=SIN ACCESO"
+    },
+    {
+      "servicio": "puertos publicados",
+      "ok": true,
+      "observado": "fk-frontend 0.0.0.0:8080->80/tcp, [::]:8080->80/tcp; fk-gateway 0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp; fk-inventory ; fk-audit ; fk-auth ; fk-payments ; fk-clients ; fk-analytics ; fk-orders ; fk-graphql ; fk-correo 0.0.0.0:8025->8025/tcp, [::]:8025->8025/tcp; fk-servipag 0.0.0.0:8090->8090/tcp, [::]:8090->8090/tcp; fk-vault 127.0.0.1:8200->8200/tcp; fk-mysql 3306/tcp, 33060/tcp; fk-mongo 27017/tcp"
+    }
+  ],
+  "ok": true,
+  "fin": "2026-12-08T22:59:24.721Z"
+}

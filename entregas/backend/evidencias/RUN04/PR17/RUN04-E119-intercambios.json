@@ -1,0 +1,444 @@
+[
+  {
+    "quien": "CLIENTE",
+    "inicio": "2026-12-08T23:10:51.126Z",
+    "method": "GET",
+    "ruta": "/api/v1/products?size=50",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Cookie": "[enmascarado]"
+      }
+    },
+    "respuesta": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "884f351d-74f5-4bf4-97d6-89ea42c8c7d9",
+        "x-destino": "inventory"
+      },
+      "body": {
+        "items": [
+          {
+            "id": "1801b02f-72f9-49ef-acf6-c79056a33362",
+            "nombre": "California Roll",
+            "descripcion": "Roll clásico relleno de kanikama, palta y pepino, cubierto con sésamo tostado. Disponible con o sin salsa acevichada.",
+            "formato": "8 piezas",
+            "categoria": "rolls",
+            "precio": 5990,
+            "imagen": "img/california-roll.jpg"
+          },
+          {
+            "id": "3eb0b035-3eb9-40f0-ac4a-db4576988a5c",
+            "nombre": "Ebi Tempura Roll",
+            "descripcion": "Roll frito relleno de camarón tempura y palta, cubierto con salsa acevichada y ciboulette.",
+            "formato": "8 piezas",
+            "categoria": "rolls",
+            "precio": 7490,
+            "imagen": "img/ebi-tempura.png"
+          },
+          {
+            "id": "36a377e0-3199-453e-9ac7-d5720dea4ef9",
+            "nombre": "Roll Acevichado",
+            "descripcion": "Roll relleno de camarón y palta, bañado en salsa acevichada picante y cebollín.",
+            "formato": "8 piezas",
+            "categoria": "rolls",
+            "precio": 6990,
+            "imagen": "img/roll-acevichado.jpg"
+          },
+          {
+            "id": "9cf8d55f-b7c7-4fa3-8017-6864759c43a4",
+            "nombre": "Temaki Salmón",
+            "descripcion": "Cono de alga nori relleno de arroz, salmón, palta y cebollín. Ideal para llevar.",
+            "formato": "1 unidad",
+            "categoria": "temaki",
+            "precio": 4990,
+            "imagen": "img/temaki-salmon.jpg"
+          },
+          {
+            "id": "91f79ff6-4137-4fe0-916f-92b2600ffcad",
+            "nombre": "Sashimi Salmón",
+            "descripcion": "Finas láminas de salmón fresco, cortadas al momento. Se sirve con jengibre encurtido y salsa de soya.",
+            "formato": "10 láminas",
+            "categoria": "sashimi",
+            "precio": 8990,
+            "imagen": "img/sashimi-salmon.jpg"
+          },
+          {
+            "id": "72b92009-1f15-456f-ae3f-92ac517a1a62",
+            "nombre": "Combo Fukusuke 30 piezas",
+            "descripcion": "Selección de nuestros rolls más pedidos: California, Ebi Tempura y Acevichado. Ideal para compartir.",
+            "formato": "30 piezas",
+            "categoria": "combos",
+            "precio": 15990,
+            "imagen": "img/combo-fukusuke.jpg"
+          },
+          {
+            "id": "d5c66ecd-c87d-48bb-b3ea-77c0a28c9970",
+            "nombre": "Gyozas de Cerdo",
+            "descripcion": "Empanaditas japonesas rellenas de cerdo y vegetales, selladas a la plancha y servidas con salsa ponzu.",
+            "formato": "6 unidades",
+            "categoria": "entradas",
+            "precio": 4490,
+            "imagen": "img/gyozas.jpg"
+          },
+          {
+            "id": "f79d7661-4fd2-4842-8eb6-874120ed1b0d",
+            "nombre": "Agua Mineral",
+            "descripcion": "Agua mineral con o sin gas, ideal para acompañar sushi.",
+            "formato": "500cc",
+            "categoria": "bebidas",
+            "precio": 1490,
+            "imagen": "img/agua-mineral.jpg"
+          },
+          {
+            "id": "20ee8082-412d-418c-8529-53bab5da5fae",
+            "nombre": "Bebida Botella 1 L",
+            "descripcion": "Formato botella de 1 litro, ideal para compartir en pedidos familiares.",
+            "formato": "1 L",
+            "categoria": "bebidas",
+            "precio": 2490,
+            "imagen": "img/bebida-1l.png"
+          },
+          {
+            "id": "a4fe95a1-5351-428d-ae6d-930e11e6aaab",
+            "nombre": "Bebida Lata 350cc",
+            "descripcion": "Bebida a elección (línea Cola, Naranja o Lima-Limón) para acompañar tu pedido.",
+            "formato": "350cc",
+            "categoria": "bebidas",
+            "precio": 1490,
+            "imagen": "img/bebida-lata.jpg"
+          },
+          {
+            "id": "cc14d51a-75b5-407e-a256-2eed3252aeb0",
+            "nombre": "Jugo Natural",
+            "descripcion": "Jugo de naranja natural, exprimido al momento. Sin azúcar añadida.",
+            "formato": "300cc",
+            "categoria": "bebidas",
+            "precio": 1990,
+            "imagen": "img/jugo-natural.jpg"
+          }
+        ],
+        "page": 1,
+        "total": 11
+      }
+    },
+    "cid": "884f351d-74f5-4bf4-97d6-89ea42c8c7d9",
+    "ms": 21
+  },
+  {
+    "quien": "CLIENTE",
+    "inicio": "2026-12-08T23:10:51.147Z",
+    "method": "POST",
+    "ruta": "/api/v1/orders",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Idempotency-Key": "816c421f-5227-47f7-8da8-c0210f9e3dfa",
+        "Cookie": "[enmascarado]",
+        "X-CSRF-Token": "[enmascarado]",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "items": [
+          {
+            "productoId": "9cf8d55f-b7c7-4fa3-8017-6864759c43a4",
+            "cantidad": 1
+          }
+        ],
+        "direccionId": "1659a7fa-744d-4eb6-9919-6513c1f60cd2"
+      }
+    },
+    "respuesta": {
+      "status": 201,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "0d79d1ef-8b8c-4371-b571-cbb42435604b",
+        "x-destino": "orders"
+      },
+      "body": {
+        "pedidoId": "7df72cdf-be9f-46fc-a101-eaa0974adedb",
+        "estado": "PENDIENTE_PAGO",
+        "total": 4990,
+        "creadoEn": "2026-12-08T23:10:51.171Z",
+        "pagadoEn": null,
+        "comuna": "Maipú",
+        "items": [
+          {
+            "itemId": "c347b635-9720-4d8d-a2f7-b99421130885",
+            "productoId": "9cf8d55f-b7c7-4fa3-8017-6864759c43a4",
+            "nombre": "Temaki Salmón",
+            "cantidad": 1,
+            "precioUnitario": 4990,
+            "subtotal": 4990,
+            "estado": "VIGENTE"
+          }
+        ]
+      }
+    },
+    "cid": "0d79d1ef-8b8c-4371-b571-cbb42435604b",
+    "ms": 35
+  },
+  {
+    "quien": "CLIENTE",
+    "inicio": "2026-12-08T23:10:51.182Z",
+    "method": "POST",
+    "ruta": "/api/v1/payments",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Idempotency-Key": "c3ea5c40-f4a5-40cc-90cb-56e45f5a889c",
+        "Cookie": "[enmascarado]",
+        "X-CSRF-Token": "[enmascarado]",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "pedidoId": "7df72cdf-be9f-46fc-a101-eaa0974adedb",
+        "metodo": "DEPOSITO"
+      }
+    },
+    "respuesta": {
+      "status": 201,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "eecf4687-46ce-44d6-b615-0e70cf8bc42b",
+        "x-destino": "payments"
+      },
+      "body": {
+        "pagoId": "c30fcb02-1cf9-4565-9fcc-c5b85a9cdeb8",
+        "estado": "PENDIENTE",
+        "instruccionesDeposito": {
+          "banco": "Banco de prueba",
+          "cuenta": "Cuenta corriente 00-111-22222-3 (ficticia)",
+          "referencia": "C30FCB02",
+          "monto": 4990
+        }
+      }
+    },
+    "cid": "eecf4687-46ce-44d6-b615-0e70cf8bc42b",
+    "ms": 25
+  },
+  {
+    "quien": "CLIENTE",
+    "inicio": "2026-12-08T23:10:51.219Z",
+    "method": "POST",
+    "ruta": "/api/v1/payments/c30fcb02-1cf9-4565-9fcc-c5b85a9cdeb8/confirmacion",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Cookie": "[enmascarado]",
+        "X-CSRF-Token": "[enmascarado]",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "numeroOperacion": "OP-RUN04-451147",
+        "fechaDeposito": "2026-12-08"
+      }
+    },
+    "respuesta": {
+      "status": 403,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "24269772-c663-402e-9422-76ef2968f3d5"
+      },
+      "body": {
+        "error": {
+          "code": "FORBIDDEN",
+          "message": "No autorizado"
+        }
+      }
+    },
+    "cid": "24269772-c663-402e-9422-76ef2968f3d5",
+    "ms": 7
+  },
+  {
+    "quien": "CLIENTE",
+    "inicio": "2026-12-08T23:10:51.278Z",
+    "method": "POST",
+    "ruta": "/api/v1/orders",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Idempotency-Key": "deb6a5e8-3bea-4eb7-b721-c6ed1fb9cd9e",
+        "Cookie": "[enmascarado]",
+        "X-CSRF-Token": "[enmascarado]",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "items": [
+          {
+            "productoId": "9cf8d55f-b7c7-4fa3-8017-6864759c43a4",
+            "cantidad": 2
+          }
+        ],
+        "direccionId": "1659a7fa-744d-4eb6-9919-6513c1f60cd2"
+      }
+    },
+    "respuesta": {
+      "status": 201,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "23628857-b792-458a-97c8-0f4c006bb3ce",
+        "x-destino": "orders"
+      },
+      "body": {
+        "pedidoId": "906c4188-6940-4be4-8947-eb36c9c4890e",
+        "estado": "PENDIENTE_PAGO",
+        "total": 9980,
+        "creadoEn": "2026-12-08T23:10:51.299Z",
+        "pagadoEn": null,
+        "comuna": "Maipú",
+        "items": [
+          {
+            "itemId": "69bf86a6-58f2-43c2-99ac-97ac1f593620",
+            "productoId": "9cf8d55f-b7c7-4fa3-8017-6864759c43a4",
+            "nombre": "Temaki Salmón",
+            "cantidad": 2,
+            "precioUnitario": 4990,
+            "subtotal": 9980,
+            "estado": "VIGENTE"
+          }
+        ]
+      }
+    },
+    "cid": "23628857-b792-458a-97c8-0f4c006bb3ce",
+    "ms": 30
+  },
+  {
+    "quien": "CLIENTE",
+    "inicio": "2026-12-08T23:10:51.308Z",
+    "method": "POST",
+    "ruta": "/api/v1/payments",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Idempotency-Key": "1f87241d-d2f6-4dcc-98a7-316756b1e41e",
+        "Cookie": "[enmascarado]",
+        "X-CSRF-Token": "[enmascarado]",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "pedidoId": "906c4188-6940-4be4-8947-eb36c9c4890e",
+        "metodo": "DEPOSITO"
+      }
+    },
+    "respuesta": {
+      "status": 201,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "1134a284-f1f9-4766-9899-4d4559d488b7",
+        "x-destino": "payments"
+      },
+      "body": {
+        "pagoId": "8a628814-64a4-43f8-b54a-55548a0c5358",
+        "estado": "PENDIENTE",
+        "instruccionesDeposito": {
+          "banco": "Banco de prueba",
+          "cuenta": "Cuenta corriente 00-111-22222-3 (ficticia)",
+          "referencia": "8A628814",
+          "monto": 9980
+        }
+      }
+    },
+    "cid": "1134a284-f1f9-4766-9899-4d4559d488b7",
+    "ms": 26
+  },
+  {
+    "quien": "ADMIN",
+    "inicio": "2026-12-08T23:10:51.207Z",
+    "method": "GET",
+    "ruta": "/api/v1/payments/pendientes",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Cookie": "[enmascarado]"
+      }
+    },
+    "respuesta": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "03290fdb-7993-4cd8-b1e3-622a2f7d5c90",
+        "x-destino": "payments"
+      },
+      "body": [
+        {
+          "pagoId": "c30fcb02-1cf9-4565-9fcc-c5b85a9cdeb8",
+          "pedidoId": "7df72cdf-be9f-46fc-a101-eaa0974adedb",
+          "monto": 4990,
+          "referencia": "C30FCB02",
+          "creadoEn": "2026-12-08T23:10:51.000Z"
+        }
+      ]
+    },
+    "cid": "03290fdb-7993-4cd8-b1e3-622a2f7d5c90",
+    "ms": 12
+  },
+  {
+    "quien": "ADMIN",
+    "inicio": "2026-12-08T23:10:51.226Z",
+    "method": "POST",
+    "ruta": "/api/v1/payments/c30fcb02-1cf9-4565-9fcc-c5b85a9cdeb8/confirmacion",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Cookie": "[enmascarado]",
+        "X-CSRF-Token": "[enmascarado]",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "numeroOperacion": "OP-RUN04-451147",
+        "fechaDeposito": "2026-12-08"
+      }
+    },
+    "respuesta": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "3883006f-77f7-4991-9a8a-74952ecc9c08",
+        "x-destino": "payments"
+      },
+      "body": {
+        "pagoId": "c30fcb02-1cf9-4565-9fcc-c5b85a9cdeb8",
+        "estado": "APROBADO",
+        "folioBoleta": "B-000006"
+      }
+    },
+    "cid": "3883006f-77f7-4991-9a8a-74952ecc9c08",
+    "ms": 52
+  },
+  {
+    "quien": "ADMIN",
+    "inicio": "2026-12-08T23:10:51.334Z",
+    "method": "POST",
+    "ruta": "/api/v1/payments/8a628814-64a4-43f8-b54a-55548a0c5358/confirmacion",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Cookie": "[enmascarado]",
+        "X-CSRF-Token": "[enmascarado]",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "numeroOperacion": "OP-RUN04-451147",
+        "fechaDeposito": "2026-12-08"
+      }
+    },
+    "respuesta": {
+      "status": 422,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "81aea419-b4d6-4279-8822-37e336fe0f00",
+        "x-destino": "payments"
+      },
+      "body": {
+        "error": {
+          "code": "OPERACION_USADA",
+          "message": "El número de operación ya fue utilizado"
+        }
+      }
+    },
+    "cid": "81aea419-b4d6-4279-8822-37e336fe0f00",
+    "ms": 14
+  }
+]

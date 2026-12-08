@@ -1,0 +1,16 @@
+===== fk-gateway (7 línea(s) con cid=15c638e1) =====
+20:09:57 INFO  [api-gateway] ==> POST /api/v1/payments recibido desde http://localhost:8080  cid=15c638e1
+20:09:57 INFO  [api-gateway] -> Auth Service: validar sesión y permiso (POST http://auth:8086/introspect)  ruta=R10 permiso=pagos.pagar cid=15c638e1
+20:09:57 INFO  [api-gateway] <- Auth Service: sesión VÁLIDA usuario=cliente rol=CLIENTE, permiso pagos.pagar CONCEDIDO  ms=5 cid=15c638e1
+20:09:57 INFO  [api-gateway] [OK] R10 autorizada: usuario=cliente rol=CLIENTE permiso=pagos.pagar  cid=15c638e1
+20:09:57 INFO  [api-gateway] -> enrutando POST /api/v1/payments a payments (http://payments:8084/payments) con la credencial de servicio 'gw-payments-token' + JWT del usuario  ruta=R10 cid=15c638e1
+20:09:58 INFO  [api-gateway] <- payments respondió 503  ms=1010 cid=15c638e1
+20:09:58 INFO  [api-gateway] <== POST /api/v1/payments -> 503  ruta=R10 rol=CLIENTE ms=1054 cid=15c638e1
+
+===== fk-payments (6 línea(s) con cid=15c638e1) =====
+20:09:57 INFO  [payments] [OK] Credencial de servicio verificada: llamador=gateway, coincide con el secreto 'gw-payments-token' v1 (huella 64ea54e5)  metodo=POST path=/payments cid=15c638e1
+20:09:57 INFO  [payments] [OK] JWT del usuario re-verificado con la clave pública de Auth (RS256): usuario=cliente rol=CLIENTE  cid=15c638e1
+20:09:57 INFO  [payments] [OK] Permiso pagos.pagar confirmado para rol=CLIENTE  cid=15c638e1
+20:09:57 INFO  [payments] BD fk_payments: CONSULTA SELECT pagos -> 0 fila(s) leída(s)  ms=1 cid=15c638e1
+20:09:58 AVISO [payments] dependencia interna no disponible: orders:8082 (EAI_AGAIN)  cid=15c638e1
+20:09:58 INFO  [payments] POST /payments -> 503  llamador=gateway rol=CLIENTE ms=1006 cid=15c638e1

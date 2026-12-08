@@ -1,0 +1,120 @@
+[
+  {
+    "hora": "2026-12-08T23:10:39.656Z",
+    "metodo": "GET",
+    "ruta": "/api/v1/modulos",
+    "status": 200,
+    "cid": "e72e36bd-c2ab-4bb9-8b17-6bff3a967077",
+    "destino": null,
+    "cuerpo": {
+      "modulos": [
+        "auth",
+        "inventory",
+        "orders",
+        "clients",
+        "payments",
+        "analytics",
+        "graphql",
+        "audit"
+      ]
+    }
+  },
+  {
+    "hora": "2026-12-08T23:10:39.660Z",
+    "metodo": "GET",
+    "ruta": "/api/v1/comunas",
+    "status": 200,
+    "cid": "e1c9576d-0470-4fdd-8bf2-307b1003023b",
+    "destino": "orders (caché)",
+    "cuerpo": {
+      "status": 200,
+      "message": "Comunas con despacho obtenidas",
+      "data": [
+        {
+          "id": "maipu",
+          "nombre": "Maipú",
+          "provincia": "Santiago",
+          "region": "Metropolitana"
+        }
+      ]
+    }
+  },
+  {
+    "hora": "2026-12-08T23:10:39.987Z",
+    "metodo": "POST",
+    "ruta": "/api/v1/auth/login",
+    "status": 200,
+    "cid": "89996b16-9485-4bec-bb05-dce94291229e",
+    "destino": "auth",
+    "cuerpo": null
+  },
+  {
+    "hora": "2026-12-08T23:10:40.037Z",
+    "metodo": "GET",
+    "ruta": "/api/v1/orders/kitchen-stream",
+    "status": 200,
+    "cid": "d765e476-caa1-40bb-ad49-eb0c9d7d7fbf",
+    "destino": "orders (gRPC)",
+    "cuerpo": null
+  },
+  {
+    "hora": "2026-12-08T23:10:40.544Z",
+    "metodo": "GET",
+    "ruta": "/api/v1/orders/kitchen-stream",
+    "status": 200,
+    "cid": "4553178a-b2f5-4748-b946-420e3fe537b1",
+    "destino": "orders (gRPC)",
+    "cuerpo": null
+  },
+  {
+    "hora": "2026-12-08T23:10:40.970Z",
+    "metodo": "PATCH",
+    "ruta": "/api/v1/orders/25c390a9-6748-4c5f-8240-45ce00416415/estado",
+    "status": 200,
+    "cid": "5fb7367b-1757-4d45-bb38-930b8a5c846c",
+    "destino": "orders",
+    "cuerpo": {
+      "pedidoId": "25c390a9-6748-4c5f-8240-45ce00416415",
+      "estado": "EN_PREPARACION",
+      "ordenDespacho": {
+        "ordenId": "9838c1a6-7d1f-4fa1-89d5-f6306c0aabcc",
+        "impresaEn": "2026-12-08T23:10:40.000Z",
+        "chofer": null
+      }
+    }
+  },
+  {
+    "hora": "2026-12-08T23:10:41.380Z",
+    "metodo": "PATCH",
+    "ruta": "/api/v1/orders/25c390a9-6748-4c5f-8240-45ce00416415/estado",
+    "status": 200,
+    "cid": "f67acdd4-142d-4ed0-b8e2-c46c3a0de3d9",
+    "destino": "orders",
+    "cuerpo": {
+      "pedidoId": "25c390a9-6748-4c5f-8240-45ce00416415",
+      "estado": "EN_CAMINO",
+      "ordenDespacho": {
+        "ordenId": "9838c1a6-7d1f-4fa1-89d5-f6306c0aabcc",
+        "impresaEn": "2026-12-08T23:10:40.000Z",
+        "chofer": "Me equivoqué de bebida"
+      }
+    }
+  },
+  {
+    "hora": "2026-12-08T23:10:41.780Z",
+    "metodo": "PATCH",
+    "ruta": "/api/v1/orders/25c390a9-6748-4c5f-8240-45ce00416415/estado",
+    "status": 200,
+    "cid": "83866cf3-bc92-4953-b5f6-cba0ff321c50",
+    "destino": "orders",
+    "cuerpo": {
+      "pedidoId": "25c390a9-6748-4c5f-8240-45ce00416415",
+      "estado": "ENTREGADO",
+      "ordenDespacho": {
+        "ordenId": "9838c1a6-7d1f-4fa1-89d5-f6306c0aabcc",
+        "impresaEn": "2026-12-08T23:10:40.000Z",
+        "chofer": "Me equivoqué de bebida"
+      }
+    }
+  }
+]

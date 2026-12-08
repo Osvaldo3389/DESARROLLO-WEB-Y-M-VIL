@@ -1,0 +1,7 @@
+===== fk-gateway (4 línea(s) con cid=d9247319) =====
+20:00:07 INFO  [api-gateway] ==> GET /api/v1/products recibido desde http://localhost:8080  cid=d9247319
+20:00:07 INFO  [api-gateway] R01 es pública: se atiende como visitante (sin sesión)  cid=d9247319
+20:00:07 INFO  [api-gateway] R01 respondida desde la caché del gateway (carta pública, 60 s): no se consulta a inventory  cid=d9247319
+20:00:07 INFO  [api-gateway] <== GET /api/v1/products -> 200  ruta=R01 rol=ANONIMO ms=3 cid=d9247319
+
+===== fk-inventory (0 línea(s) con cid=d9247319) =====

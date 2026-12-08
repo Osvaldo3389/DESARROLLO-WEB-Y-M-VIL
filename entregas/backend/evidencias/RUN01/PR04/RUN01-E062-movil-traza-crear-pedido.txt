@@ -1,0 +1,39 @@
+===== fk-gateway (7 línea(s) con cid=dd8737cb) =====
+19:45:29 INFO  [api-gateway] ==> POST /api/v1/orders recibido desde http://localhost:8080  cid=dd8737cb
+19:45:29 INFO  [api-gateway] -> Auth Service: validar sesión y permiso (POST http://auth:8086/introspect)  ruta=R06 permiso=pedidos.crear cid=dd8737cb
+19:45:29 INFO  [api-gateway] <- Auth Service: sesión VÁLIDA usuario=cliente rol=CLIENTE, permiso pedidos.crear CONCEDIDO  ms=7 cid=dd8737cb
+19:45:29 INFO  [api-gateway] [OK] R06 autorizada: usuario=cliente rol=CLIENTE permiso=pedidos.crear  cid=dd8737cb
+19:45:29 INFO  [api-gateway] -> enrutando POST /api/v1/orders a orders (http://orders:8082/orders) con la credencial de servicio 'gw-orders-token' + JWT del usuario  ruta=R06 cid=dd8737cb
+19:45:29 INFO  [api-gateway] <- orders respondió 201  ms=35 cid=dd8737cb
+19:45:29 INFO  [api-gateway] <== POST /api/v1/orders -> 201  ruta=R06 rol=CLIENTE ms=83 cid=dd8737cb
+
+===== fk-auth (7 línea(s) con cid=dd8737cb) =====
+19:45:29 INFO  [auth-service] [OK] Credencial de servicio verificada: llamador=gateway, coincide con el secreto 'gw-auth-token' v1 (huella 79c3f068)  metodo=POST path=/introspect cid=dd8737cb
+19:45:29 INFO  [auth-service] Validación pedida por el gateway para R06 (permiso pedidos.crear)  cid=dd8737cb
+19:45:29 INFO  [auth-service] AUTENTICACIÓN [OK] firma RS256 válida (kid 6155730747a13c8a), emisor fukusuke-auth, vence en 15 min  cid=dd8737cb
+19:45:29 INFO  [auth-service] BD fk_auth: CONSULTA SELECT cuentas -> 1 fila(s) leída(s)  ms=1 cid=dd8737cb
+19:45:29 INFO  [auth-service] BD fk_auth: CONSULTA SELECT rol_permisos -> 7 fila(s) leída(s)  ms=1 cid=dd8737cb
+19:45:29 INFO  [auth-service] AUTORIZACIÓN [CONCEDIDA] usuario=cliente rol=CLIENTE tiene el permiso pedidos.crear (fk_auth.rol_permisos)  ruta=R06 cid=dd8737cb
+19:45:29 INFO  [auth-service] POST /introspect -> 200  llamador=gateway ms=5 cid=dd8737cb
+
+===== fk-orders (10 línea(s) con cid=dd8737cb) =====
+19:45:29 INFO  [orders] [OK] Credencial de servicio verificada: llamador=gateway, coincide con el secreto 'gw-orders-token' v1 (huella cfac98ef)  metodo=POST path=/orders cid=dd8737cb
+19:45:29 INFO  [orders] [OK] JWT del usuario re-verificado con la clave pública de Auth (RS256): usuario=cliente rol=CLIENTE  cid=dd8737cb
+19:45:29 INFO  [orders] [OK] Permiso pedidos.crear confirmado para rol=CLIENTE  cid=dd8737cb
+19:45:29 INFO  [orders] BD fk_orders: CONSULTA SELECT pedidos -> 0 fila(s) leída(s)  ms=1 cid=dd8737cb
+19:45:29 INFO  [orders] BD fk_orders: MODIFICA INSERT pedidos -> 1 fila(s) afectada(s)  ms=1 cid=dd8737cb
+19:45:29 INFO  [orders] BD fk_orders: MODIFICA INSERT detalles -> 1 fila(s) afectada(s)  ms=1 cid=dd8737cb
+19:45:29 INFO  [orders] BD fk_orders: MODIFICA INSERT detalles -> 1 fila(s) afectada(s)  ms=1 cid=dd8737cb
+19:45:29 INFO  [orders] BD fk_orders: CONSULTA SELECT pedidos -> 1 fila(s) leída(s)  ms=2 cid=dd8737cb
+19:45:29 INFO  [orders] BD fk_orders: CONSULTA SELECT detalles -> 2 fila(s) leída(s)  ms=1 cid=dd8737cb
+19:45:29 INFO  [orders] POST /orders -> 201  llamador=gateway rol=CLIENTE ms=32 cid=dd8737cb
+
+===== fk-clients (3 línea(s) con cid=dd8737cb) =====
+19:45:29 INFO  [clients] [OK] Credencial de servicio verificada: llamador=orders, coincide con el secreto 'orders-clients-token' v1 (huella 49b4cd96)  metodo=GET path=/internal/clients/5a008bab-dcd2-4a81-8338-22f93ffccc61/addresses/08e07574-2769-4116-bb82-9e4c786cebc0 cid=dd8737cb
+19:45:29 INFO  [clients] BD fk_clients: CONSULTA SELECT direcciones -> 1 fila(s) leída(s)  ms=1 cid=dd8737cb
+19:45:29 INFO  [clients] GET /internal/clients/:id/addresses/:dirId -> 200  llamador=orders ms=2 cid=dd8737cb
+
+===== fk-inventory (3 línea(s) con cid=dd8737cb) =====
+19:45:29 INFO  [inventory] [OK] Credencial de servicio verificada: llamador=orders, coincide con el secreto 'orders-inventory-token' v1 (huella b97795e3)  metodo=POST path=/internal/availability cid=dd8737cb
+19:45:29 INFO  [inventory] BD fk_inventory: CONSULTA SELECT productos -> 2 fila(s) leída(s)  ms=1 cid=dd8737cb
+19:45:29 INFO  [inventory] POST /internal/availability -> 200  llamador=orders ms=7 cid=dd8737cb

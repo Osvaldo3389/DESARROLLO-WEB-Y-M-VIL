@@ -1,0 +1,542 @@
+[
+  {
+    "quien": "ADMIN",
+    "inicio": "2026-12-08T23:02:48.210Z",
+    "method": "GET",
+    "ruta": "/api/v1/roles",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Cookie": "[enmascarado]"
+      }
+    },
+    "respuesta": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "690c2845-671f-4e26-8039-06571214e0b1",
+        "x-destino": "auth"
+      },
+      "body": {
+        "roles": [
+          {
+            "rol": "CLIENTE",
+            "nombre": "Cliente",
+            "tipo": "CLIENTE",
+            "descripcion": "Compra por la página: arma su pedido, paga y ve o descarga sus boletas. Solo ve lo suyo.",
+            "cuentasActivas": 5,
+            "permisos": [
+              "boletas.ver",
+              "consultas.agregadas",
+              "pagos.pagar",
+              "pedidos.anular",
+              "pedidos.crear",
+              "pedidos.ver",
+              "perfil.ver"
+            ]
+          },
+          {
+            "rol": "ADMIN",
+            "nombre": "Administrador del local",
+            "tipo": "TRABAJADOR",
+            "descripcion": "Encargado del local: carta, clientes, pedidos en curso, usuarios del personal, privilegios, depósitos, reportes y bitácora.",
+            "cuentasActivas": 1,
+            "permisos": [
+              "bitacora.ver",
+              "boletas.ver",
+              "clientes.administrar",
+              "clientes.ver",
+              "consultas.agregadas",
+              "despacho.gestionar",
+              "pagos.confirmar_deposito",
+              "pedidos.anular",
+              "pedidos.listar",
+              "pedidos.ver",
+              "productos.administrar",
+              "reportes.descargar",
+              "reportes.ver",
+              "roles.administrar",
+              "usuarios.administrar"
+            ]
+          },
+          {
+            "rol": "DESPACHO",
+            "nombre": "Trabajador de cocina y despacho",
+            "tipo": "TRABAJADOR",
+            "descripcion": "Atiende la cola de pedidos pagados e imprime la orden de despacho. No ve RUN, correo ni teléfono.",
+            "cuentasActivas": 1,
+            "permisos": [
+              "consultas.agregadas",
+              "despacho.gestionar"
+            ]
+          },
+          {
+            "rol": "DUENO",
+            "nombre": "Jefe (dueño)",
+            "tipo": "JEFE",
+            "descripcion": "Dueño del local: ventas, descargas, pedidos en curso, bitácora; administra al personal y da privilegios a los roles.",
+            "cuentasActivas": 1,
+            "permisos": [
+              "bitacora.ver",
+              "pedidos.listar",
+              "reportes.descargar",
+              "reportes.ver",
+              "roles.administrar",
+              "usuarios.administrar"
+            ]
+          }
+        ],
+        "permisos": [
+          {
+            "permiso": "pagos.pagar",
+            "ambito": "CLIENTE",
+            "descripcion": "Pagar su pedido con Servipag o depósito (R10)"
+          },
+          {
+            "permiso": "pedidos.crear",
+            "ambito": "CLIENTE",
+            "descripcion": "Crear su pedido y cambiar cantidades (R06, R07)"
+          },
+          {
+            "permiso": "perfil.ver",
+            "ambito": "CLIENTE",
+            "descripcion": "Ver su perfil y direcciones (R22)"
+          },
+          {
+            "permiso": "boletas.ver",
+            "ambito": "TODOS",
+            "descripcion": "Ver y descargar en PDF la boleta: el cliente solo las propias (R13, R34)"
+          },
+          {
+            "permiso": "consultas.agregadas",
+            "ambito": "TODOS",
+            "descripcion": "Consultas GraphQL registradas: resumen del pedido o cola de despacho (R21)"
+          },
+          {
+            "permiso": "pedidos.anular",
+            "ambito": "TODOS",
+            "descripcion": "Anular ítems con motivo (R08)"
+          },
+          {
+            "permiso": "pedidos.ver",
+            "ambito": "TODOS",
+            "descripcion": "Ver un pedido: el cliente solo los propios (R09)"
+          },
+          {
+            "permiso": "bitacora.ver",
+            "ambito": "PERSONAL",
+            "descripcion": "Ver la bitácora de acciones (R32)"
+          },
+          {
+            "permiso": "clientes.administrar",
+            "ambito": "PERSONAL",
+            "descripcion": "Mantenedor de clientes: editar, habilitar y eliminar datos (R26–R28)"
+          },
+          {
+            "permiso": "clientes.ver",
+            "ambito": "PERSONAL",
+            "descripcion": "Ver la lista de clientes y su ficha con el RUN enmascarado (R24, R25)"
+          },
+          {
+            "permiso": "despacho.gestionar",
+            "ambito": "PERSONAL",
+            "descripcion": "Ver la cola de despacho y cambiar el estado de los pedidos (R17, R18)"
+          },
+          {
+            "permiso": "pagos.confirmar_deposito",
+            "ambito": "PERSONAL",
+            "descripcion": "Ver depósitos pendientes y confirmarlos (R12, R23)"
+          },
+          {
+            "permiso": "pedidos.listar",
+            "ambito": "PERSONAL",
+            "descripcion": "Ver la lista de pedidos en curso y su detalle (R39)"
+          },
+          {
+            "permiso": "productos.administrar",
+            "ambito": "PERSONAL",
+            "descripcion": "Crear, editar y deshabilitar productos de la carta (R15, R16)"
+          },
+          {
+            "permiso": "reportes.descargar",
+            "ambito": "PERSONAL",
+            "descripcion": "Descargar el reporte en PDF o Excel (R33)"
+          },
+          {
+            "permiso": "reportes.ver",
+            "ambito": "PERSONAL",
+            "descripcion": "Ver el reporte de ventas (R19)"
+          },
+          {
+            "permiso": "roles.administrar",
+            "ambito": "PERSONAL",
+            "descripcion": "Ver los roles y dar o quitar permisos: solo los que uno mismo tiene (R38, R40)"
+          },
+          {
+            "permiso": "usuarios.administrar",
+            "ambito": "PERSONAL",
+            "descripcion": "Mantenedor de usuarios del personal: crear, cambiar rol, habilitar y restablecer contraseñas (R29–R31, R37)"
+          }
+        ],
+        "puedoAsignar": [
+          "bitacora.ver",
+          "boletas.ver",
+          "clientes.administrar",
+          "clientes.ver",
+          "consultas.agregadas",
+          "despacho.gestionar",
+          "pagos.confirmar_deposito",
+          "pedidos.anular",
+          "pedidos.listar",
+          "pedidos.ver",
+          "productos.administrar",
+          "reportes.descargar",
+          "reportes.ver",
+          "roles.administrar",
+          "usuarios.administrar"
+        ],
+        "protegidos": {
+          "ADMIN": [
+            "usuarios.administrar",
+            "roles.administrar"
+          ]
+        }
+      }
+    },
+    "cid": "690c2845-671f-4e26-8039-06571214e0b1",
+    "ms": 13
+  },
+  {
+    "quien": "ADMIN",
+    "inicio": "2026-12-08T23:02:48.251Z",
+    "method": "PUT",
+    "ruta": "/api/v1/roles/DUENO/permisos",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Cookie": "[enmascarado]",
+        "X-CSRF-Token": "[enmascarado]",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "permisos": [
+          "bitacora.ver",
+          "pedidos.listar",
+          "reportes.descargar",
+          "reportes.ver",
+          "roles.administrar",
+          "usuarios.administrar",
+          "clientes.ver"
+        ]
+      }
+    },
+    "respuesta": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "f0c20cce-df35-4f67-8c40-6528d8cc01de",
+        "x-destino": "auth"
+      },
+      "body": {
+        "rol": "DUENO",
+        "permisos": [
+          "bitacora.ver",
+          "clientes.ver",
+          "pedidos.listar",
+          "reportes.descargar",
+          "reportes.ver",
+          "roles.administrar",
+          "usuarios.administrar"
+        ],
+        "agregados": [
+          "clientes.ver"
+        ],
+        "quitados": []
+      }
+    },
+    "cid": "f0c20cce-df35-4f67-8c40-6528d8cc01de",
+    "ms": 22
+  },
+  {
+    "quien": "ADMIN",
+    "inicio": "2026-12-08T23:02:48.451Z",
+    "method": "PUT",
+    "ruta": "/api/v1/roles/DUENO/permisos",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Cookie": "[enmascarado]",
+        "X-CSRF-Token": "[enmascarado]",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "permisos": [
+          "bitacora.ver",
+          "pedidos.listar",
+          "reportes.descargar",
+          "reportes.ver",
+          "roles.administrar",
+          "usuarios.administrar"
+        ]
+      }
+    },
+    "respuesta": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "f00245d1-d615-440f-9dd6-39ee132ed3aa",
+        "x-destino": "auth"
+      },
+      "body": {
+        "rol": "DUENO",
+        "permisos": [
+          "bitacora.ver",
+          "pedidos.listar",
+          "reportes.descargar",
+          "reportes.ver",
+          "roles.administrar",
+          "usuarios.administrar"
+        ],
+        "agregados": [],
+        "quitados": [
+          "clientes.ver"
+        ]
+      }
+    },
+    "cid": "f00245d1-d615-440f-9dd6-39ee132ed3aa",
+    "ms": 22
+  },
+  {
+    "quien": "DUENO",
+    "inicio": "2026-12-08T23:02:48.223Z",
+    "method": "GET",
+    "ruta": "/api/v1/clients?size=1",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Cookie": "[enmascarado]"
+      }
+    },
+    "respuesta": {
+      "status": 403,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "563e464f-acad-4279-8eb8-022b03fc87a4"
+      },
+      "body": {
+        "error": {
+          "code": "FORBIDDEN",
+          "message": "No autorizado"
+        }
+      }
+    },
+    "cid": "563e464f-acad-4279-8eb8-022b03fc87a4",
+    "ms": 7
+  },
+  {
+    "quien": "DUENO",
+    "inicio": "2026-12-08T23:02:48.230Z",
+    "method": "PUT",
+    "ruta": "/api/v1/roles/DUENO/permisos",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Cookie": "[enmascarado]",
+        "X-CSRF-Token": "[enmascarado]",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "permisos": [
+          "bitacora.ver",
+          "pedidos.listar",
+          "reportes.descargar",
+          "reportes.ver",
+          "roles.administrar",
+          "usuarios.administrar",
+          "clientes.ver"
+        ]
+      }
+    },
+    "respuesta": {
+      "status": 403,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "6e99f22d-7b21-4207-b6cd-d2b7f5c7e0ad",
+        "x-destino": "auth"
+      },
+      "body": {
+        "error": {
+          "code": "FORBIDDEN",
+          "message": "Solo puedes dar o quitar permisos que tú tienes: clientes.ver"
+        }
+      }
+    },
+    "cid": "6e99f22d-7b21-4207-b6cd-d2b7f5c7e0ad",
+    "ms": 21
+  },
+  {
+    "quien": "DUENO",
+    "inicio": "2026-12-08T23:02:48.404Z",
+    "method": "POST",
+    "ruta": "/api/v1/auth/refresh",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Cookie": "[enmascarado]",
+        "X-CSRF-Token": "[enmascarado]",
+        "Content-Type": "application/json"
+      },
+      "body": {}
+    },
+    "respuesta": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "set-cookie": "[enmascarado]",
+        "x-correlation-id": "f19c06c4-8edd-4738-bb11-6e774e5d0958",
+        "x-destino": "auth"
+      },
+      "body": {
+        "nombre": "Dueño Fukusuke",
+        "rol": "DUENO",
+        "usuario": "dueno",
+        "debeCambiarClave": false
+      }
+    },
+    "cid": "f19c06c4-8edd-4738-bb11-6e774e5d0958",
+    "ms": 18
+  },
+  {
+    "quien": "DUENO",
+    "inicio": "2026-12-08T23:02:48.422Z",
+    "method": "GET",
+    "ruta": "/api/v1/clients?size=5",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Cookie": "[enmascarado]"
+      }
+    },
+    "respuesta": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "e6071fb8-d1dd-49ae-8a40-699f7e3af3d7",
+        "x-destino": "clients"
+      },
+      "body": {
+        "items": [
+          {
+            "clienteId": "6e437578-dc24-4530-906d-60a9d32256a7",
+            "nombre": "Valentina Soto (prueba E3)",
+            "email": "e3.run03.movil.70884454@example.com",
+            "run": "47.***.***-9",
+            "comuna": "Maipú",
+            "estado": "ACTIVO",
+            "creadoEn": "2026-12-08 23:01:26"
+          },
+          {
+            "clienteId": "c547fd17-b703-4b4c-8752-a7c84b6efc26",
+            "nombre": "Valentina Soto (prueba E3)",
+            "email": "e3.run03.escritorio.70880001@example.com",
+            "run": "47.***.***-0",
+            "comuna": "Maipú",
+            "estado": "ACTIVO",
+            "creadoEn": "2026-12-08 23:01:21"
+          },
+          {
+            "clienteId": "795a805e-3269-4469-9660-f7640df2e7ec",
+            "nombre": "Valentina Soto (prueba E3)",
+            "email": "e3.run02.movil.70614400@example.com",
+            "run": "47.***.***-0",
+            "comuna": "Maipú",
+            "estado": "ACTIVO",
+            "creadoEn": "2026-12-08 22:56:55"
+          },
+          {
+            "clienteId": "185524f7-f2d5-4709-b31b-dc2b4e80ae59",
+            "nombre": "Valentina Soto (prueba E3)",
+            "email": "e3.run02.escritorio.70609589@example.com",
+            "run": "47.***.***-1",
+            "comuna": "Maipú",
+            "estado": "ACTIVO",
+            "creadoEn": "2026-12-08 22:56:50"
+          },
+          {
+            "clienteId": "0c70b571-3470-411a-8ffa-8e511d5861be",
+            "nombre": "Cliente de Prueba",
+            "email": "cliente@fukusuke.cl",
+            "run": "43.***.***-4",
+            "comuna": "Maipú",
+            "estado": "ACTIVO",
+            "creadoEn": "2026-12-08 22:54:24"
+          }
+        ],
+        "page": 1,
+        "size": 5,
+        "total": 5
+      }
+    },
+    "cid": "e6071fb8-d1dd-49ae-8a40-699f7e3af3d7",
+    "ms": 29
+  },
+  {
+    "quien": "DUENO",
+    "inicio": "2026-12-08T23:02:48.604Z",
+    "method": "POST",
+    "ruta": "/api/v1/auth/refresh",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Cookie": "[enmascarado]",
+        "X-CSRF-Token": "[enmascarado]",
+        "Content-Type": "application/json"
+      },
+      "body": {}
+    },
+    "respuesta": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "set-cookie": "[enmascarado]",
+        "x-correlation-id": "6b50f96f-960d-4449-80c7-3fd3270dde9f",
+        "x-destino": "auth"
+      },
+      "body": {
+        "nombre": "Dueño Fukusuke",
+        "rol": "DUENO",
+        "usuario": "dueno",
+        "debeCambiarClave": false
+      }
+    },
+    "cid": "6b50f96f-960d-4449-80c7-3fd3270dde9f",
+    "ms": 17
+  },
+  {
+    "quien": "DUENO",
+    "inicio": "2026-12-08T23:02:48.621Z",
+    "method": "GET",
+    "ruta": "/api/v1/clients?size=1",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Cookie": "[enmascarado]"
+      }
+    },
+    "respuesta": {
+      "status": 403,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "91650408-d7a7-40c3-884a-01044eaf7950"
+      },
+      "body": {
+        "error": {
+          "code": "FORBIDDEN",
+          "message": "No autorizado"
+        }
+      }
+    },
+    "cid": "91650408-d7a7-40c3-884a-01044eaf7950",
+    "ms": 7
+  }
+]

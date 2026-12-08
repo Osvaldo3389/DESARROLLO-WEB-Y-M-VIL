@@ -1,0 +1,117 @@
+[
+  {
+    "quien": "DUENO",
+    "inicio": "2026-12-08T23:10:44.106Z",
+    "method": "GET",
+    "ruta": "/api/v1/reports/sales?desde=2026-12-07&hasta=2026-12-09",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Cookie": "[enmascarado]"
+      }
+    },
+    "respuesta": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "ec63ba8e-394d-42d5-8c49-2835fe01901d",
+        "x-destino": "analytics"
+      },
+      "body": {
+        "desde": "2026-12-07",
+        "hasta": "2026-12-09",
+        "totalVentas": 55410,
+        "cantidadPedidos": 5,
+        "ticketPromedio": 11082,
+        "porDia": [
+          {
+            "fecha": "2026-12-08",
+            "total": 55410,
+            "pedidos": 5
+          }
+        ],
+        "porComuna": [
+          {
+            "comuna": "Maipú",
+            "total": 55410,
+            "pedidos": 5
+          }
+        ],
+        "topProductos": [
+          {
+            "nombre": "California Roll",
+            "unidades": 6,
+            "monto": 35940
+          },
+          {
+            "nombre": "Ebi Tempura Roll",
+            "unidades": 2,
+            "monto": 14980
+          },
+          {
+            "nombre": "Gyozas de Cerdo",
+            "unidades": 1,
+            "monto": 4490
+          }
+        ]
+      }
+    },
+    "cid": "ec63ba8e-394d-42d5-8c49-2835fe01901d",
+    "ms": 43
+  },
+  {
+    "quien": "DUENO",
+    "inicio": "2026-12-08T23:10:44.158Z",
+    "method": "GET",
+    "ruta": "/api/v1/reports/sales?desde=2024-01-01&hasta=2026-12-08",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Cookie": "[enmascarado]"
+      }
+    },
+    "respuesta": {
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "d4efe45e-6038-4997-859c-dbb1ca57060b",
+        "x-destino": "analytics"
+      },
+      "body": {
+        "error": {
+          "code": "BAD_REQUEST",
+          "message": "Rango inválido (máximo 366 días)"
+        }
+      }
+    },
+    "cid": "d4efe45e-6038-4997-859c-dbb1ca57060b",
+    "ms": 12
+  },
+  {
+    "quien": "DESPACHO",
+    "inicio": "2026-12-08T23:10:44.149Z",
+    "method": "GET",
+    "ruta": "/api/v1/reports/sales?desde=2026-12-07&hasta=2026-12-09",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Cookie": "[enmascarado]"
+      }
+    },
+    "respuesta": {
+      "status": 403,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "f571dfe9-2e4c-4958-bc67-0bc0f841e10e"
+      },
+      "body": {
+        "error": {
+          "code": "FORBIDDEN",
+          "message": "No autorizado"
+        }
+      }
+    },
+    "cid": "f571dfe9-2e4c-4958-bc67-0bc0f841e10e",
+    "ms": 9
+  }
+]

@@ -1,0 +1,138 @@
+﻿evidencia;prueba;tipo;archivo;descripcion;vinculo
+RUN04-E001;PR01;sql;RUN04/PR01/RUN04-E001-bd-productos-disponibles.txt;Persistencia: productos con disponible=1 en fk_inventory;
+RUN04-E002;PR01;captura;RUN04/PR01/RUN04-E002-ui-carta-escritorio.png;menu.php en escritorio (1366×768);
+RUN04-E003;PR01;red;RUN04/PR01/RUN04-E003-red-r01-escritorio.json;Respuesta de R01 vista por el navegador (escritorio);cid=07812336-9e86-44c8-bd58-8f8c185c2eff
+RUN04-E004;PR01;log;RUN04/PR01/RUN04-E004-traza-r01-escritorio.txt;Logs gateway → inventory del cid 07812336 (puede venir de la caché del gateway);cid=07812336-9e86-44c8-bd58-8f8c185c2eff
+RUN04-E005;PR01;captura;RUN04/PR01/RUN04-E005-ui-carta-movil.png;menu.php en movil (390×844);
+RUN04-E006;PR01;red;RUN04/PR01/RUN04-E006-red-r01-movil.json;Respuesta de R01 vista por el navegador (movil);cid=dded14c8-771a-4433-83b2-096d2ad4a13a
+RUN04-E007;PR01;log;RUN04/PR01/RUN04-E007-traza-r01-movil.txt;Logs gateway → inventory del cid dded14c8 (puede venir de la caché del gateway);cid=dded14c8-771a-4433-83b2-096d2ad4a13a
+RUN04-E008;PR02;red;RUN04/PR02/RUN04-E008-r01-inventory-detenido.json;R01 durante la caída de inventory;cid=b5d1a117-6cfb-48ac-8e13-2b27e249eb0c
+RUN04-E009;PR02;captura;RUN04/PR02/RUN04-E009-ui-carta-sin-inventory-escritorio.png;menu.php con inventory detenido (escritorio);
+RUN04-E010;PR02;captura;RUN04/PR02/RUN04-E010-ui-carta-sin-inventory-movil.png;menu.php con inventory detenido (movil);
+RUN04-E011;PR02;log;RUN04/PR02/RUN04-E011-traza-caida.txt;Log del gateway: inventory no respondió;cid=b5d1a117-6cfb-48ac-8e13-2b27e249eb0c
+RUN04-E012;PR02;captura;RUN04/PR02/RUN04-E012-ui-carta-recuperada-escritorio.png;menu.php después de reiniciar inventory (escritorio);
+RUN04-E013;PR02;captura;RUN04/PR02/RUN04-E013-ui-carta-recuperada-movil.png;menu.php después de reiniciar inventory (movil);
+RUN04-E014;PR03;red;RUN04/PR03/RUN04-E014-intercambios.json;Solicitudes y respuestas de la prueba (ADMIN, CLIENTE, visitante);producto=1801b02f-72f9-49ef-acf6-c79056a33362
+RUN04-E015;PR03;sql;RUN04/PR03/RUN04-E015-bd-antes-durante-despues.txt;fk_inventory.productos antes, durante y después;producto=1801b02f-72f9-49ef-acf6-c79056a33362
+RUN04-E016;PR03;log;RUN04/PR03/RUN04-E016-traza-r16.txt;Gateway → auth (permiso productos.administrar) → inventory UPDATE;cid=e54ff61a-381b-4307-9d51-512999db79ac
+RUN04-E017;PR03;log;RUN04/PR03/RUN04-E017-traza-rechazo-cliente.txt;Rechazo 403 del CLIENTE (inventory no recibe la solicitud);cid=80a89462-4414-40f8-a410-01156c5083d6
+RUN04-E018;PR13;captura;RUN04/PR13/RUN04-E018-escritorio-01-run-invalido.png;RUN inválido: mensaje del servidor en registro.php (escritorio);
+RUN04-E019;PR13;captura;RUN04/PR13/RUN04-E019-escritorio-02-registro-enviado.png;Registro aceptado: correo de verificación enviado (escritorio);
+RUN04-E020;PR13;correo;RUN04/PR13/RUN04-E020-escritorio-03-correo.json;Correo de verificación en la bandeja (escritorio);
+RUN04-E021;PR13;captura;RUN04/PR13/RUN04-E021-escritorio-04-correo-confirmado.png;Enlace abierto: cuenta activada (escritorio);
+RUN04-E022;PR13;captura;RUN04/PR13/RUN04-E022-escritorio-05-login.png;Login con el nombre de usuario (escritorio);
+RUN04-E023;PR13;sql;RUN04/PR13/RUN04-E023-escritorio-bd-cliente.txt;Persistencia del cliente (RUN cifrado) y de la cuenta verificada (escritorio);email=e3.run04.escritorio.71360431@example.com
+RUN04-E024;PR13;red;RUN04/PR13/RUN04-E024-escritorio-red.json;Red del navegador y llamadas de verificación (escritorio);
+RUN04-E025;PR13;log;RUN04/PR13/RUN04-E025-escritorio-traza-registro.txt;Registro: gateway → clients → auth (cuenta) → correo (escritorio);cid=aed1dc3f-06fd-44c9-9b66-d1e203e97b94
+RUN04-E026;PR13;captura;RUN04/PR13/RUN04-E026-movil-01-run-invalido.png;RUN inválido: mensaje del servidor en registro.php (movil);
+RUN04-E027;PR13;captura;RUN04/PR13/RUN04-E027-movil-02-registro-enviado.png;Registro aceptado: correo de verificación enviado (movil);
+RUN04-E028;PR13;correo;RUN04/PR13/RUN04-E028-movil-03-correo.json;Correo de verificación en la bandeja (movil);
+RUN04-E029;PR13;captura;RUN04/PR13/RUN04-E029-movil-04-correo-confirmado.png;Enlace abierto: cuenta activada (movil);
+RUN04-E030;PR13;captura;RUN04/PR13/RUN04-E030-movil-05-login.png;Login con el nombre de usuario (movil);
+RUN04-E031;PR13;sql;RUN04/PR13/RUN04-E031-movil-bd-cliente.txt;Persistencia del cliente (RUN cifrado) y de la cuenta verificada (movil);email=e3.run04.movil.71365634@example.com
+RUN04-E032;PR13;red;RUN04/PR13/RUN04-E032-movil-red.json;Red del navegador y llamadas de verificación (movil);
+RUN04-E033;PR13;log;RUN04/PR13/RUN04-E033-movil-traza-registro.txt;Registro: gateway → clients → auth (cuenta) → correo (movil);cid=bdc0a1ac-5b9b-4f05-b943-d9b32e494fc8
+RUN04-E034;PR04;captura;RUN04/PR04/RUN04-E034-escritorio-01-carrito-borrador.png;Carrito (borrador local) antes de crear el pedido (escritorio);
+RUN04-E035;PR04;captura;RUN04/PR04/RUN04-E035-escritorio-02-pedido-servidor.png;Pedido creado en el servidor (S06): total calculado por orders (escritorio);
+RUN04-E036;PR04;captura;RUN04/PR04/RUN04-E036-escritorio-03-anulacion-motivo.png;Anulación de la bebida con motivo (S08, RF3) (escritorio);
+RUN04-E037;PR04;captura;RUN04/PR04/RUN04-E037-escritorio-04-pago.png;pago.php: total entregado por el backend y método Servipag (escritorio);
+RUN04-E038;PR04;captura;RUN04/PR04/RUN04-E038-escritorio-05-servipag-sandbox.png;Simulador de Servipag (doble de prueba del proveedor) (escritorio);
+RUN04-E039;PR04;captura;RUN04/PR04/RUN04-E039-escritorio-06-boleta.png;boleta.php (G01 por GraphQL + S13): pago confirmado y folio (escritorio);
+RUN04-E040;PR04;archivo;RUN04/PR04/RUN04-E040-escritorio-boleta-B-000001.pdf;Boleta descargada en PDF desde boleta.php (S32/R34) (escritorio);folio=B-000001
+RUN04-E041;PR04;captura;RUN04/PR04/RUN04-E041-escritorio-07-boleta-nueva-sesion.png;La misma boleta en una sesión nueva (escritorio);folio=B-000001
+RUN04-E042;PR04;red;RUN04/PR04/RUN04-E042-escritorio-red-navegador.json;Red del navegador hacia el API Gateway (método, ruta, estado, X-Correlation-Id) (escritorio);
+RUN04-E043;PR04;red;RUN04/PR04/RUN04-E043-escritorio-consulta-posterior.json;Consulta posterior autorizada del pedido y la boleta (escritorio);pedido=587dbf26-4e42-4c85-b33d-8a889508f702
+RUN04-E044;PR04;sql;RUN04/PR04/RUN04-E044-escritorio-bd-pedido-pago-boleta.txt;Persistencia del pedido, detalle, pago y boleta (escritorio);pedido=587dbf26-4e42-4c85-b33d-8a889508f702
+RUN04-E045;PR04;log;RUN04/PR04/RUN04-E045-escritorio-traza-crear-pedido.txt;Crear pedido: gateway → auth → orders → clients/inventory → BD (escritorio);cid=14eb43e9-72f6-44a5-be36-e3c05e91b0c9
+RUN04-E046;PR04;log;RUN04/PR04/RUN04-E046-escritorio-traza-anulacion.txt;Anulación con motivo (escritorio);cid=62b6d5bc-64a2-4f3f-a67c-bf577f403179
+RUN04-E047;PR04;log;RUN04/PR04/RUN04-E047-escritorio-traza-iniciar-pago.txt;Iniciar pago: payments obtiene el monto desde orders (escritorio);cid=bb2311a3-617b-40c6-89b4-4d63890a04a9
+RUN04-E048;PR04;log;RUN04/PR04/RUN04-E048-escritorio-traza-boleta-graphql.txt;Boleta G01: agregación orders + inventory + payments (escritorio);cid=3cc22e30-efb5-4227-a3b6-bb1a56c67b72
+RUN04-E049;PR04;log;RUN04/PR04/RUN04-E049-escritorio-aviso-servipag.txt;Aviso firmado de Servipag → gateway → payments → orders (escritorio);pago=89b1572d-74ba-4937-ab86-54dfa3addb1d
+RUN04-E050;PR04;correo;RUN04/PR04/RUN04-E050-escritorio-correo-boleta.json;Boleta enviada por correo (bandeja del simulador) (escritorio);folio=B-000001
+RUN04-E051;PR04;captura;RUN04/PR04/RUN04-E051-movil-01-carrito-borrador.png;Carrito (borrador local) antes de crear el pedido (movil);
+RUN04-E052;PR04;captura;RUN04/PR04/RUN04-E052-movil-02-pedido-servidor.png;Pedido creado en el servidor (S06): total calculado por orders (movil);
+RUN04-E053;PR04;captura;RUN04/PR04/RUN04-E053-movil-03-anulacion-motivo.png;Anulación de la bebida con motivo (S08, RF3) (movil);
+RUN04-E054;PR04;captura;RUN04/PR04/RUN04-E054-movil-04-pago.png;pago.php: total entregado por el backend y método Servipag (movil);
+RUN04-E055;PR04;captura;RUN04/PR04/RUN04-E055-movil-05-servipag-sandbox.png;Simulador de Servipag (doble de prueba del proveedor) (movil);
+RUN04-E056;PR04;captura;RUN04/PR04/RUN04-E056-movil-06-boleta.png;boleta.php (G01 por GraphQL + S13): pago confirmado y folio (movil);
+RUN04-E057;PR04;archivo;RUN04/PR04/RUN04-E057-movil-boleta-B-000002.pdf;Boleta descargada en PDF desde boleta.php (S32/R34) (movil);folio=B-000002
+RUN04-E058;PR04;captura;RUN04/PR04/RUN04-E058-movil-07-boleta-nueva-sesion.png;La misma boleta en una sesión nueva (movil);folio=B-000002
+RUN04-E059;PR04;red;RUN04/PR04/RUN04-E059-movil-red-navegador.json;Red del navegador hacia el API Gateway (método, ruta, estado, X-Correlation-Id) (movil);
+RUN04-E060;PR04;red;RUN04/PR04/RUN04-E060-movil-consulta-posterior.json;Consulta posterior autorizada del pedido y la boleta (movil);pedido=666a0596-4f44-46ca-bdce-64099d188a75
+RUN04-E061;PR04;sql;RUN04/PR04/RUN04-E061-movil-bd-pedido-pago-boleta.txt;Persistencia del pedido, detalle, pago y boleta (movil);pedido=666a0596-4f44-46ca-bdce-64099d188a75
+RUN04-E062;PR04;log;RUN04/PR04/RUN04-E062-movil-traza-crear-pedido.txt;Crear pedido: gateway → auth → orders → clients/inventory → BD (movil);cid=91e5e238-8734-47fa-a8aa-c4e5dd0777df
+RUN04-E063;PR04;log;RUN04/PR04/RUN04-E063-movil-traza-anulacion.txt;Anulación con motivo (movil);cid=2be1e3e4-1f7e-472a-8e84-2c93c6ec5ed3
+RUN04-E064;PR04;log;RUN04/PR04/RUN04-E064-movil-traza-iniciar-pago.txt;Iniciar pago: payments obtiene el monto desde orders (movil);cid=245b8cc5-2217-48c8-bb86-18c224c344cc
+RUN04-E065;PR04;log;RUN04/PR04/RUN04-E065-movil-traza-boleta-graphql.txt;Boleta G01: agregación orders + inventory + payments (movil);cid=836cd746-0ff3-491f-9267-63363af53bad
+RUN04-E066;PR04;log;RUN04/PR04/RUN04-E066-movil-aviso-servipag.txt;Aviso firmado de Servipag → gateway → payments → orders (movil);pago=fa23be48-de60-42db-a893-3d9a288c334b
+RUN04-E067;PR04;correo;RUN04/PR04/RUN04-E067-movil-correo-boleta.json;Boleta enviada por correo (bandeja del simulador) (movil);folio=B-000002
+RUN04-E068;PR05;red;RUN04/PR05/RUN04-E068-intercambios.json;Solicitudes y respuestas (pedido, pago, aviso);pedido=f6d9be69-8c96-4c38-8c3c-a142208730fc
+RUN04-E069;PR05;sql;RUN04/PR05/RUN04-E069-bd-conteos.txt;Persistencia: 1 pedido con la clave, 1 pago, 1 boleta;pedido=f6d9be69-8c96-4c38-8c3c-a142208730fc
+RUN04-E070;PR05;log;RUN04/PR05/RUN04-E070-traza-reintento-pedido.txt;Reintento: orders responde el pedido previo;cid=f22c87f9-0bdd-4a9a-988f-4d452d2cc05b
+RUN04-E071;PR05;log;RUN04/PR05/RUN04-E071-traza-aviso-duplicado.txt;Aviso repetido sin efectos;cid=307242d9-6e81-4d88-af7a-cbc483b6c0a9
+RUN04-E072;PR06;red;RUN04/PR06/RUN04-E072-intercambios.json;Solicitudes inválidas y avisos alterados con sus respuestas;pedido=13589986-e595-4973-b27b-33867ee1df3f
+RUN04-E073;PR06;sql;RUN04/PR06/RUN04-E073-bd-pedido-alterado.txt;El pedido sigue PENDIENTE_PAGO, pago PENDIENTE y sin boleta;pedido=13589986-e595-4973-b27b-33867ee1df3f
+RUN04-E074;PR06;log;RUN04/PR06/RUN04-E074-traza-monto-alterado.txt;payments rechaza el aviso con monto distinto (MONTO_DISTINTO);cid=4817aa81-62ad-4945-87cb-9be8385ed988
+RUN04-E075;PR07;captura;RUN04/PR07/RUN04-E075-escritorio-mensaje-orders-detenido.png;pago.php muestra el error con orders detenido;
+RUN04-E076;PR07;log;RUN04/PR07/RUN04-E076-traza-pago-sin-orders.txt;payments no puede obtener el monto desde orders → 503;cid=15c638e1-e2b6-4559-8814-e04e199f5977
+RUN04-E077;PR07;sql;RUN04/PR07/RUN04-E077-bd-sin-pago.txt;Sin efecto en pagos mientras orders no está;pedido=c1934660-485d-4991-acbf-0473071879a9
+RUN04-E078;PR07;captura;RUN04/PR07/RUN04-E078-escritorio-boleta-tras-recuperar.png;El mismo pedido se paga después de reiniciar orders;
+RUN04-E079;PR07;sql;RUN04/PR07/RUN04-E079-bd-despues.txt;Pedido y pago después de la recuperación;pedido=c1934660-485d-4991-acbf-0473071879a9
+RUN04-E080;PR07;red;RUN04/PR07/RUN04-E080-escritorio-red-navegador.json;Red del navegador durante la prueba;
+RUN04-E081;PR08;captura;RUN04/PR08/RUN04-E081-ui-boleta-inventory-detenido.png;boleta.php con inventory detenido: debe avisar que faltan datos;
+RUN04-E082;PR08;red;RUN04/PR08/RUN04-E082-graphql.json;Consultas GraphQL y respuestas (completa, parcial, rechazadas);pedido=587dbf26-4e42-4c85-b33d-8a889508f702
+RUN04-E083;PR08;log;RUN04/PR08/RUN04-E083-traza-g01.txt;G01 completa;cid=52d439b5-8b45-4916-8038-76d02088ff83
+RUN04-E084;PR08;log;RUN04/PR08/RUN04-E084-traza-g01-parcial.txt;G01 con inventory detenido;cid=fc1b122d-6c81-4dd2-aee5-2a7779b81135
+RUN04-E085;PR09;red;RUN04/PR09/RUN04-E085-intercambios.json;Solicitudes sin sesión y con sesión expirada (JWT enmascarado);
+RUN04-E086;PR09;log;RUN04/PR09/RUN04-E086-traza-sin-sesion.txt;Gateway rechaza y no enruta, orders sin líneas para esos cid;cid=d9ba074c-8727-4891-a26e-64b602d3140e
+RUN04-E087;PR09;captura;RUN04/PR09/RUN04-E087-ui-cuenta-sin-sesion-escritorio.png;cuenta.php sin sesión (escritorio);
+RUN04-E088;PR09;captura;RUN04/PR09/RUN04-E088-ui-boleta-sin-sesion-escritorio.png;boleta.php de un pedido real sin sesión (escritorio);
+RUN04-E089;PR09;captura;RUN04/PR09/RUN04-E089-ui-cuenta-sin-sesion-movil.png;cuenta.php sin sesión (movil);
+RUN04-E090;PR09;captura;RUN04/PR09/RUN04-E090-ui-boleta-sin-sesion-movil.png;boleta.php de un pedido real sin sesión (movil);
+RUN04-E091;PR10;red;RUN04/PR10/RUN04-E091-intercambios.json;Llamadas protegidas con roles sin el permiso;
+RUN04-E092;PR10;log;RUN04/PR10/RUN04-E092-traza-denegado.txt;Auth: permiso DENEGADO (fk_auth.rol_permisos), el gateway no enruta;cid=c07fe937-70df-4130-ba34-db76816e2cfc
+RUN04-E093;PR10;captura;RUN04/PR10/RUN04-E093-ui-admin-como-cliente-escritorio.png;admin.php abierto por un CLIENTE (escritorio);
+RUN04-E094;PR10;captura;RUN04/PR10/RUN04-E094-ui-admin-como-cliente-movil.png;admin.php abierto por un CLIENTE (movil);
+RUN04-E095;PR11;red;RUN04/PR11/RUN04-E095-intercambios.json;Dueño vs. otro cliente (REST y GraphQL);pedido=587dbf26-4e42-4c85-b33d-8a889508f702
+RUN04-E096;PR11;sql;RUN04/PR11/RUN04-E096-bd-antes-despues.txt;El pedido no cambia;pedido=587dbf26-4e42-4c85-b33d-8a889508f702
+RUN04-E097;PR11;log;RUN04/PR11/RUN04-E097-traza-ajeno.txt;orders/graphql responden NOT_FOUND al no ser el dueño;cid=3336ded1-3346-414e-923d-0130ec891930
+RUN04-E098;PR12;salida;RUN04/PR12/RUN04-E098-sondas.json;Resultado de las sondas desde dentro de la red interna;
+RUN04-E099;PR12;salida;RUN04/PR12/RUN04-E099-puertos-publicados.txt;docker ps: puertos publicados por cada contenedor;
+RUN04-E100;PR12;log;RUN04/PR12/RUN04-E100-orders-rechazos.txt;fk-orders: [RECHAZADO] para cada intento;
+RUN04-E101;PR14;captura;RUN04/PR14/RUN04-E101-01-cola-en-vivo.png;Cola de cocina conectada en vivo;
+RUN04-E102;PR14;captura;RUN04/PR14/RUN04-E102-02-pedido-nuevo.png;La tarjeta del pedido nuevo llega por gRPC/SSE (aviso arriba y tarjeta en la cola);pedido=25c390a9-6748-4c5f-8240-45ce00416415
+RUN04-E103;PR14;captura;RUN04/PR14/RUN04-E103-03-en_preparacion.png;Estado EN_PREPARACION reflejado en la cola;
+RUN04-E104;PR14;captura;RUN04/PR14/RUN04-E104-03-en_camino.png;Estado EN_CAMINO reflejado en la cola;
+RUN04-E105;PR14;captura;RUN04/PR14/RUN04-E105-04-entregado.png;El pedido entregado sale de la cola;
+RUN04-E106;PR14;sql;RUN04/PR14/RUN04-E106-bd-pedido-y-ordenes.txt;Persistencia de estados y orden de despacho;pedido=25c390a9-6748-4c5f-8240-45ce00416415
+RUN04-E107;PR14;log;RUN04/PR14/RUN04-E107-orders-grpc.txt;fk-orders: servidor gRPC (snapshot, NUEVO, CAMBIO_ESTADO, SALE_DE_COLA);
+RUN04-E108;PR14;log;RUN04/PR14/RUN04-E108-gateway-grpc.txt;fk-gateway: cliente gRPC y reenvío SSE al navegador;
+RUN04-E109;PR14;red;RUN04/PR14/RUN04-E109-red-navegador.json;Red del navegador (R42 y R18);
+RUN04-E110;PR15;mongo;RUN04/PR15/RUN04-E110-mongo-ventas.txt;MongoDB fk_analytics: colecciones y documentos (ingesta desde orders);
+RUN04-E111;PR15;sql;RUN04/PR15/RUN04-E111-bd-pagados.txt;Referencia en la base transaccional;
+RUN04-E112;PR15;captura;RUN04/PR15/RUN04-E112-ui-reporte.png;admin.php → Reporte de ventas (dueño);
+RUN04-E113;PR15;archivo;RUN04/PR15/RUN04-E113-reporte-ventas_2026-12-07_2026-12-09.pdf;Reporte descargado desde la interfaz (PDF);
+RUN04-E114;PR15;archivo;RUN04/PR15/RUN04-E114-reporte-ventas_2026-12-07_2026-12-09.xlsx;Reporte descargado desde la interfaz (XLSX);
+RUN04-E115;PR15;red;RUN04/PR15/RUN04-E115-intercambios.json;Consultas al reporte (incluye esperas de consistencia);
+RUN04-E116;PR16;red;RUN04/PR16/RUN04-E116-intercambios.json;Cambios de privilegios y su efecto;
+RUN04-E117;PR16;sql;RUN04/PR16/RUN04-E117-bd-rol-permisos.txt;Permisos del rol DUENO al terminar (restaurados);
+RUN04-E118;PR16;log;RUN04/PR16/RUN04-E118-traza-escalamiento.txt;Auth rechaza el autoescalamiento del dueño;cid=24a293ff-1262-4125-a75f-3aca2272eb24
+RUN04-E119;PR17;red;RUN04/PR17/RUN04-E119-intercambios.json;Pago por depósito y confirmación;pedido=7df72cdf-be9f-46fc-a101-eaa0974adedb
+RUN04-E120;PR17;sql;RUN04/PR17/RUN04-E120-bd-deposito.txt;Persistencia del depósito confirmado;pedido=7df72cdf-be9f-46fc-a101-eaa0974adedb
+RUN04-E121;PR17;log;RUN04/PR17/RUN04-E121-traza-confirmacion.txt;Confirmación: payments aprueba y orders marca PAGADO;cid=3883006f-77f7-4991-9a8a-74952ecc9c08
+RUN04-E122;PR18;mongo;RUN04/PR18/RUN04-E122-mongo-auditoria.txt;Documentos de fk_auditoria.eventos de esos cid;cid=691e8b7f-0afc-4d51-ac2b-4e9055f7f6fa
+RUN04-E123;PR18;red;RUN04/PR18/RUN04-E123-intercambios.json;Consulta de la bitácora por correlationId (R32);
+RUN04-E124;PR22;captura;RUN04/PR22/RUN04-E124-escritorio-login-erroneo.png;Login con clave errónea (escritorio);cid=4a6c54f2-a758-43a4-a877-bd269eea58e7
+RUN04-E125;PR22;captura;RUN04/PR22/RUN04-E125-escritorio-carrito-vacio.png;Carrito vacío (escritorio);
+RUN04-E126;PR22;captura;RUN04/PR22/RUN04-E126-escritorio-registro-vacio.png;Registro vacío: el navegador marca los obligatorios (escritorio);
+RUN04-E127;PR22;captura;RUN04/PR22/RUN04-E127-movil-login-erroneo.png;Login con clave errónea (movil);cid=22a814ac-8d6a-42c5-8ee7-b3721ee668ed
+RUN04-E128;PR22;captura;RUN04/PR22/RUN04-E128-movil-menu-abierto.png;Menú colapsado abierto con el botón (móvil);
+RUN04-E129;PR22;captura;RUN04/PR22/RUN04-E129-movil-carrito-vacio.png;Carrito vacío (movil);
+RUN04-E130;PR22;captura;RUN04/PR22/RUN04-E130-movil-registro-vacio.png;Registro vacío: el navegador marca los obligatorios (movil);
+RUN04-E131;PR19;salida;RUN04/PR19/RUN04-E131-consola.txt;Salida de la prueba de rotación (ciclos, rotación y sondas);
+RUN04-E132;PR19;informe;RUN04/PR19/RUN04-E132-rotacion.json;Informe completo: versiones y huellas, sondas, ciclos, logs y auditoría de Vault;
+RUN04-E133;PR19;informe;RUN04/PR19/RUN04-E133-rotacion.md;Resumen legible de la rotación;
+RUN04-E134;PR20;informe;RUN04/PR20/RUN04-E134-minimo-privilegio.json;Resultado por servicio: Vault, /run/secrets, MySQL, MongoDB y red;
+RUN04-E135;PR20;informe;RUN04/PR20/RUN04-E135-minimo-privilegio.md;Tablas de mínimo privilegio;
+RUN04-E136;PR21;informe;RUN04/PR21/RUN04-E136-escaneo-secretos.json;Hallazgos por fuente (sin valores);
+RUN04-E137;PR21;informe;RUN04/PR21/RUN04-E137-escaneo-secretos.md;Resumen del escaneo;

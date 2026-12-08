@@ -1,0 +1,380 @@
+[
+  {
+    "quien": "CLIENTE",
+    "inicio": "2026-12-08T23:02:05.624Z",
+    "method": "POST",
+    "ruta": "/api/v1/graphql",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Cookie": "[enmascarado]",
+        "X-CSRF-Token": "[enmascarado]",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "operationName": "ResumenPedido",
+        "variables": {
+          "pedidoId": "88287a06-ff16-4782-a346-e959397dc3c5"
+        }
+      }
+    },
+    "respuesta": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "6fe3d971-5647-456e-b135-6798997d46d0",
+        "x-destino": "graphql"
+      },
+      "body": {
+        "data": {
+          "resumenPedido": {
+            "pedidoId": "88287a06-ff16-4782-a346-e959397dc3c5",
+            "estado": "PAGADO",
+            "total": 11980,
+            "creadoEn": "2026-12-08T23:01:34.134Z",
+            "items": [
+              {
+                "cantidad": 1,
+                "precioUnitario": 1490,
+                "subtotal": 0,
+                "estado": "ANULADO",
+                "producto": {
+                  "id": "c11def20-ef6f-483b-a26b-f7475f68c5e3",
+                  "nombre": "Bebida Lata 350cc",
+                  "imagen": "img/bebida-lata.jpg"
+                }
+              },
+              {
+                "cantidad": 2,
+                "precioUnitario": 5990,
+                "subtotal": 11980,
+                "estado": "VIGENTE",
+                "producto": {
+                  "id": "26229394-7bb0-4376-8673-b22fcf153c95",
+                  "nombre": "California Roll",
+                  "imagen": "img/california-roll.jpg"
+                }
+              }
+            ],
+            "pago": {
+              "pagoId": "7ec36304-5ff3-4188-b6ef-8ded041ae564",
+              "estado": "APROBADO",
+              "metodo": "SERVIPAG",
+              "folioBoleta": "B-000021"
+            }
+          }
+        },
+        "extensions": {
+          "llamadasInventario": 1
+        }
+      }
+    },
+    "cid": "6fe3d971-5647-456e-b135-6798997d46d0",
+    "ms": 39
+  },
+  {
+    "quien": "CLIENTE",
+    "inicio": "2026-12-08T23:02:06.396Z",
+    "method": "POST",
+    "ruta": "/api/v1/graphql",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Cookie": "[enmascarado]",
+        "X-CSRF-Token": "[enmascarado]",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "operationName": "ResumenPedido",
+        "variables": {
+          "pedidoId": "88287a06-ff16-4782-a346-e959397dc3c5"
+        }
+      }
+    },
+    "respuesta": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "959b3ed8-cd76-40c4-be6a-c1ef1cf9566b",
+        "x-destino": "graphql"
+      },
+      "body": {
+        "data": {
+          "resumenPedido": {
+            "pedidoId": "88287a06-ff16-4782-a346-e959397dc3c5",
+            "estado": "PAGADO",
+            "total": 11980,
+            "creadoEn": "2026-12-08T23:01:34.134Z",
+            "items": [
+              {
+                "cantidad": 1,
+                "precioUnitario": 1490,
+                "subtotal": 0,
+                "estado": "ANULADO",
+                "producto": null
+              },
+              {
+                "cantidad": 2,
+                "precioUnitario": 5990,
+                "subtotal": 11980,
+                "estado": "VIGENTE",
+                "producto": null
+              }
+            ],
+            "pago": {
+              "pagoId": "7ec36304-5ff3-4188-b6ef-8ded041ae564",
+              "estado": "APROBADO",
+              "metodo": "SERVIPAG",
+              "folioBoleta": "B-000021"
+            }
+          }
+        },
+        "errors": [
+          {
+            "message": "Inventario no disponible",
+            "path": [
+              "resumenPedido",
+              "items",
+              0,
+              "producto"
+            ],
+            "extensions": {
+              "code": "INVENTORY_UNAVAILABLE"
+            }
+          },
+          {
+            "message": "Inventario no disponible",
+            "path": [
+              "resumenPedido",
+              "items",
+              1,
+              "producto"
+            ],
+            "extensions": {
+              "code": "INVENTORY_UNAVAILABLE"
+            }
+          }
+        ],
+        "extensions": {
+          "llamadasInventario": 1
+        }
+      }
+    },
+    "cid": "959b3ed8-cd76-40c4-be6a-c1ef1cf9566b",
+    "ms": 1028
+  },
+  {
+    "quien": "CLIENTE",
+    "inicio": "2026-12-08T23:02:16.614Z",
+    "method": "POST",
+    "ruta": "/api/v1/graphql",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Cookie": "[enmascarado]",
+        "X-CSRF-Token": "[enmascarado]",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "query": "{ __schema { types { name } } }"
+      }
+    },
+    "respuesta": {
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "0a090080-db22-4873-8463-cfb57a2076cf",
+        "x-destino": "graphql"
+      },
+      "body": {
+        "errors": [
+          {
+            "message": "Operación no permitida",
+            "extensions": {
+              "code": "OPERATION_NOT_ALLOWED"
+            }
+          }
+        ]
+      }
+    },
+    "cid": "0a090080-db22-4873-8463-cfb57a2076cf",
+    "ms": 16
+  },
+  {
+    "quien": "CLIENTE",
+    "inicio": "2026-12-08T23:02:16.630Z",
+    "method": "POST",
+    "ruta": "/api/v1/graphql",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Cookie": "[enmascarado]",
+        "X-CSRF-Token": "[enmascarado]",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "operationName": "ResumenPedido",
+        "query": "query ResumenPedido($pedidoId: ID!) { resumenPedido(pedidoId: $pedidoId) { items { producto { id nombre } } pago { pagoId } } }",
+        "variables": {
+          "pedidoId": "88287a06-ff16-4782-a346-e959397dc3c5"
+        }
+      }
+    },
+    "respuesta": {
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "4963f349-2f86-42d5-9e1e-85dc6e4d9cc6",
+        "x-destino": "graphql"
+      },
+      "body": {
+        "errors": [
+          {
+            "message": "Operación no permitida",
+            "extensions": {
+              "code": "OPERATION_NOT_ALLOWED"
+            }
+          }
+        ]
+      }
+    },
+    "cid": "4963f349-2f86-42d5-9e1e-85dc6e4d9cc6",
+    "ms": 14
+  },
+  {
+    "quien": "CLIENTE",
+    "inicio": "2026-12-08T23:02:16.644Z",
+    "method": "POST",
+    "ruta": "/api/v1/graphql",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Cookie": "[enmascarado]",
+        "X-CSRF-Token": "[enmascarado]",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "operationName": "ColaDespacho",
+        "variables": {
+          "first": 1000
+        }
+      }
+    },
+    "respuesta": {
+      "status": 403,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "16e7d115-49d9-4e01-85d7-785ad82303f4",
+        "x-destino": "graphql"
+      },
+      "body": {
+        "errors": [
+          {
+            "message": "No autorizado para esta operación",
+            "extensions": {
+              "code": "FORBIDDEN"
+            }
+          }
+        ]
+      }
+    },
+    "cid": "16e7d115-49d9-4e01-85d7-785ad82303f4",
+    "ms": 11
+  },
+  {
+    "quien": "DESPACHO",
+    "inicio": "2026-12-08T23:02:16.655Z",
+    "method": "POST",
+    "ruta": "/api/v1/graphql",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Cookie": "[enmascarado]",
+        "X-CSRF-Token": "[enmascarado]",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "operationName": "ColaDespacho",
+        "variables": {
+          "first": 1000
+        }
+      }
+    },
+    "respuesta": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "82f72397-a419-4ac7-8070-d1f09c4b09cb",
+        "x-destino": "graphql"
+      },
+      "body": {
+        "data": null,
+        "errors": [
+          {
+            "message": "first debe estar entre 1 y 50",
+            "path": [
+              "colaDespacho"
+            ],
+            "extensions": {
+              "code": "BAD_REQUEST"
+            }
+          }
+        ],
+        "extensions": {
+          "llamadasInventario": 0
+        }
+      }
+    },
+    "cid": "82f72397-a419-4ac7-8070-d1f09c4b09cb",
+    "ms": 11
+  },
+  {
+    "quien": "CLIENTE nuevo (escritorio)",
+    "inicio": "2026-12-08T23:02:16.666Z",
+    "method": "POST",
+    "ruta": "/api/v1/graphql",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Cookie": "[enmascarado]",
+        "X-CSRF-Token": "[enmascarado]",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "operationName": "ResumenPedido",
+        "variables": {
+          "pedidoId": "88287a06-ff16-4782-a346-e959397dc3c5"
+        }
+      }
+    },
+    "respuesta": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "1f9086ec-3061-4d7b-a703-758b67a05063",
+        "x-destino": "graphql"
+      },
+      "body": {
+        "data": {
+          "resumenPedido": null
+        },
+        "errors": [
+          {
+            "message": "Pedido no encontrado",
+            "path": [
+              "resumenPedido"
+            ],
+            "extensions": {
+              "code": "NOT_FOUND"
+            }
+          }
+        ],
+        "extensions": {
+          "llamadasInventario": 0
+        }
+      }
+    },
+    "cid": "1f9086ec-3061-4d7b-a703-758b67a05063",
+    "ms": 18
+  }
+]

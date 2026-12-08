@@ -1,0 +1,419 @@
+[
+  {
+    "quien": "CLIENTE",
+    "inicio": "2026-12-08T23:09:50.951Z",
+    "method": "GET",
+    "ruta": "/api/v1/products?size=50",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Cookie": "[enmascarado]"
+      }
+    },
+    "respuesta": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "c1a64abc-173e-4eaf-a2ae-43bb3be31295",
+        "x-destino": "inventory"
+      },
+      "body": {
+        "items": [
+          {
+            "id": "1801b02f-72f9-49ef-acf6-c79056a33362",
+            "nombre": "California Roll",
+            "descripcion": "Roll clásico relleno de kanikama, palta y pepino, cubierto con sésamo tostado. Disponible con o sin salsa acevichada.",
+            "formato": "8 piezas",
+            "categoria": "rolls",
+            "precio": 5990,
+            "imagen": "img/california-roll.jpg"
+          },
+          {
+            "id": "3eb0b035-3eb9-40f0-ac4a-db4576988a5c",
+            "nombre": "Ebi Tempura Roll",
+            "descripcion": "Roll frito relleno de camarón tempura y palta, cubierto con salsa acevichada y ciboulette.",
+            "formato": "8 piezas",
+            "categoria": "rolls",
+            "precio": 7490,
+            "imagen": "img/ebi-tempura.png"
+          },
+          {
+            "id": "36a377e0-3199-453e-9ac7-d5720dea4ef9",
+            "nombre": "Roll Acevichado",
+            "descripcion": "Roll relleno de camarón y palta, bañado en salsa acevichada picante y cebollín.",
+            "formato": "8 piezas",
+            "categoria": "rolls",
+            "precio": 6990,
+            "imagen": "img/roll-acevichado.jpg"
+          },
+          {
+            "id": "9cf8d55f-b7c7-4fa3-8017-6864759c43a4",
+            "nombre": "Temaki Salmón",
+            "descripcion": "Cono de alga nori relleno de arroz, salmón, palta y cebollín. Ideal para llevar.",
+            "formato": "1 unidad",
+            "categoria": "temaki",
+            "precio": 4990,
+            "imagen": "img/temaki-salmon.jpg"
+          },
+          {
+            "id": "91f79ff6-4137-4fe0-916f-92b2600ffcad",
+            "nombre": "Sashimi Salmón",
+            "descripcion": "Finas láminas de salmón fresco, cortadas al momento. Se sirve con jengibre encurtido y salsa de soya.",
+            "formato": "10 láminas",
+            "categoria": "sashimi",
+            "precio": 8990,
+            "imagen": "img/sashimi-salmon.jpg"
+          },
+          {
+            "id": "72b92009-1f15-456f-ae3f-92ac517a1a62",
+            "nombre": "Combo Fukusuke 30 piezas",
+            "descripcion": "Selección de nuestros rolls más pedidos: California, Ebi Tempura y Acevichado. Ideal para compartir.",
+            "formato": "30 piezas",
+            "categoria": "combos",
+            "precio": 15990,
+            "imagen": "img/combo-fukusuke.jpg"
+          },
+          {
+            "id": "d5c66ecd-c87d-48bb-b3ea-77c0a28c9970",
+            "nombre": "Gyozas de Cerdo",
+            "descripcion": "Empanaditas japonesas rellenas de cerdo y vegetales, selladas a la plancha y servidas con salsa ponzu.",
+            "formato": "6 unidades",
+            "categoria": "entradas",
+            "precio": 4490,
+            "imagen": "img/gyozas.jpg"
+          },
+          {
+            "id": "f79d7661-4fd2-4842-8eb6-874120ed1b0d",
+            "nombre": "Agua Mineral",
+            "descripcion": "Agua mineral con o sin gas, ideal para acompañar sushi.",
+            "formato": "500cc",
+            "categoria": "bebidas",
+            "precio": 1490,
+            "imagen": "img/agua-mineral.jpg"
+          },
+          {
+            "id": "20ee8082-412d-418c-8529-53bab5da5fae",
+            "nombre": "Bebida Botella 1 L",
+            "descripcion": "Formato botella de 1 litro, ideal para compartir en pedidos familiares.",
+            "formato": "1 L",
+            "categoria": "bebidas",
+            "precio": 2490,
+            "imagen": "img/bebida-1l.png"
+          },
+          {
+            "id": "a4fe95a1-5351-428d-ae6d-930e11e6aaab",
+            "nombre": "Bebida Lata 350cc",
+            "descripcion": "Bebida a elección (línea Cola, Naranja o Lima-Limón) para acompañar tu pedido.",
+            "formato": "350cc",
+            "categoria": "bebidas",
+            "precio": 1490,
+            "imagen": "img/bebida-lata.jpg"
+          },
+          {
+            "id": "cc14d51a-75b5-407e-a256-2eed3252aeb0",
+            "nombre": "Jugo Natural",
+            "descripcion": "Jugo de naranja natural, exprimido al momento. Sin azúcar añadida.",
+            "formato": "300cc",
+            "categoria": "bebidas",
+            "precio": 1990,
+            "imagen": "img/jugo-natural.jpg"
+          }
+        ],
+        "page": 1,
+        "total": 11
+      }
+    },
+    "cid": "c1a64abc-173e-4eaf-a2ae-43bb3be31295",
+    "ms": 27
+  },
+  {
+    "quien": "CLIENTE",
+    "inicio": "2026-12-08T23:09:51.127Z",
+    "method": "POST",
+    "ruta": "/api/v1/orders",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Idempotency-Key": "43115a68-14e4-4c6d-abfa-89b47ec64ef9",
+        "Cookie": "[enmascarado]",
+        "X-CSRF-Token": "[enmascarado]",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "items": [
+          {
+            "productoId": "1801b02f-72f9-49ef-acf6-c79056a33362",
+            "cantidad": 1
+          }
+        ],
+        "direccionId": "1659a7fa-744d-4eb6-9919-6513c1f60cd2"
+      }
+    },
+    "respuesta": {
+      "status": 201,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "691e8b7f-0afc-4d51-ac2b-4e9055f7f6fa",
+        "x-destino": "orders"
+      },
+      "body": {
+        "pedidoId": "f6d9be69-8c96-4c38-8c3c-a142208730fc",
+        "estado": "PENDIENTE_PAGO",
+        "total": 5990,
+        "creadoEn": "2026-12-08T23:09:51.170Z",
+        "pagadoEn": null,
+        "comuna": "Maipú",
+        "items": [
+          {
+            "itemId": "705fcfc0-6d98-49c2-9e02-fe7410a68065",
+            "productoId": "1801b02f-72f9-49ef-acf6-c79056a33362",
+            "nombre": "California Roll",
+            "cantidad": 1,
+            "precioUnitario": 5990,
+            "subtotal": 5990,
+            "estado": "VIGENTE"
+          }
+        ]
+      }
+    },
+    "cid": "691e8b7f-0afc-4d51-ac2b-4e9055f7f6fa",
+    "ms": 54
+  },
+  {
+    "quien": "CLIENTE",
+    "inicio": "2026-12-08T23:09:51.181Z",
+    "method": "POST",
+    "ruta": "/api/v1/orders",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Idempotency-Key": "43115a68-14e4-4c6d-abfa-89b47ec64ef9",
+        "Cookie": "[enmascarado]",
+        "X-CSRF-Token": "[enmascarado]",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "items": [
+          {
+            "productoId": "1801b02f-72f9-49ef-acf6-c79056a33362",
+            "cantidad": 1
+          }
+        ],
+        "direccionId": "1659a7fa-744d-4eb6-9919-6513c1f60cd2"
+      }
+    },
+    "respuesta": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "idempotent-replayed": "true",
+        "x-correlation-id": "f22c87f9-0bdd-4a9a-988f-4d452d2cc05b",
+        "x-destino": "orders"
+      },
+      "body": {
+        "pedidoId": "f6d9be69-8c96-4c38-8c3c-a142208730fc",
+        "estado": "PENDIENTE_PAGO",
+        "total": 5990,
+        "creadoEn": "2026-12-08T23:09:51.170Z",
+        "pagadoEn": null,
+        "comuna": "Maipú",
+        "items": [
+          {
+            "itemId": "705fcfc0-6d98-49c2-9e02-fe7410a68065",
+            "productoId": "1801b02f-72f9-49ef-acf6-c79056a33362",
+            "nombre": "California Roll",
+            "cantidad": 1,
+            "precioUnitario": 5990,
+            "subtotal": 5990,
+            "estado": "VIGENTE"
+          }
+        ]
+      }
+    },
+    "cid": "f22c87f9-0bdd-4a9a-988f-4d452d2cc05b",
+    "ms": 17
+  },
+  {
+    "quien": "CLIENTE",
+    "inicio": "2026-12-08T23:09:51.346Z",
+    "method": "POST",
+    "ruta": "/api/v1/orders",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Idempotency-Key": "43115a68-14e4-4c6d-abfa-89b47ec64ef9",
+        "Cookie": "[enmascarado]",
+        "X-CSRF-Token": "[enmascarado]",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "items": [
+          {
+            "productoId": "1801b02f-72f9-49ef-acf6-c79056a33362",
+            "cantidad": 2
+          }
+        ],
+        "direccionId": "1659a7fa-744d-4eb6-9919-6513c1f60cd2"
+      }
+    },
+    "respuesta": {
+      "status": 409,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "bae37044-36c3-4d01-b4a3-c03ff5edf3a5",
+        "x-destino": "orders"
+      },
+      "body": {
+        "error": {
+          "code": "IDEMPOTENCY_CONFLICT",
+          "message": "La Idempotency-Key ya se usó con otro pedido"
+        }
+      }
+    },
+    "cid": "bae37044-36c3-4d01-b4a3-c03ff5edf3a5",
+    "ms": 17
+  },
+  {
+    "quien": "CLIENTE",
+    "inicio": "2026-12-08T23:09:51.363Z",
+    "method": "POST",
+    "ruta": "/api/v1/orders",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Cookie": "[enmascarado]",
+        "X-CSRF-Token": "[enmascarado]",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "items": [
+          {
+            "productoId": "1801b02f-72f9-49ef-acf6-c79056a33362",
+            "cantidad": 1
+          }
+        ],
+        "direccionId": "1659a7fa-744d-4eb6-9919-6513c1f60cd2"
+      }
+    },
+    "respuesta": {
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "07dfa203-c932-40a8-9588-ac2c13315d7a"
+      },
+      "body": {
+        "error": {
+          "code": "BAD_REQUEST",
+          "message": "Falta Idempotency-Key"
+        }
+      }
+    },
+    "cid": "07dfa203-c932-40a8-9588-ac2c13315d7a",
+    "ms": 10
+  },
+  {
+    "quien": "CLIENTE",
+    "inicio": "2026-12-08T23:09:51.373Z",
+    "method": "POST",
+    "ruta": "/api/v1/payments",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Idempotency-Key": "5b972e8a-2a24-42ce-b3b8-faadc3cda461",
+        "Cookie": "[enmascarado]",
+        "X-CSRF-Token": "[enmascarado]",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "pedidoId": "f6d9be69-8c96-4c38-8c3c-a142208730fc",
+        "metodo": "SERVIPAG"
+      }
+    },
+    "respuesta": {
+      "status": 201,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "ce0eb2f3-09d1-4ca7-b7d3-73141cd6c9bf",
+        "x-destino": "payments"
+      },
+      "body": {
+        "pagoId": "e04d5344-ce83-482a-8daa-e3b672f32dc1",
+        "estado": "PENDIENTE",
+        "redirectUrl": "http://localhost:8090/pagar/18dbfb70680e17f822528752"
+      }
+    },
+    "cid": "ce0eb2f3-09d1-4ca7-b7d3-73141cd6c9bf",
+    "ms": 34
+  },
+  {
+    "quien": "CLIENTE",
+    "inicio": "2026-12-08T23:09:51.407Z",
+    "method": "POST",
+    "ruta": "/api/v1/payments",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Idempotency-Key": "5b972e8a-2a24-42ce-b3b8-faadc3cda461",
+        "Cookie": "[enmascarado]",
+        "X-CSRF-Token": "[enmascarado]",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "pedidoId": "f6d9be69-8c96-4c38-8c3c-a142208730fc",
+        "metodo": "SERVIPAG"
+      }
+    },
+    "respuesta": {
+      "status": 201,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "2accb2d4-8a7f-46f4-b64f-e3e55d76285d",
+        "x-destino": "payments"
+      },
+      "body": {
+        "estado": "PENDIENTE",
+        "pagoId": "e04d5344-ce83-482a-8daa-e3b672f32dc1",
+        "redirectUrl": "http://localhost:8090/pagar/18dbfb70680e17f822528752"
+      }
+    },
+    "cid": "2accb2d4-8a7f-46f4-b64f-e3e55d76285d",
+    "ms": 14
+  },
+  {
+    "quien": "SERVIPAG sandbox",
+    "accion": "aprobar",
+    "respuesta": {
+      "estado": "APROBADO",
+      "avisoStatus": 200,
+      "transaccionId": "SP-1796771391396-18dbfb"
+    }
+  },
+  {
+    "quien": "SERVIPAG (reenvío)",
+    "inicio": "2026-12-08T23:09:52.228Z",
+    "method": "POST",
+    "ruta": "/api/v1/payments/webhooks/servipag",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "X-Signature": "t=1796771392,v1=8f2633c958fd56d62502eb05ec8ed63abef4e15ae4ffaf48fb7baad5f68ba299",
+        "Content-Type": "application/json"
+      },
+      "body": "[cuerpo crudo]"
+    },
+    "respuesta": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "set-cookie": "[enmascarado]",
+        "x-correlation-id": "307242d9-6e81-4d88-af7a-cbc483b6c0a9",
+        "x-destino": "payments"
+      },
+      "body": {
+        "recibido": true
+      }
+    },
+    "cid": "307242d9-6e81-4d88-af7a-cbc483b6c0a9",
+    "ms": 8
+  }
+]

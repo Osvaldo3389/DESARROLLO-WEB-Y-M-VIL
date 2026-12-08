@@ -1,0 +1,20 @@
+mysql> SELECT pedido_id, estado, total, creado_en, pagado_en FROM fk_orders.pedidos WHERE pedido_id = '609973c5-3e1d-4167-9dba-89bad7e3a80a';
+SELECT nombre_producto, cantidad, precio_unitario, estado, motivo_anulacion FROM fk_orders.detalles WHERE pedido_id = '609973c5-3e1d-4167-9dba-89bad7e3a80a';
+SELECT pago_id, metodo, estado, monto, transaccion_externa FROM fk_payments.pagos WHERE pedido_id = '609973c5-3e1d-4167-9dba-89bad7e3a80a';
+SELECT folio, pago_id, monto_total, metodo, enviada_por_correo FROM fk_payments.boletas WHERE pedido_id = '609973c5-3e1d-4167-9dba-89bad7e3a80a';
++--------------------------------------+----------------+-------+-------------------------+-----------+
+| pedido_id                            | estado         | total | creado_en               | pagado_en |
++--------------------------------------+----------------+-------+-------------------------+-----------+
+| 609973c5-3e1d-4167-9dba-89bad7e3a80a | PENDIENTE_PAGO | 13470 | 2026-12-08 23:01:52.795 | NULL      |
++--------------------------------------+----------------+-------+-------------------------+-----------+
++-------------------+----------+-----------------+---------+------------------+
+| nombre_producto   | cantidad | precio_unitario | estado  | motivo_anulacion |
++-------------------+----------+-----------------+---------+------------------+
+| California Roll   |        2 |            5990 | VIGENTE | NULL             |
+| Bebida Lata 350cc |        1 |            1490 | VIGENTE | NULL             |
++-------------------+----------+-----------------+---------+------------------+
++--------------------------------------+----------+-----------+-------+---------------------+
+| pago_id                              | metodo   | estado    | monto | transaccion_externa |
++--------------------------------------+----------+-----------+-------+---------------------+
+| eb05eb0c-eb26-421a-a807-094efd59389a | SERVIPAG | PENDIENTE | 13470 | NULL                |
++--------------------------------------+----------+-----------+-------+---------------------+

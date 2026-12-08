@@ -1,0 +1,13 @@
+mysql> SELECT pedido_id, estado, total FROM fk_orders.pedidos WHERE pedido_id='cd46ad58-367d-47f5-9eb4-1dfb4cc57aea';
++--------------------------------------+--------+-------+
+| pedido_id                            | estado | total |
++--------------------------------------+--------+-------+
+| cd46ad58-367d-47f5-9eb4-1dfb4cc57aea | PAGADO | 11980 |
++--------------------------------------+--------+-------+
+
+mysql> SELECT pedido_id, estado, total FROM fk_orders.pedidos WHERE pedido_id='cd46ad58-367d-47f5-9eb4-1dfb4cc57aea';
++--------------------------------------+--------+-------+
+| pedido_id                            | estado | total |
++--------------------------------------+--------+-------+
+| cd46ad58-367d-47f5-9eb4-1dfb4cc57aea | PAGADO | 11980 |
++--------------------------------------+--------+-------+

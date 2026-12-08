@@ -1,0 +1,15 @@
+fk-frontend	0.0.0.0:8080->80/tcp, [::]:8080->80/tcp
+fk-gateway	0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+fk-analytics	
+fk-orders	
+fk-inventory	
+fk-clients	
+fk-audit	
+fk-auth	
+fk-graphql	
+fk-payments	
+fk-servipag	0.0.0.0:8090->8090/tcp, [::]:8090->8090/tcp
+fk-correo	0.0.0.0:8025->8025/tcp, [::]:8025->8025/tcp
+fk-mongo	27017/tcp
+fk-vault	127.0.0.1:8200->8200/tcp
+fk-mysql	3306/tcp, 33060/tcp

@@ -1,0 +1,171 @@
+[
+  {
+    "quien": "CLIENTE",
+    "inicio": "2026-12-08T22:46:27.243Z",
+    "method": "GET",
+    "ruta": "/api/v1/clients",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Cookie": "[enmascarado]"
+      }
+    },
+    "respuesta": {
+      "status": 403,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "4681197a-eb95-4f13-ae42-561c1a08001d"
+      },
+      "body": {
+        "error": {
+          "code": "FORBIDDEN",
+          "message": "No autorizado"
+        }
+      }
+    },
+    "cid": "4681197a-eb95-4f13-ae42-561c1a08001d",
+    "ms": 12
+  },
+  {
+    "quien": "CLIENTE",
+    "inicio": "2026-12-08T22:46:27.255Z",
+    "method": "GET",
+    "ruta": "/api/v1/users",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Cookie": "[enmascarado]"
+      }
+    },
+    "respuesta": {
+      "status": 403,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "b3bf1976-abcf-4031-9dc5-3474483ce86c"
+      },
+      "body": {
+        "error": {
+          "code": "FORBIDDEN",
+          "message": "No autorizado"
+        }
+      }
+    },
+    "cid": "b3bf1976-abcf-4031-9dc5-3474483ce86c",
+    "ms": 11
+  },
+  {
+    "quien": "CLIENTE",
+    "inicio": "2026-12-08T22:46:27.267Z",
+    "method": "GET",
+    "ruta": "/api/v1/orders/dispatch-queue",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Cookie": "[enmascarado]"
+      }
+    },
+    "respuesta": {
+      "status": 403,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "a1d19887-ae12-4ec4-b9bb-00b06da4187a"
+      },
+      "body": {
+        "error": {
+          "code": "FORBIDDEN",
+          "message": "No autorizado"
+        }
+      }
+    },
+    "cid": "a1d19887-ae12-4ec4-b9bb-00b06da4187a",
+    "ms": 7
+  },
+  {
+    "quien": "CLIENTE",
+    "inicio": "2026-12-08T22:46:27.274Z",
+    "method": "GET",
+    "ruta": "/api/v1/orders/kitchen-stream",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Cookie": "[enmascarado]"
+      }
+    },
+    "respuesta": {
+      "status": 403,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "37a5237a-63c4-413f-93e2-202b87df0776"
+      },
+      "body": {
+        "error": {
+          "code": "FORBIDDEN",
+          "message": "No autorizado"
+        }
+      }
+    },
+    "cid": "37a5237a-63c4-413f-93e2-202b87df0776",
+    "ms": 8
+  },
+  {
+    "quien": "CLIENTE",
+    "inicio": "2026-12-08T22:46:27.282Z",
+    "method": "GET",
+    "ruta": "/api/v1/reports/sales?desde=2026-12-01&hasta=2026-12-08",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Cookie": "[enmascarado]"
+      }
+    },
+    "respuesta": {
+      "status": 403,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "891f9f01-5131-4662-ac1e-51065c7abe12"
+      },
+      "body": {
+        "error": {
+          "code": "FORBIDDEN",
+          "message": "No autorizado"
+        }
+      }
+    },
+    "cid": "891f9f01-5131-4662-ac1e-51065c7abe12",
+    "ms": 9
+  },
+  {
+    "quien": "DESPACHO",
+    "inicio": "2026-12-08T22:46:27.291Z",
+    "method": "POST",
+    "ruta": "/api/v1/users",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Cookie": "[enmascarado]",
+        "X-CSRF-Token": "[enmascarado]",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "nombre": "Intruso",
+        "email": "intruso.1796769987291@example.com",
+        "rol": "ADMIN"
+      }
+    },
+    "respuesta": {
+      "status": 403,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "9488ede0-b52c-492e-a69d-29fa1d9fa238"
+      },
+      "body": {
+        "error": {
+          "code": "FORBIDDEN",
+          "message": "No autorizado"
+        }
+      }
+    },
+    "cid": "9488ede0-b52c-492e-a69d-29fa1d9fa238",
+    "ms": 11
+  }
+]

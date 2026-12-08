@@ -1,0 +1,25 @@
+===== fk-gateway (7 línea(s) con cid=6e99f22d) =====
+20:02:48 INFO  [api-gateway] ==> PUT /api/v1/roles/DUENO/permisos recibido desde http://localhost:8080  cid=6e99f22d
+20:02:48 INFO  [api-gateway] -> Auth Service: validar sesión y permiso (POST http://auth:8086/introspect)  ruta=R40 permiso=roles.administrar cid=6e99f22d
+20:02:48 INFO  [api-gateway] <- Auth Service: sesión VÁLIDA usuario=dueno rol=DUENO, permiso roles.administrar CONCEDIDO  ms=9 cid=6e99f22d
+20:02:48 INFO  [api-gateway] [OK] R40 autorizada: usuario=dueno rol=DUENO permiso=roles.administrar  cid=6e99f22d
+20:02:48 INFO  [api-gateway] -> enrutando PUT /api/v1/roles/DUENO/permisos a auth (http://auth:8086/roles/DUENO/permisos) con la credencial de servicio 'gw-auth-token' + JWT del usuario  ruta=R40 cid=6e99f22d
+20:02:48 INFO  [api-gateway] <- auth respondió 403  ms=8 cid=6e99f22d
+20:02:48 INFO  [api-gateway] <== PUT /api/v1/roles/DUENO/permisos -> 403  ruta=R40 rol=DUENO ms=20 cid=6e99f22d
+
+===== fk-auth (15 línea(s) con cid=6e99f22d) =====
+20:02:48 INFO  [auth-service] [OK] Credencial de servicio verificada: llamador=gateway, coincide con el secreto 'gw-auth-token' v1 (huella 79c3f068)  metodo=POST path=/introspect cid=6e99f22d
+20:02:48 INFO  [auth-service] Validación pedida por el gateway para R40 (permiso roles.administrar)  cid=6e99f22d
+20:02:48 INFO  [auth-service] AUTENTICACIÓN [OK] firma RS256 válida (kid 6155730747a13c8a), emisor fukusuke-auth, vence en 15 min  cid=6e99f22d
+20:02:48 INFO  [auth-service] BD fk_auth: CONSULTA SELECT cuentas -> 1 fila(s) leída(s)  ms=1 cid=6e99f22d
+20:02:48 INFO  [auth-service] BD fk_auth: CONSULTA SELECT rol_permisos -> 6 fila(s) leída(s)  ms=2 cid=6e99f22d
+20:02:48 INFO  [auth-service] AUTORIZACIÓN [CONCEDIDA] usuario=dueno rol=DUENO tiene el permiso roles.administrar (fk_auth.rol_permisos)  ruta=R40 cid=6e99f22d
+20:02:48 INFO  [auth-service] POST /introspect -> 200  llamador=gateway ms=8 cid=6e99f22d
+20:02:48 INFO  [auth-service] [OK] Credencial de servicio verificada: llamador=gateway, coincide con el secreto 'gw-auth-token' v1 (huella 79c3f068)  metodo=PUT path=/roles/DUENO/permisos cid=6e99f22d
+20:02:48 INFO  [auth-service] [OK] JWT del usuario re-verificado con la clave pública de Auth (RS256): usuario=dueno rol=DUENO  cid=6e99f22d
+20:02:48 INFO  [auth-service] [OK] Permiso roles.administrar confirmado para rol=DUENO  cid=6e99f22d
+20:02:48 INFO  [auth-service] BD fk_auth: CONSULTA SELECT roles -> 1 fila(s) leída(s)  ms=1 cid=6e99f22d
+20:02:48 INFO  [auth-service] BD fk_auth: CONSULTA SELECT permisos -> 18 fila(s) leída(s)  ms=0 cid=6e99f22d
+20:02:48 INFO  [auth-service] BD fk_auth: CONSULTA SELECT rol_permisos -> 6 fila(s) leída(s)  ms=0 cid=6e99f22d
+20:02:48 INFO  [auth-service] BD fk_auth: CONSULTA SELECT rol_permisos -> 6 fila(s) leída(s)  ms=0 cid=6e99f22d
+20:02:48 INFO  [auth-service] PUT /roles/:rol/permisos -> 403  llamador=gateway rol=DUENO ms=6 cid=6e99f22d

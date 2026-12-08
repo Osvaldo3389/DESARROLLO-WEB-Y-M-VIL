@@ -1,0 +1,94 @@
+[
+  {
+    "quien": "ADMIN",
+    "inicio": "2026-12-08T22:46:54.033Z",
+    "method": "GET",
+    "ruta": "/api/v1/audit?correlationId=6f593db7-95e1-4875-9e92-1d8eb9a5d11c",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Cookie": "[enmascarado]"
+      }
+    },
+    "respuesta": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "3f5c9501-c524-449f-ab40-ae95f8dd5127",
+        "x-destino": "audit"
+      },
+      "body": {
+        "page": 1,
+        "size": 50,
+        "total": 1,
+        "items": [
+          {
+            "ts": "2026-12-08T22:45:35.774Z",
+            "correlationId": "6f593db7-95e1-4875-9e92-1d8eb9a5d11c",
+            "ruta": "R06",
+            "metodo": "POST",
+            "path": "/api/v1/orders",
+            "recursoId": null,
+            "status": 201,
+            "resultado": "OK",
+            "motivo": null,
+            "duracionMs": 70,
+            "actor": {
+              "id": "5a008bab-dcd2-4a81-8338-22f93ffccc61",
+              "rol": "CLIENTE"
+            },
+            "ipHash": "0440e28c58209e6e"
+          }
+        ]
+      }
+    },
+    "cid": "3f5c9501-c524-449f-ab40-ae95f8dd5127",
+    "ms": 43
+  },
+  {
+    "quien": "ADMIN",
+    "inicio": "2026-12-08T22:46:54.076Z",
+    "method": "GET",
+    "ruta": "/api/v1/audit?correlationId=4681197a-eb95-4f13-ae42-561c1a08001d",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Cookie": "[enmascarado]"
+      }
+    },
+    "respuesta": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "8b6312cf-0284-4cab-ad73-6962cc79e5be",
+        "x-destino": "audit"
+      },
+      "body": {
+        "page": 1,
+        "size": 50,
+        "total": 1,
+        "items": [
+          {
+            "ts": "2026-12-08T22:46:27.256Z",
+            "correlationId": "4681197a-eb95-4f13-ae42-561c1a08001d",
+            "ruta": "R24",
+            "metodo": "GET",
+            "path": "/api/v1/clients",
+            "recursoId": null,
+            "status": 403,
+            "resultado": "RECHAZADO",
+            "motivo": "FORBIDDEN",
+            "duracionMs": 8,
+            "actor": {
+              "id": "5a008bab-dcd2-4a81-8338-22f93ffccc61",
+              "rol": "CLIENTE"
+            },
+            "ipHash": "0440e28c58209e6e"
+          }
+        ]
+      }
+    },
+    "cid": "8b6312cf-0284-4cab-ad73-6962cc79e5be",
+    "ms": 17
+  }
+]

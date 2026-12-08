@@ -1,0 +1,21 @@
+===== fk-gateway (7 línea(s) con cid=18e22829) =====
+19:45:29 INFO  [api-gateway] ==> PATCH /api/v1/orders/f95c6b1f-27ca-4994-a046-ae58af164051/items/5e8bb595-45a0-46ca-ab64-79e621f21f8c/anulacion recibido desde http://localhost:8080  cid=18e22829
+19:45:29 INFO  [api-gateway] -> Auth Service: validar sesión y permiso (POST http://auth:8086/introspect)  ruta=R08 permiso=pedidos.anular cid=18e22829
+19:45:29 INFO  [api-gateway] <- Auth Service: sesión VÁLIDA usuario=cliente rol=CLIENTE, permiso pedidos.anular CONCEDIDO  ms=6 cid=18e22829
+19:45:29 INFO  [api-gateway] [OK] R08 autorizada: usuario=cliente rol=CLIENTE permiso=pedidos.anular  cid=18e22829
+19:45:29 INFO  [api-gateway] -> enrutando PATCH /api/v1/orders/f95c6b1f-27ca-4994-a046-ae58af164051/items/5e8bb595-45a0-46ca-ab64-79e621f21f8c/anulacion a orders (http://orders:8082/orders/f95c6b1f-27ca-4994-a046-ae58af164051/items/5e8bb595-45a0-46ca-ab64-79e621f21f8c/anulacion) con la credencial de servicio 'gw-orders-token' + JWT del usuario  ruta=R08 cid=18e22829
+19:45:29 INFO  [api-gateway] <- orders respondió 200  ms=21 cid=18e22829
+19:45:29 INFO  [api-gateway] <== PATCH /api/v1/orders/f95c6b1f-27ca-4994-a046-ae58af164051/items/5e8bb595-45a0-46ca-ab64-79e621f21f8c/anulacion -> 200  ruta=R08 rol=CLIENTE ms=67 cid=18e22829
+
+===== fk-orders (11 línea(s) con cid=18e22829) =====
+19:45:29 INFO  [orders] [OK] Credencial de servicio verificada: llamador=gateway, coincide con el secreto 'gw-orders-token' v1 (huella cfac98ef)  metodo=PATCH path=/orders/f95c6b1f-27ca-4994-a046-ae58af164051/items/5e8bb595-45a0-46ca-ab64-79e621f21f8c/anulacion cid=18e22829
+19:45:29 INFO  [orders] [OK] JWT del usuario re-verificado con la clave pública de Auth (RS256): usuario=cliente rol=CLIENTE  cid=18e22829
+19:45:29 INFO  [orders] [OK] Permiso pedidos.anular confirmado para rol=CLIENTE  cid=18e22829
+19:45:29 INFO  [orders] BD fk_orders: CONSULTA SELECT pedidos -> 1 fila(s) leída(s)  ms=1 cid=18e22829
+19:45:29 INFO  [orders] BD fk_orders: CONSULTA SELECT detalles -> 2 fila(s) leída(s)  ms=1 cid=18e22829
+19:45:29 INFO  [orders] BD fk_orders: MODIFICA UPDATE detalles -> 1 fila(s) afectada(s)  ms=0 cid=18e22829
+19:45:29 INFO  [orders] BD fk_orders: CONSULTA SELECT detalles -> 1 fila(s) leída(s)  ms=0 cid=18e22829
+19:45:29 INFO  [orders] BD fk_orders: MODIFICA UPDATE pedidos -> 1 fila(s) afectada(s)  ms=1 cid=18e22829
+19:45:29 INFO  [orders] BD fk_orders: CONSULTA SELECT pedidos -> 1 fila(s) leída(s)  ms=1 cid=18e22829
+19:45:29 INFO  [orders] BD fk_orders: CONSULTA SELECT detalles -> 2 fila(s) leída(s)  ms=1 cid=18e22829
+19:45:29 INFO  [orders] PATCH /orders/:id/items/:itemId/anulacion -> 200  llamador=gateway rol=CLIENTE ms=17 cid=18e22829

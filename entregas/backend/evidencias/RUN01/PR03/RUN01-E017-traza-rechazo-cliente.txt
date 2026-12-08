@@ -1,0 +1,17 @@
+===== fk-gateway (5 línea(s) con cid=1246c60c) =====
+19:45:02 INFO  [api-gateway] ==> PUT /api/v1/products/43733b1a-3ec8-4684-bb53-13e34395eb8a recibido desde http://localhost:8080  cid=1246c60c
+19:45:02 INFO  [api-gateway] -> Auth Service: validar sesión y permiso (POST http://auth:8086/introspect)  ruta=R16 permiso=productos.administrar cid=1246c60c
+19:45:02 INFO  [api-gateway] <- Auth Service: sesión VÁLIDA usuario=cliente rol=CLIENTE, permiso productos.administrar DENEGADO  ms=8 cid=1246c60c
+19:45:02 AVISO [api-gateway] [RECHAZADO] R16 PUT /api/v1/products/43733b1a-3ec8-4684-bb53-13e34395eb8a: el rol CLIENTE no tiene el permiso productos.administrar -> 403 (no se enruta)  cid=1246c60c
+19:45:02 INFO  [api-gateway] <== PUT /api/v1/products/43733b1a-3ec8-4684-bb53-13e34395eb8a -> 403  ruta=R16 ms=10 cid=1246c60c
+
+===== fk-auth (7 línea(s) con cid=1246c60c) =====
+19:45:02 INFO  [auth-service] [OK] Credencial de servicio verificada: llamador=gateway, coincide con el secreto 'gw-auth-token' v1 (huella 79c3f068)  metodo=POST path=/introspect cid=1246c60c
+19:45:02 INFO  [auth-service] Validación pedida por el gateway para R16 (permiso productos.administrar)  cid=1246c60c
+19:45:02 INFO  [auth-service] AUTENTICACIÓN [OK] firma RS256 válida (kid 6155730747a13c8a), emisor fukusuke-auth, vence en 14 min  cid=1246c60c
+19:45:02 INFO  [auth-service] BD fk_auth: CONSULTA SELECT cuentas -> 1 fila(s) leída(s)  ms=0 cid=1246c60c
+19:45:02 INFO  [auth-service] BD fk_auth: CONSULTA SELECT rol_permisos -> 7 fila(s) leída(s)  ms=1 cid=1246c60c
+19:45:02 AVISO [auth-service] AUTORIZACIÓN [DENEGADA] usuario=cliente rol=CLIENTE NO tiene el permiso productos.administrar  ruta=R16 cid=1246c60c
+19:45:02 INFO  [auth-service] POST /introspect -> 200  llamador=gateway ms=5 cid=1246c60c
+
+===== fk-inventory (0 línea(s) con cid=1246c60c) =====

@@ -1,0 +1,37 @@
+===== fk-gateway (7 línea(s) con cid=f566123a) =====
+20:02:50 INFO  [api-gateway] ==> POST /api/v1/payments/f79be16e-9574-4908-8685-5d3bb8208ee6/confirmacion recibido desde http://localhost:8080  cid=f566123a
+20:02:50 INFO  [api-gateway] -> Auth Service: validar sesión y permiso (POST http://auth:8086/introspect)  ruta=R12 permiso=pagos.confirmar_deposito cid=f566123a
+20:02:50 INFO  [api-gateway] <- Auth Service: sesión VÁLIDA usuario=admin rol=ADMIN, permiso pagos.confirmar_deposito CONCEDIDO  ms=5 cid=f566123a
+20:02:50 INFO  [api-gateway] [OK] R12 autorizada: usuario=admin rol=ADMIN permiso=pagos.confirmar_deposito  cid=f566123a
+20:02:50 INFO  [api-gateway] -> enrutando POST /api/v1/payments/f79be16e-9574-4908-8685-5d3bb8208ee6/confirmacion a payments (http://payments:8084/payments/f79be16e-9574-4908-8685-5d3bb8208ee6/confirmacion) con la credencial de servicio 'gw-payments-token' + JWT del usuario  ruta=R12 cid=f566123a
+20:02:50 INFO  [api-gateway] <- payments respondió 200  ms=48 cid=f566123a
+20:02:50 INFO  [api-gateway] <== POST /api/v1/payments/f79be16e-9574-4908-8685-5d3bb8208ee6/confirmacion -> 200  ruta=R12 rol=ADMIN ms=55 cid=f566123a
+
+===== fk-auth (7 línea(s) con cid=f566123a) =====
+20:02:50 INFO  [auth-service] [OK] Credencial de servicio verificada: llamador=gateway, coincide con el secreto 'gw-auth-token' v1 (huella 79c3f068)  metodo=POST path=/introspect cid=f566123a
+20:02:50 INFO  [auth-service] Validación pedida por el gateway para R12 (permiso pagos.confirmar_deposito)  cid=f566123a
+20:02:50 INFO  [auth-service] AUTENTICACIÓN [OK] firma RS256 válida (kid 6155730747a13c8a), emisor fukusuke-auth, vence en 15 min  cid=f566123a
+20:02:50 INFO  [auth-service] BD fk_auth: CONSULTA SELECT cuentas -> 1 fila(s) leída(s)  ms=1 cid=f566123a
+20:02:50 INFO  [auth-service] BD fk_auth: CONSULTA SELECT rol_permisos -> 15 fila(s) leída(s)  ms=1 cid=f566123a
+20:02:50 INFO  [auth-service] AUTORIZACIÓN [CONCEDIDA] usuario=admin rol=ADMIN tiene el permiso pagos.confirmar_deposito (fk_auth.rol_permisos)  ruta=R12 cid=f566123a
+20:02:50 INFO  [auth-service] POST /introspect -> 200  llamador=gateway ms=3 cid=f566123a
+
+===== fk-payments (12 línea(s) con cid=f566123a) =====
+20:02:50 INFO  [payments] [OK] Credencial de servicio verificada: llamador=gateway, coincide con el secreto 'gw-payments-token' v1 (huella 64ea54e5)  metodo=POST path=/payments/f79be16e-9574-4908-8685-5d3bb8208ee6/confirmacion cid=f566123a
+20:02:50 INFO  [payments] [OK] JWT del usuario re-verificado con la clave pública de Auth (RS256): usuario=admin rol=ADMIN  cid=f566123a
+20:02:50 INFO  [payments] [OK] Permiso pagos.confirmar_deposito confirmado para rol=ADMIN  cid=f566123a
+20:02:50 INFO  [payments] BD fk_payments: CONSULTA SELECT pagos -> 1 fila(s) leída(s)  ms=0 cid=f566123a
+20:02:50 INFO  [payments] BD fk_payments: MODIFICA INSERT depositos_confirmados -> 1 fila(s) afectada(s)  ms=7 cid=f566123a
+20:02:50 INFO  [payments] BD fk_payments: CONSULTA SELECT pagos -> 1 fila(s) leída(s)  ms=1 cid=f566123a
+20:02:50 INFO  [payments] BD fk_payments: CONSULTA SELECT pagos -> 0 fila(s) leída(s)  ms=0 cid=f566123a
+20:02:50 INFO  [payments] BD fk_payments: MODIFICA UPDATE pagos -> 1 fila(s) afectada(s)  ms=0 cid=f566123a
+20:02:50 INFO  [payments] BD fk_payments: MODIFICA INSERT folios -> 1 fila(s) afectada(s)  ms=1 cid=f566123a
+20:02:50 INFO  [payments] BD fk_payments: MODIFICA INSERT boletas -> 1 fila(s) afectada(s)  ms=1 cid=f566123a
+20:02:50 INFO  [payments] POST /payments/:id/confirmacion -> 200  llamador=gateway rol=ADMIN ms=47 cid=f566123a
+20:02:50 INFO  [payments] BD fk_payments: MODIFICA UPDATE boletas -> 1 fila(s) afectada(s)  ms=8 cid=f566123a
+
+===== fk-orders (4 línea(s) con cid=f566123a) =====
+20:02:50 INFO  [orders] [OK] Credencial de servicio verificada: llamador=payments, coincide con el secreto 'payments-orders-token' v3 (huella 66090d82)  metodo=GET path=/internal/orders/6e9be006-87d3-4357-8b7f-253e2753e7fc cid=f566123a
+20:02:50 INFO  [orders] BD fk_orders: CONSULTA SELECT pedidos -> 1 fila(s) leída(s)  ms=0 cid=f566123a
+20:02:50 INFO  [orders] BD fk_orders: CONSULTA SELECT detalles -> 1 fila(s) leída(s)  ms=0 cid=f566123a
+20:02:50 INFO  [orders] GET /internal/orders/:id -> 200  llamador=payments ms=4 cid=f566123a

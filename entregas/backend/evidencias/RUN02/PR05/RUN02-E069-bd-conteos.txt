@@ -1,0 +1,30 @@
+mysql> SELECT COUNT(*) AS pedidos_con_la_clave FROM fk_orders.pedidos WHERE idempotency_key='59d1f508-7d9e-4f78-b4cd-491e6ed5be41';
+SELECT pedido_id, estado, total, creado_en, pagado_en FROM fk_orders.pedidos WHERE pedido_id = 'cc3d42a0-f9f9-401e-a2d2-6a798e3746fb';
+SELECT nombre_producto, cantidad, precio_unitario, estado, motivo_anulacion FROM fk_orders.detalles WHERE pedido_id = 'cc3d42a0-f9f9-401e-a2d2-6a798e3746fb';
+SELECT pago_id, metodo, estado, monto, transaccion_externa FROM fk_payments.pagos WHERE pedido_id = 'cc3d42a0-f9f9-401e-a2d2-6a798e3746fb';
+SELECT folio, pago_id, monto_total, metodo, enviada_por_correo FROM fk_payments.boletas WHERE pedido_id = 'cc3d42a0-f9f9-401e-a2d2-6a798e3746fb';
++----------------------+
+| pedidos_con_la_clave |
++----------------------+
+|                    1 |
++----------------------+
++--------------------------------------+--------+-------+-------------------------+-------------------------+
+| pedido_id                            | estado | total | creado_en               | pagado_en               |
++--------------------------------------+--------+-------+-------------------------+-------------------------+
+| cc3d42a0-f9f9-401e-a2d2-6a798e3746fb | PAGADO |  5990 | 2026-12-08 22:57:18.786 | 2026-12-08 22:57:19.225 |
++--------------------------------------+--------+-------+-------------------------+-------------------------+
++-----------------+----------+-----------------+---------+------------------+
+| nombre_producto | cantidad | precio_unitario | estado  | motivo_anulacion |
++-----------------+----------+-----------------+---------+------------------+
+| California Roll |        1 |            5990 | VIGENTE | NULL             |
++-----------------+----------+-----------------+---------+------------------+
++--------------------------------------+----------+----------+-------+-------------------------+
+| pago_id                              | metodo   | estado   | monto | transaccion_externa     |
++--------------------------------------+----------+----------+-------+-------------------------+
+| f6b539a1-cf68-4737-8713-ea3f00155182 | SERVIPAG | APROBADO |  5990 | SP-1796770639008-056c75 |
++--------------------------------------+----------+----------+-------+-------------------------+
++----------+--------------------------------------+-------------+----------+--------------------+
+| folio    | pago_id                              | monto_total | metodo   | enviada_por_correo |
++----------+--------------------------------------+-------------+----------+--------------------+
+| B-000003 | f6b539a1-cf68-4737-8713-ea3f00155182 |        5990 | SERVIPAG |                  1 |
++----------+--------------------------------------+-------------+----------+--------------------+

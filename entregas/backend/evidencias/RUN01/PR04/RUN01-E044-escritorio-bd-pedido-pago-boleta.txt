@@ -1,0 +1,25 @@
+mysql> SELECT pedido_id, estado, total, creado_en, pagado_en FROM fk_orders.pedidos WHERE pedido_id = 'cd46ad58-367d-47f5-9eb4-1dfb4cc57aea';
+SELECT nombre_producto, cantidad, precio_unitario, estado, motivo_anulacion FROM fk_orders.detalles WHERE pedido_id = 'cd46ad58-367d-47f5-9eb4-1dfb4cc57aea';
+SELECT pago_id, metodo, estado, monto, transaccion_externa FROM fk_payments.pagos WHERE pedido_id = 'cd46ad58-367d-47f5-9eb4-1dfb4cc57aea';
+SELECT folio, pago_id, monto_total, metodo, enviada_por_correo FROM fk_payments.boletas WHERE pedido_id = 'cd46ad58-367d-47f5-9eb4-1dfb4cc57aea';
++--------------------------------------+--------+-------+-------------------------+-------------------------+
+| pedido_id                            | estado | total | creado_en               | pagado_en               |
++--------------------------------------+--------+-------+-------------------------+-------------------------+
+| cd46ad58-367d-47f5-9eb4-1dfb4cc57aea | PAGADO | 11980 | 2026-12-08 22:45:18.915 | 2026-12-08 22:45:19.768 |
++--------------------------------------+--------+-------+-------------------------+-------------------------+
++-------------------+----------+-----------------+---------+-------------------------+
+| nombre_producto   | cantidad | precio_unitario | estado  | motivo_anulacion        |
++-------------------+----------+-----------------+---------+-------------------------+
+| Bebida Lata 350cc |        1 |            1490 | ANULADO | Me equivoqué de bebida  |
+| California Roll   |        2 |            5990 | VIGENTE | NULL                    |
++-------------------+----------+-----------------+---------+-------------------------+
++--------------------------------------+----------+----------+-------+-------------------------+
+| pago_id                              | metodo   | estado   | monto | transaccion_externa     |
++--------------------------------------+----------+----------+-------+-------------------------+
+| 7ebcf05e-5923-428b-896b-764352658523 | SERVIPAG | APROBADO | 11980 | SP-1796769919576-f7e75e |
++--------------------------------------+----------+----------+-------+-------------------------+
++----------+--------------------------------------+-------------+----------+--------------------+
+| folio    | pago_id                              | monto_total | metodo   | enviada_por_correo |
++----------+--------------------------------------+-------------+----------+--------------------+
+| B-000001 | 7ebcf05e-5923-428b-896b-764352658523 |       11980 | SERVIPAG |                  1 |
++----------+--------------------------------------+-------------+----------+--------------------+

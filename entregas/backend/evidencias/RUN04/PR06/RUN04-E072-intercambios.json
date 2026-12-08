@@ -1,0 +1,463 @@
+[
+  {
+    "quien": "CLIENTE",
+    "inicio": "2026-12-08T23:09:53.712Z",
+    "method": "GET",
+    "ruta": "/api/v1/products?size=50",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Cookie": "[enmascarado]"
+      }
+    },
+    "respuesta": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "2b3ac66d-950a-4a12-994d-b9e25d2a2a63",
+        "x-destino": "inventory"
+      },
+      "body": {
+        "items": [
+          {
+            "id": "1801b02f-72f9-49ef-acf6-c79056a33362",
+            "nombre": "California Roll",
+            "descripcion": "Roll clásico relleno de kanikama, palta y pepino, cubierto con sésamo tostado. Disponible con o sin salsa acevichada.",
+            "formato": "8 piezas",
+            "categoria": "rolls",
+            "precio": 5990,
+            "imagen": "img/california-roll.jpg"
+          },
+          {
+            "id": "3eb0b035-3eb9-40f0-ac4a-db4576988a5c",
+            "nombre": "Ebi Tempura Roll",
+            "descripcion": "Roll frito relleno de camarón tempura y palta, cubierto con salsa acevichada y ciboulette.",
+            "formato": "8 piezas",
+            "categoria": "rolls",
+            "precio": 7490,
+            "imagen": "img/ebi-tempura.png"
+          },
+          {
+            "id": "36a377e0-3199-453e-9ac7-d5720dea4ef9",
+            "nombre": "Roll Acevichado",
+            "descripcion": "Roll relleno de camarón y palta, bañado en salsa acevichada picante y cebollín.",
+            "formato": "8 piezas",
+            "categoria": "rolls",
+            "precio": 6990,
+            "imagen": "img/roll-acevichado.jpg"
+          },
+          {
+            "id": "9cf8d55f-b7c7-4fa3-8017-6864759c43a4",
+            "nombre": "Temaki Salmón",
+            "descripcion": "Cono de alga nori relleno de arroz, salmón, palta y cebollín. Ideal para llevar.",
+            "formato": "1 unidad",
+            "categoria": "temaki",
+            "precio": 4990,
+            "imagen": "img/temaki-salmon.jpg"
+          },
+          {
+            "id": "91f79ff6-4137-4fe0-916f-92b2600ffcad",
+            "nombre": "Sashimi Salmón",
+            "descripcion": "Finas láminas de salmón fresco, cortadas al momento. Se sirve con jengibre encurtido y salsa de soya.",
+            "formato": "10 láminas",
+            "categoria": "sashimi",
+            "precio": 8990,
+            "imagen": "img/sashimi-salmon.jpg"
+          },
+          {
+            "id": "72b92009-1f15-456f-ae3f-92ac517a1a62",
+            "nombre": "Combo Fukusuke 30 piezas",
+            "descripcion": "Selección de nuestros rolls más pedidos: California, Ebi Tempura y Acevichado. Ideal para compartir.",
+            "formato": "30 piezas",
+            "categoria": "combos",
+            "precio": 15990,
+            "imagen": "img/combo-fukusuke.jpg"
+          },
+          {
+            "id": "d5c66ecd-c87d-48bb-b3ea-77c0a28c9970",
+            "nombre": "Gyozas de Cerdo",
+            "descripcion": "Empanaditas japonesas rellenas de cerdo y vegetales, selladas a la plancha y servidas con salsa ponzu.",
+            "formato": "6 unidades",
+            "categoria": "entradas",
+            "precio": 4490,
+            "imagen": "img/gyozas.jpg"
+          },
+          {
+            "id": "f79d7661-4fd2-4842-8eb6-874120ed1b0d",
+            "nombre": "Agua Mineral",
+            "descripcion": "Agua mineral con o sin gas, ideal para acompañar sushi.",
+            "formato": "500cc",
+            "categoria": "bebidas",
+            "precio": 1490,
+            "imagen": "img/agua-mineral.jpg"
+          },
+          {
+            "id": "20ee8082-412d-418c-8529-53bab5da5fae",
+            "nombre": "Bebida Botella 1 L",
+            "descripcion": "Formato botella de 1 litro, ideal para compartir en pedidos familiares.",
+            "formato": "1 L",
+            "categoria": "bebidas",
+            "precio": 2490,
+            "imagen": "img/bebida-1l.png"
+          },
+          {
+            "id": "a4fe95a1-5351-428d-ae6d-930e11e6aaab",
+            "nombre": "Bebida Lata 350cc",
+            "descripcion": "Bebida a elección (línea Cola, Naranja o Lima-Limón) para acompañar tu pedido.",
+            "formato": "350cc",
+            "categoria": "bebidas",
+            "precio": 1490,
+            "imagen": "img/bebida-lata.jpg"
+          },
+          {
+            "id": "cc14d51a-75b5-407e-a256-2eed3252aeb0",
+            "nombre": "Jugo Natural",
+            "descripcion": "Jugo de naranja natural, exprimido al momento. Sin azúcar añadida.",
+            "formato": "300cc",
+            "categoria": "bebidas",
+            "precio": 1990,
+            "imagen": "img/jugo-natural.jpg"
+          }
+        ],
+        "page": 1,
+        "total": 11
+      }
+    },
+    "cid": "2b3ac66d-950a-4a12-994d-b9e25d2a2a63",
+    "ms": 13
+  },
+  {
+    "quien": "CLIENTE",
+    "inicio": "2026-12-08T23:09:53.860Z",
+    "method": "POST",
+    "ruta": "/api/v1/orders",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Idempotency-Key": "f94b2008-2cca-4e03-821d-3ef9a4f466e0",
+        "Cookie": "[enmascarado]",
+        "X-CSRF-Token": "[enmascarado]",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "items": [
+          {
+            "productoId": "1801b02f-72f9-49ef-acf6-c79056a33362",
+            "cantidad": 0
+          }
+        ],
+        "direccionId": "1659a7fa-744d-4eb6-9919-6513c1f60cd2"
+      }
+    },
+    "respuesta": {
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "ca14cc79-df66-4392-acce-454ae35c57be",
+        "x-destino": "orders"
+      },
+      "body": {
+        "error": {
+          "code": "BAD_REQUEST",
+          "message": "Cada ítem requiere productoId válido y cantidad entre 1 y 20"
+        }
+      }
+    },
+    "cid": "ca14cc79-df66-4392-acce-454ae35c57be",
+    "ms": 16
+  },
+  {
+    "quien": "CLIENTE",
+    "inicio": "2026-12-08T23:09:53.876Z",
+    "method": "POST",
+    "ruta": "/api/v1/orders",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Idempotency-Key": "d6f81714-2309-440b-a586-3e2d14fe8895",
+        "Cookie": "[enmascarado]",
+        "X-CSRF-Token": "[enmascarado]",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "items": [
+          {
+            "productoId": "1801b02f-72f9-49ef-acf6-c79056a33362",
+            "cantidad": 21
+          }
+        ],
+        "direccionId": "1659a7fa-744d-4eb6-9919-6513c1f60cd2"
+      }
+    },
+    "respuesta": {
+      "status": 400,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "1175eb41-cca1-48ee-a8ad-1134847b0016",
+        "x-destino": "orders"
+      },
+      "body": {
+        "error": {
+          "code": "BAD_REQUEST",
+          "message": "Cada ítem requiere productoId válido y cantidad entre 1 y 20"
+        }
+      }
+    },
+    "cid": "1175eb41-cca1-48ee-a8ad-1134847b0016",
+    "ms": 16
+  },
+  {
+    "quien": "CLIENTE",
+    "inicio": "2026-12-08T23:09:53.892Z",
+    "method": "POST",
+    "ruta": "/api/v1/orders",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Idempotency-Key": "c8180c25-4539-4bd0-9729-615295d0046b",
+        "Cookie": "[enmascarado]",
+        "X-CSRF-Token": "[enmascarado]",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "items": [
+          {
+            "productoId": "fbb05c88-09fc-4a90-813b-4db1e984e9ef",
+            "cantidad": 1
+          }
+        ],
+        "direccionId": "1659a7fa-744d-4eb6-9919-6513c1f60cd2"
+      }
+    },
+    "respuesta": {
+      "status": 409,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "d82e892d-4c23-4a16-b132-32eca1fddbae",
+        "x-destino": "orders"
+      },
+      "body": {
+        "error": {
+          "code": "PRODUCTO_NO_DISPONIBLE",
+          "message": "Hay productos que no están disponibles"
+        }
+      }
+    },
+    "cid": "d82e892d-4c23-4a16-b132-32eca1fddbae",
+    "ms": 25
+  },
+  {
+    "quien": "CLIENTE",
+    "inicio": "2026-12-08T23:09:54.055Z",
+    "method": "POST",
+    "ruta": "/api/v1/orders",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Idempotency-Key": "468f43f3-3370-43d8-bf30-27085ca2cbfe",
+        "Cookie": "[enmascarado]",
+        "X-CSRF-Token": "[enmascarado]",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "items": [
+          {
+            "productoId": "1801b02f-72f9-49ef-acf6-c79056a33362",
+            "cantidad": 2,
+            "precio": 1
+          },
+          {
+            "productoId": "a4fe95a1-5351-428d-ae6d-930e11e6aaab",
+            "cantidad": 1,
+            "precio": 1
+          }
+        ],
+        "total": 3,
+        "direccionId": "1659a7fa-744d-4eb6-9919-6513c1f60cd2"
+      }
+    },
+    "respuesta": {
+      "status": 201,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "331c822e-b95d-4995-a5ed-6f6eb7c40332",
+        "x-destino": "orders"
+      },
+      "body": {
+        "pedidoId": "13589986-e595-4973-b27b-33867ee1df3f",
+        "estado": "PENDIENTE_PAGO",
+        "total": 13470,
+        "creadoEn": "2026-12-08T23:09:54.077Z",
+        "pagadoEn": null,
+        "comuna": "Maipú",
+        "items": [
+          {
+            "itemId": "19d35168-f55c-4958-9194-15e598308ea2",
+            "productoId": "a4fe95a1-5351-428d-ae6d-930e11e6aaab",
+            "nombre": "Bebida Lata 350cc",
+            "cantidad": 1,
+            "precioUnitario": 1490,
+            "subtotal": 1490,
+            "estado": "VIGENTE"
+          },
+          {
+            "itemId": "44a2b116-6d88-47d0-820a-ddc9d732e4f4",
+            "productoId": "1801b02f-72f9-49ef-acf6-c79056a33362",
+            "nombre": "California Roll",
+            "cantidad": 2,
+            "precioUnitario": 5990,
+            "subtotal": 11980,
+            "estado": "VIGENTE"
+          }
+        ]
+      }
+    },
+    "cid": "331c822e-b95d-4995-a5ed-6f6eb7c40332",
+    "ms": 35
+  },
+  {
+    "quien": "CLIENTE",
+    "inicio": "2026-12-08T23:09:54.090Z",
+    "method": "POST",
+    "ruta": "/api/v1/payments",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Idempotency-Key": "5631a53d-0dc1-4e3c-a6bc-da1bcb1eb6c7",
+        "Cookie": "[enmascarado]",
+        "X-CSRF-Token": "[enmascarado]",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "pedidoId": "13589986-e595-4973-b27b-33867ee1df3f",
+        "metodo": "SERVIPAG",
+        "monto": 1
+      }
+    },
+    "respuesta": {
+      "status": 201,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "b8f97116-a3a9-4a5c-bc5e-5f5a19a23d66",
+        "x-destino": "payments"
+      },
+      "body": {
+        "pagoId": "7d64f14d-2bed-4fd1-affa-9e60a43bb490",
+        "estado": "PENDIENTE",
+        "redirectUrl": "http://localhost:8090/pagar/281c44be4f2c2f77a68e7b20"
+      }
+    },
+    "cid": "b8f97116-a3a9-4a5c-bc5e-5f5a19a23d66",
+    "ms": 31
+  },
+  {
+    "quien": "CLIENTE",
+    "inicio": "2026-12-08T23:09:54.273Z",
+    "method": "GET",
+    "ruta": "/api/v1/orders/13589986-e595-4973-b27b-33867ee1df3f",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Cookie": "[enmascarado]"
+      }
+    },
+    "respuesta": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "cf48e765-9ca5-4cd3-b20a-b40df8f4d90a",
+        "x-destino": "orders"
+      },
+      "body": {
+        "pedidoId": "13589986-e595-4973-b27b-33867ee1df3f",
+        "estado": "PENDIENTE_PAGO",
+        "total": 13470,
+        "creadoEn": "2026-12-08T23:09:54.077Z",
+        "pagadoEn": null,
+        "comuna": "Maipú",
+        "items": [
+          {
+            "itemId": "19d35168-f55c-4958-9194-15e598308ea2",
+            "productoId": "a4fe95a1-5351-428d-ae6d-930e11e6aaab",
+            "nombre": "Bebida Lata 350cc",
+            "cantidad": 1,
+            "precioUnitario": 1490,
+            "subtotal": 1490,
+            "estado": "VIGENTE"
+          },
+          {
+            "itemId": "44a2b116-6d88-47d0-820a-ddc9d732e4f4",
+            "productoId": "1801b02f-72f9-49ef-acf6-c79056a33362",
+            "nombre": "California Roll",
+            "cantidad": 2,
+            "precioUnitario": 5990,
+            "subtotal": 11980,
+            "estado": "VIGENTE"
+          }
+        ]
+      }
+    },
+    "cid": "cf48e765-9ca5-4cd3-b20a-b40df8f4d90a",
+    "ms": 14
+  },
+  {
+    "quien": "ATACANTE",
+    "inicio": "2026-12-08T23:09:54.252Z",
+    "method": "POST",
+    "ruta": "/api/v1/payments/webhooks/servipag",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Content-Type": "application/json"
+      },
+      "body": "[cuerpo crudo]"
+    },
+    "respuesta": {
+      "status": 401,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "set-cookie": "[enmascarado]",
+        "x-correlation-id": "fdd03781-1d7c-450d-b252-6703f8d67a79"
+      },
+      "body": {
+        "error": {
+          "code": "UNAUTHORIZED",
+          "message": "Firma inválida"
+        }
+      }
+    },
+    "cid": "fdd03781-1d7c-450d-b252-6703f8d67a79",
+    "ms": 3
+  },
+  {
+    "quien": "ATACANTE",
+    "inicio": "2026-12-08T23:09:54.256Z",
+    "method": "POST",
+    "ruta": "/api/v1/payments/webhooks/servipag",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "X-Signature": "t=1796771394,v1=2a395279008f69b63ed19dfb5372a59050103db9ea6668ca43cce3dc71c7c24a",
+        "Cookie": "[enmascarado]",
+        "Content-Type": "application/json"
+      },
+      "body": "[cuerpo crudo]"
+    },
+    "respuesta": {
+      "status": 409,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "4817aa81-62ad-4945-87cb-9be8385ed988",
+        "x-destino": "payments"
+      },
+      "body": {
+        "error": {
+          "code": "MONTO_DISTINTO",
+          "message": "El monto no coincide con el pedido"
+        }
+      }
+    },
+    "cid": "4817aa81-62ad-4945-87cb-9be8385ed988",
+    "ms": 17
+  }
+]

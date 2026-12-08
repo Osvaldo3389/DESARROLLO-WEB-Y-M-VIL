@@ -1,0 +1,9 @@
+20:02:36 AVISO [orders] [RECHAZADO] GET /orders/88287a06-ff16-4782-a346-e959397dc3c5: llamada SIN credencial de servicio -> 401, no se atiende  cid=intruso-
+20:02:36 INFO  [orders] GET /orders/88287a06-ff16-4782-a346-e959397dc3c5 -> 401  ms=1 cid=intruso-
+20:02:37 AVISO [orders] [RECHAZADO] GET /orders/88287a06-ff16-4782-a346-e959397dc3c5: la credencial no coincide con ninguno de mis secretos (gw-orders-token, payments-orders-token, gql-orders-read) -> 401, no se atiende  cid=intruso-
+20:02:37 INFO  [orders] GET /orders/88287a06-ff16-4782-a346-e959397dc3c5 -> 401  ms=10 cid=intruso-
+20:02:37 INFO  [orders] [OK] Credencial de servicio verificada: llamador=gateway, coincide con el secreto 'gw-orders-token' v1 (huella cfac98ef)  metodo=GET path=/orders/88287a06-ff16-4782-a346-e959397dc3c5 cid=intruso-
+20:02:37 AVISO [orders] [RECHAZADO] JWT del usuario inválido (Token con clave desconocida)  cid=intruso-
+20:02:37 INFO  [orders] GET /orders/88287a06-ff16-4782-a346-e959397dc3c5 -> 401  llamador=gateway ms=5 cid=intruso-
+20:02:37 AVISO [orders] gRPC StreamKitchenOrders [RECHAZADO] llamada SIN credencial de servicio -> UNAUTHENTICATED  cid=grpc-sin
+20:02:37 AVISO [orders] gRPC StreamKitchenOrders [RECHAZADO] la credencial no coincide con mis secretos -> UNAUTHENTICATED  cid=grpc-cre

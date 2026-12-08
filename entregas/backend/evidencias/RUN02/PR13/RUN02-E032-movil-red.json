@@ -1,0 +1,404 @@
+[
+  {
+    "hora": "2026-12-08T22:56:54.512Z",
+    "metodo": "GET",
+    "ruta": "/api/v1/modulos",
+    "status": 200,
+    "cid": "a4288a39-371e-433e-b515-309ab3d178a3",
+    "destino": null,
+    "cuerpo": {
+      "modulos": [
+        "auth",
+        "inventory",
+        "orders",
+        "clients",
+        "payments",
+        "analytics",
+        "graphql",
+        "audit"
+      ]
+    }
+  },
+  {
+    "hora": "2026-12-08T22:56:54.517Z",
+    "metodo": "GET",
+    "ruta": "/api/v1/comunas",
+    "status": 200,
+    "cid": "0fcf2178-c5a7-41bd-aca4-e0653394295b",
+    "destino": "orders (caché)",
+    "cuerpo": {
+      "status": 200,
+      "message": "Comunas con despacho obtenidas",
+      "data": [
+        {
+          "id": "maipu",
+          "nombre": "Maipú",
+          "provincia": "Santiago",
+          "region": "Metropolitana"
+        }
+      ]
+    }
+  },
+  {
+    "hora": "2026-12-08T22:56:55.028Z",
+    "metodo": "POST",
+    "ruta": "/api/v1/clients",
+    "status": 400,
+    "cid": "6b04a065-009f-45a3-9630-c6320647b263",
+    "destino": "clients",
+    "cuerpo": {
+      "error": {
+        "code": "BAD_REQUEST",
+        "message": "Datos de registro inválidos",
+        "details": {
+          "campos": [
+            "run"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "hora": "2026-12-08T22:56:55.855Z",
+    "metodo": "POST",
+    "ruta": "/api/v1/clients",
+    "status": 201,
+    "cid": "72f501b9-8dd2-4add-a6ce-27f54278d196",
+    "destino": "clients",
+    "cuerpo": {
+      "clienteId": "795a805e-3269-4469-9660-f7640df2e7ec",
+      "email": "e3.run02.movil.70614400@example.com",
+      "usuario": "e3mov70614400",
+      "estado": "PENDIENTE_VERIFICACION",
+      "entregaCorreo": "sandbox"
+    }
+  },
+  {
+    "hora": "2026-12-08T22:56:56.338Z",
+    "metodo": "GET",
+    "ruta": "/api/v1/modulos",
+    "status": 200,
+    "cid": "686e2f22-0d8b-4d01-be51-c69740929180",
+    "destino": null,
+    "cuerpo": {
+      "modulos": [
+        "auth",
+        "inventory",
+        "orders",
+        "clients",
+        "payments",
+        "analytics",
+        "graphql",
+        "audit"
+      ]
+    }
+  },
+  {
+    "hora": "2026-12-08T22:56:56.341Z",
+    "metodo": "GET",
+    "ruta": "/api/v1/comunas",
+    "status": 200,
+    "cid": "4c3e8c42-312d-4bf0-8bbd-27cad3aa7468",
+    "destino": "orders (caché)",
+    "cuerpo": {
+      "status": 200,
+      "message": "Comunas con despacho obtenidas",
+      "data": [
+        {
+          "id": "maipu",
+          "nombre": "Maipú",
+          "provincia": "Santiago",
+          "region": "Metropolitana"
+        }
+      ]
+    }
+  },
+  {
+    "hora": "2026-12-08T22:56:56.355Z",
+    "metodo": "POST",
+    "ruta": "/api/v1/clients/email-verification",
+    "status": 200,
+    "cid": "f71f1a6f-2b6e-43b8-aed2-520d247ba601",
+    "destino": "clients",
+    "cuerpo": {
+      "estado": "ACTIVO",
+      "cuentaId": "795a805e-3269-4469-9660-f7640df2e7ec"
+    }
+  },
+  {
+    "hora": "2026-12-08T22:56:56.497Z",
+    "metodo": "GET",
+    "ruta": "/api/v1/modulos",
+    "status": 200,
+    "cid": "c74cd3c8-6216-4272-99db-c30a3810d487",
+    "destino": null,
+    "cuerpo": {
+      "modulos": [
+        "auth",
+        "inventory",
+        "orders",
+        "clients",
+        "payments",
+        "analytics",
+        "graphql",
+        "audit"
+      ]
+    }
+  },
+  {
+    "hora": "2026-12-08T22:56:56.500Z",
+    "metodo": "GET",
+    "ruta": "/api/v1/comunas",
+    "status": 200,
+    "cid": "e85a7894-a105-4ca5-a745-18a50a1e8d81",
+    "destino": "orders (caché)",
+    "cuerpo": {
+      "status": 200,
+      "message": "Comunas con despacho obtenidas",
+      "data": [
+        {
+          "id": "maipu",
+          "nombre": "Maipú",
+          "provincia": "Santiago",
+          "region": "Metropolitana"
+        }
+      ]
+    }
+  },
+  {
+    "hora": "2026-12-08T22:56:56.859Z",
+    "metodo": "POST",
+    "ruta": "/api/v1/auth/login",
+    "status": 200,
+    "cid": "7ca69b46-ee01-4d7a-8dc2-66de9d864a9d",
+    "destino": "auth",
+    "cuerpo": null
+  },
+  {
+    "hora": "2026-12-08T22:56:56.911Z",
+    "metodo": "GET",
+    "ruta": "/api/v1/products?size=50",
+    "status": 200,
+    "cid": "1d9e124e-1ffd-4b3a-985b-5607b8582a82",
+    "destino": "inventory",
+    "cuerpo": {
+      "items": [
+        {
+          "id": "26229394-7bb0-4376-8673-b22fcf153c95",
+          "nombre": "California Roll",
+          "descripcion": "Roll clásico relleno de kanikama, palta y pepino, cubierto con sésamo tostado. Disponible con o sin salsa acevichada.",
+          "formato": "8 piezas",
+          "categoria": "rolls",
+          "precio": 5990,
+          "imagen": "img/california-roll.jpg"
+        },
+        {
+          "id": "684149b2-47ad-44eb-9ec8-e1a3f7735edb",
+          "nombre": "Ebi Tempura Roll",
+          "descripcion": "Roll frito relleno de camarón tempura y palta, cubierto con salsa acevichada y ciboulette.",
+          "formato": "8 piezas",
+          "categoria": "rolls",
+          "precio": 7490,
+          "imagen": "img/ebi-tempura.png"
+        },
+        {
+          "id": "e4ae0853-bc2e-4252-9552-7c40af0fe23e",
+          "nombre": "Roll Acevichado",
+          "descripcion": "Roll relleno de camarón y palta, bañado en salsa acevichada picante y cebollín.",
+          "formato": "8 piezas",
+          "categoria": "rolls",
+          "precio": 6990,
+          "imagen": "img/roll-acevichado.jpg"
+        },
+        {
+          "id": "96b7265a-b5db-4637-8629-36f084195d08",
+          "nombre": "Temaki Salmón",
+          "descripcion": "Cono de alga nori relleno de arroz, salmón, palta y cebollín. Ideal para llevar.",
+          "formato": "1 unidad",
+          "categoria": "temaki",
+          "precio": 4990,
+          "imagen": "img/temaki-salmon.jpg"
+        },
+        {
+          "id": "2c948e76-7609-410f-b0b4-13d97d18ca66",
+          "nombre": "Sashimi Salmón",
+          "descripcion": "Finas láminas de salmón fresco, cortadas al momento. Se sirve con jengibre encurtido y salsa de soya.",
+          "formato": "10 láminas",
+          "categoria": "sashimi",
+          "precio": 8990,
+          "imagen": "img/sashimi-salmon.jpg"
+        },
+        {
+          "id": "42164417-8ee8-468b-998a-56a6dc590d3c",
+          "nombre": "Combo Fukusuke 30 piezas",
+          "descripcion": "Selección de nuestros rolls más pedidos: California, Ebi Tempura y Acevichado. Ideal para compartir.",
+          "formato": "30 piezas",
+          "categoria": "combos",
+          "precio": 15990,
+          "imagen": "img/combo-fukusuke.jpg"
+        },
+        {
+          "id": "11dd35b0-9f33-41a8-84c1-4daa4692695e",
+          "nombre": "Gyozas de Cerdo",
+          "descripcion": "Empanaditas japonesas rellenas de cerdo y vegetales, selladas a la plancha y servidas con salsa ponzu.",
+          "formato": "6 unidades",
+          "categoria": "entradas",
+          "precio": 4490,
+          "imagen": "img/gyozas.jpg"
+        },
+        {
+          "id": "bc27e35c-c39c-430f-82ce-373527b833fd",
+          "nombre": "Agua Mineral",
+          "descripcion": "Agua mineral con o sin gas, ideal para acompañar sushi.",
+          "formato": "500cc",
+          "categoria": "bebidas",
+          "precio": 1490,
+          "imagen": "img/agua-mineral.jpg"
+        },
+        {
+          "id": "d2b39de7-1ced-4e8b-aa05-3d3bf1f9a9af",
+          "nombre": "Bebida Botella 1 L",
+          "descripcion": "Formato botella de 1 litro, ideal para compartir en pedidos familiares.",
+          "formato": "1 L",
+          "categoria": "bebidas",
+          "precio": 2490,
+          "imagen": "img/bebida-1l.png"
+        },
+        {
+          "id": "c11def20-ef6f-483b-a26b-f7475f68c5e3",
+          "nombre": "Bebida Lata 350cc",
+          "descripcion": "Bebida a elección (línea Cola, Naranja o Lima-Limón) para acompañar tu pedido.",
+          "formato": "350cc",
+          "categoria": "bebidas",
+          "precio": 1490,
+          "imagen": "img/bebida-lata.jpg"
+        },
+        {
+          "id": "80140ebf-cc80-47c5-8cd3-bb14d71c3f80",
+          "nombre": "Jugo Natural",
+          "descripcion": "Jugo de naranja natural, exprimido al momento. Sin azúcar añadida.",
+          "formato": "300cc",
+          "categoria": "bebidas",
+          "precio": 1990,
+          "imagen": "img/jugo-natural.jpg"
+        }
+      ],
+      "page": 1,
+      "total": 11
+    }
+  },
+  {
+    "quien": "CLIENTE nuevo (movil)",
+    "inicio": "2026-12-08T22:56:56.000Z",
+    "method": "POST",
+    "ruta": "/api/v1/auth/login",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Cookie": "[enmascarado]",
+        "X-CSRF-Token": "[enmascarado]",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "usuario": "e3mov70614400",
+        "password": "[enmascarado]"
+      }
+    },
+    "respuesta": {
+      "status": 403,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "fdf076b7-f485-4bab-965e-e3572543573b",
+        "x-destino": "auth"
+      },
+      "body": {
+        "error": {
+          "code": "FORBIDDEN",
+          "message": "Debes confirmar tu correo antes de ingresar"
+        }
+      }
+    },
+    "cid": "fdf076b7-f485-4bab-965e-e3572543573b",
+    "ms": 287
+  },
+  {
+    "quien": "CLIENTE nuevo (movil)",
+    "inicio": "2026-12-08T22:56:56.450Z",
+    "method": "POST",
+    "ruta": "/api/v1/clients/email-verification",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Cookie": "[enmascarado]",
+        "X-CSRF-Token": "[enmascarado]",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "token": "[enmascarado]"
+      }
+    },
+    "respuesta": {
+      "status": 410,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "6c1d32a0-9d51-49a4-b9d6-a18bd23b99f0",
+        "x-destino": "clients"
+      },
+      "body": {
+        "error": {
+          "code": "GONE",
+          "message": "El enlace venció o ya fue utilizado"
+        }
+      }
+    },
+    "cid": "6c1d32a0-9d51-49a4-b9d6-a18bd23b99f0",
+    "ms": 10
+  },
+  {
+    "quien": "CLIENTE nuevo (movil)",
+    "inicio": "2026-12-08T22:56:57.583Z",
+    "method": "POST",
+    "ruta": "/api/v1/clients",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Cookie": "[enmascarado]",
+        "X-CSRF-Token": "[enmascarado]",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "run": "47.614.400-0",
+        "nombre": "Duplicado",
+        "email": "dup.e3.run02.movil.70614400@example.com",
+        "usuario": "e3mov70614400d",
+        "password": "[enmascarado]",
+        "telefono": "+56 9 5555 1234",
+        "fechaNacimiento": "1999-03-21",
+        "sexo": "F",
+        "direccion": {
+          "calle": "Av. Pajaritos",
+          "numero": "2020",
+          "comuna": "Maipú",
+          "provincia": "Santiago",
+          "region": "Metropolitana"
+        }
+      }
+    },
+    "respuesta": {
+      "status": 409,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "f0f22eda-320c-4628-beb6-8a2530decb22",
+        "x-destino": "clients"
+      },
+      "body": {
+        "error": {
+          "code": "CONFLICT",
+          "message": "No fue posible registrar con esos datos"
+        }
+      }
+    },
+    "cid": "f0f22eda-320c-4628-beb6-8a2530decb22",
+    "ms": 8
+  }
+]

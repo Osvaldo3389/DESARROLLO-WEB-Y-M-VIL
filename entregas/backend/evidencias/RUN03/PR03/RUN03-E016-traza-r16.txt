@@ -1,0 +1,26 @@
+===== fk-gateway (7 línea(s) con cid=892daeb6) =====
+20:01:18 INFO  [api-gateway] ==> PUT /api/v1/products/26229394-7bb0-4376-8673-b22fcf153c95 recibido desde http://localhost:8080  cid=892daeb6
+20:01:18 INFO  [api-gateway] -> Auth Service: validar sesión y permiso (POST http://auth:8086/introspect)  ruta=R16 permiso=productos.administrar cid=892daeb6
+20:01:18 INFO  [api-gateway] <- Auth Service: sesión VÁLIDA usuario=admin rol=ADMIN, permiso productos.administrar CONCEDIDO  ms=8 cid=892daeb6
+20:01:18 INFO  [api-gateway] [OK] R16 autorizada: usuario=admin rol=ADMIN permiso=productos.administrar  cid=892daeb6
+20:01:18 INFO  [api-gateway] -> enrutando PUT /api/v1/products/26229394-7bb0-4376-8673-b22fcf153c95 a inventory (http://inventory:8081/products/26229394-7bb0-4376-8673-b22fcf153c95) con la credencial de servicio 'gw-inventory-token' + JWT del usuario  ruta=R16 cid=892daeb6
+20:01:18 INFO  [api-gateway] <- inventory respondió 200  ms=32 cid=892daeb6
+20:01:18 INFO  [api-gateway] <== PUT /api/v1/products/26229394-7bb0-4376-8673-b22fcf153c95 -> 200  ruta=R16 rol=ADMIN ms=43 cid=892daeb6
+
+===== fk-auth (7 línea(s) con cid=892daeb6) =====
+20:01:18 INFO  [auth-service] [OK] Credencial de servicio verificada: llamador=gateway, coincide con el secreto 'gw-auth-token' v1 (huella 79c3f068)  metodo=POST path=/introspect cid=892daeb6
+20:01:18 INFO  [auth-service] Validación pedida por el gateway para R16 (permiso productos.administrar)  cid=892daeb6
+20:01:18 INFO  [auth-service] AUTENTICACIÓN [OK] firma RS256 válida (kid 6155730747a13c8a), emisor fukusuke-auth, vence en 14 min  cid=892daeb6
+20:01:18 INFO  [auth-service] BD fk_auth: CONSULTA SELECT cuentas -> 1 fila(s) leída(s)  ms=1 cid=892daeb6
+20:01:18 INFO  [auth-service] BD fk_auth: CONSULTA SELECT rol_permisos -> 15 fila(s) leída(s)  ms=1 cid=892daeb6
+20:01:18 INFO  [auth-service] AUTORIZACIÓN [CONCEDIDA] usuario=admin rol=ADMIN tiene el permiso productos.administrar (fk_auth.rol_permisos)  ruta=R16 cid=892daeb6
+20:01:18 INFO  [auth-service] POST /introspect -> 200  llamador=gateway ms=5 cid=892daeb6
+
+===== fk-inventory (7 línea(s) con cid=892daeb6) =====
+20:01:18 INFO  [inventory] [OK] Credencial de servicio verificada: llamador=gateway, coincide con el secreto 'gw-inventory-token' v1 (huella affa2360)  metodo=PUT path=/products/26229394-7bb0-4376-8673-b22fcf153c95 cid=892daeb6
+20:01:18 INFO  [inventory] [OK] JWT del usuario re-verificado con la clave pública de Auth (RS256): usuario=admin rol=ADMIN  cid=892daeb6
+20:01:18 INFO  [inventory] [OK] Permiso productos.administrar confirmado para rol=ADMIN  cid=892daeb6
+20:01:18 INFO  [inventory] BD fk_inventory: MODIFICA UPDATE productos -> 1 fila(s) afectada(s)  ms=12 cid=892daeb6
+20:01:18 INFO  [inventory] BD fk_inventory: CONSULTA SELECT productos, categorias -> 1 fila(s) leída(s)  ms=2 cid=892daeb6
+20:01:18 INFO  [inventory] PRODUCTO ACTUALIZADO en fk_inventory.productos: "California Roll" precio=$5990 disponible=no  usuario=admin cid=892daeb6
+20:01:18 INFO  [inventory] PUT /products/:id -> 200  llamador=gateway rol=ADMIN ms=30 cid=892daeb6

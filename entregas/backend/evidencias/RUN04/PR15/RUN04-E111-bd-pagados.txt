@@ -1,0 +1,6 @@
+mysql> SELECT COUNT(*) AS pedidos_pagados, SUM(total) AS total FROM fk_orders.pedidos WHERE pagado_en IS NOT NULL AND DATE(pagado_en) BETWEEN '2026-12-07' AND '2026-12-09';
++-----------------+-------+
+| pedidos_pagados | total |
++-----------------+-------+
+|               5 | 55410 |
++-----------------+-------+

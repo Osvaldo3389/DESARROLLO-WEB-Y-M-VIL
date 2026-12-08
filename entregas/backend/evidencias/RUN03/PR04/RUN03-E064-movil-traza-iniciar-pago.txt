@@ -1,0 +1,23 @@
+===== fk-gateway (7 línea(s) con cid=128fc820) =====
+20:01:44 INFO  [api-gateway] ==> POST /api/v1/payments recibido desde http://localhost:8080  cid=128fc820
+20:01:44 INFO  [api-gateway] -> Auth Service: validar sesión y permiso (POST http://auth:8086/introspect)  ruta=R10 permiso=pagos.pagar cid=128fc820
+20:01:44 INFO  [api-gateway] <- Auth Service: sesión VÁLIDA usuario=cliente rol=CLIENTE, permiso pagos.pagar CONCEDIDO  ms=5 cid=128fc820
+20:01:44 INFO  [api-gateway] [OK] R10 autorizada: usuario=cliente rol=CLIENTE permiso=pagos.pagar  cid=128fc820
+20:01:44 INFO  [api-gateway] -> enrutando POST /api/v1/payments a payments (http://payments:8084/payments) con la credencial de servicio 'gw-payments-token' + JWT del usuario  ruta=R10 cid=128fc820
+20:01:44 INFO  [api-gateway] <- payments respondió 201  ms=24 cid=128fc820
+20:01:44 INFO  [api-gateway] <== POST /api/v1/payments -> 201  ruta=R10 rol=CLIENTE ms=68 cid=128fc820
+
+===== fk-payments (7 línea(s) con cid=128fc820) =====
+20:01:44 INFO  [payments] [OK] Credencial de servicio verificada: llamador=gateway, coincide con el secreto 'gw-payments-token' v1 (huella 64ea54e5)  metodo=POST path=/payments cid=128fc820
+20:01:44 INFO  [payments] [OK] JWT del usuario re-verificado con la clave pública de Auth (RS256): usuario=cliente rol=CLIENTE  cid=128fc820
+20:01:44 INFO  [payments] [OK] Permiso pagos.pagar confirmado para rol=CLIENTE  cid=128fc820
+20:01:44 INFO  [payments] BD fk_payments: CONSULTA SELECT pagos -> 0 fila(s) leída(s)  ms=0 cid=128fc820
+20:01:44 INFO  [payments] BD fk_payments: CONSULTA SELECT pagos -> 0 fila(s) leída(s)  ms=0 cid=128fc820
+20:01:44 INFO  [payments] BD fk_payments: MODIFICA INSERT pagos -> 1 fila(s) afectada(s)  ms=6 cid=128fc820
+20:01:44 INFO  [payments] POST /payments -> 201  llamador=gateway rol=CLIENTE ms=21 cid=128fc820
+
+===== fk-orders (4 línea(s) con cid=128fc820) =====
+20:01:44 INFO  [orders] [OK] Credencial de servicio verificada: llamador=payments, coincide con el secreto 'payments-orders-token' v3 (huella 66090d82)  metodo=GET path=/internal/orders/596a7229-2457-483e-bf19-2d2252860aa5 cid=128fc820
+20:01:44 INFO  [orders] BD fk_orders: CONSULTA SELECT pedidos -> 1 fila(s) leída(s)  ms=1 cid=128fc820
+20:01:44 INFO  [orders] BD fk_orders: CONSULTA SELECT detalles -> 2 fila(s) leída(s)  ms=1 cid=128fc820
+20:01:44 INFO  [orders] GET /internal/orders/:id -> 200  llamador=payments ms=4 cid=128fc820

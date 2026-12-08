@@ -1,0 +1,33 @@
+===== fk-gateway (5 línea(s) con cid=c07fe937) =====
+20:10:26 INFO  [api-gateway] ==> GET /api/v1/clients recibido desde http://localhost:8080  cid=c07fe937
+20:10:26 INFO  [api-gateway] -> Auth Service: validar sesión y permiso (POST http://auth:8086/introspect)  ruta=R24 permiso=clientes.ver cid=c07fe937
+20:10:26 INFO  [api-gateway] <- Auth Service: sesión VÁLIDA usuario=cliente rol=CLIENTE, permiso clientes.ver DENEGADO  ms=14 cid=c07fe937
+20:10:26 AVISO [api-gateway] [RECHAZADO] R24 GET /api/v1/clients: el rol CLIENTE no tiene el permiso clientes.ver -> 403 (no se enruta)  cid=c07fe937
+20:10:26 INFO  [api-gateway] <== GET /api/v1/clients -> 403  ruta=R24 ms=16 cid=c07fe937
+
+===== fk-auth (7 línea(s) con cid=c07fe937) =====
+20:10:26 INFO  [auth-service] [OK] Credencial de servicio verificada: llamador=gateway, coincide con el secreto 'gw-auth-token' v1 (huella 79c3f068)  metodo=POST path=/introspect cid=c07fe937
+20:10:26 INFO  [auth-service] Validación pedida por el gateway para R24 (permiso clientes.ver)  cid=c07fe937
+20:10:26 INFO  [auth-service] AUTENTICACIÓN [OK] firma RS256 válida (kid 6155730747a13c8a), emisor fukusuke-auth, vence en 13 min  cid=c07fe937
+20:10:26 INFO  [auth-service] BD fk_auth: CONSULTA SELECT cuentas -> 1 fila(s) leída(s)  ms=1 cid=c07fe937
+20:10:26 INFO  [auth-service] BD fk_auth: CONSULTA SELECT rol_permisos -> 7 fila(s) leída(s)  ms=1 cid=c07fe937
+20:10:26 AVISO [auth-service] AUTORIZACIÓN [DENEGADA] usuario=cliente rol=CLIENTE NO tiene el permiso clientes.ver  ruta=R24 cid=c07fe937
+20:10:26 INFO  [auth-service] POST /introspect -> 200  llamador=gateway ms=7 cid=c07fe937
+
+===== fk-clients (0 línea(s) con cid=c07fe937) =====
+
+===== fk-gateway (5 línea(s) con cid=11fe6f86) =====
+20:10:26 INFO  [api-gateway] ==> POST /api/v1/users recibido desde http://localhost:8080  cid=11fe6f86
+20:10:26 INFO  [api-gateway] -> Auth Service: validar sesión y permiso (POST http://auth:8086/introspect)  ruta=R30 permiso=usuarios.administrar cid=11fe6f86
+20:10:26 INFO  [api-gateway] <- Auth Service: sesión VÁLIDA usuario=despacho rol=DESPACHO, permiso usuarios.administrar DENEGADO  ms=5 cid=11fe6f86
+20:10:26 AVISO [api-gateway] [RECHAZADO] R30 POST /api/v1/users: el rol DESPACHO no tiene el permiso usuarios.administrar -> 403 (no se enruta)  cid=11fe6f86
+20:10:26 INFO  [api-gateway] <== POST /api/v1/users -> 403  ruta=R30 ms=6 cid=11fe6f86
+
+===== fk-auth (7 línea(s) con cid=11fe6f86) =====
+20:10:26 INFO  [auth-service] [OK] Credencial de servicio verificada: llamador=gateway, coincide con el secreto 'gw-auth-token' v1 (huella 79c3f068)  metodo=POST path=/introspect cid=11fe6f86
+20:10:26 INFO  [auth-service] Validación pedida por el gateway para R30 (permiso usuarios.administrar)  cid=11fe6f86
+20:10:26 INFO  [auth-service] AUTENTICACIÓN [OK] firma RS256 válida (kid 6155730747a13c8a), emisor fukusuke-auth, vence en 13 min  cid=11fe6f86
+20:10:26 INFO  [auth-service] BD fk_auth: CONSULTA SELECT cuentas -> 1 fila(s) leída(s)  ms=0 cid=11fe6f86
+20:10:26 INFO  [auth-service] BD fk_auth: CONSULTA SELECT rol_permisos -> 2 fila(s) leída(s)  ms=0 cid=11fe6f86
+20:10:26 AVISO [auth-service] AUTORIZACIÓN [DENEGADA] usuario=despacho rol=DESPACHO NO tiene el permiso usuarios.administrar  ruta=R30 cid=11fe6f86
+20:10:26 INFO  [auth-service] POST /introspect -> 200  llamador=gateway ms=4 cid=11fe6f86

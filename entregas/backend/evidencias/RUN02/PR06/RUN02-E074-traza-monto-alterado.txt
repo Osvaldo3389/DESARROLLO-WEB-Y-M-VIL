@@ -1,0 +1,12 @@
+===== fk-gateway (4 línea(s) con cid=1f80d8b7) =====
+19:57:21 INFO  [api-gateway] ==> POST /api/v1/payments/webhooks/servipag recibido desde http://localhost:8080  cid=1f80d8b7
+19:57:21 INFO  [api-gateway] -> enrutando POST /api/v1/payments/webhooks/servipag a payments (http://payments:8084/webhooks/servipag) con la credencial de servicio 'gw-payments-token'  ruta=R11 cid=1f80d8b7
+19:57:21 INFO  [api-gateway] <- payments respondió 409  ms=17 cid=1f80d8b7
+19:57:21 INFO  [api-gateway] <== POST /api/v1/payments/webhooks/servipag -> 409  ruta=R11 rol=ANONIMO ms=17 cid=1f80d8b7
+
+===== fk-payments (5 línea(s) con cid=1f80d8b7) =====
+19:57:21 INFO  [payments] [OK] Credencial de servicio verificada: llamador=gateway, coincide con el secreto 'gw-payments-token' v1 (huella 64ea54e5)  metodo=POST path=/webhooks/servipag cid=1f80d8b7
+19:57:21 INFO  [payments] BD fk_payments: MODIFICA INSERT webhooks_procesados -> 1 fila(s) afectada(s)  ms=5 cid=1f80d8b7
+19:57:21 INFO  [payments] BD fk_payments: CONSULTA SELECT pagos -> 1 fila(s) leída(s)  ms=1 cid=1f80d8b7
+19:57:21 INFO  [payments] BD fk_payments: MODIFICA DELETE webhooks_procesados -> 1 fila(s) afectada(s)  ms=5 cid=1f80d8b7
+19:57:21 INFO  [payments] POST /webhooks/servipag -> 409  llamador=gateway ms=14 cid=1f80d8b7

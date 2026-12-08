@@ -1,0 +1,897 @@
+{
+  "generado": "2026-12-08T23:12:27.848Z",
+  "protocolo": "PROTO-1.1",
+  "commits": [
+    {
+      "hash": "0dff262",
+      "autor": "Osvaldo Caraccioli",
+      "fecha": "08-12-2026 20:11",
+      "mensaje": "E3: bitacora de integracion (incrementos e incidencias) y consolidacion de ejecuciones con indicadores"
+    },
+    {
+      "hash": "10c6689",
+      "autor": "Osvaldo Caraccioli",
+      "fecha": "08-12-2026 19:52",
+      "mensaje": "Protocolo PROTO-1.1: PR08 registra como paso fallido (con captura) una boleta que no carga"
+    },
+    {
+      "hash": "d7afd07",
+      "autor": "Osvaldo Caraccioli",
+      "fecha": "08-12-2026 19:52",
+      "mensaje": "INC01 e INC02 (RUN01): falla rapida ante una dependencia caida y mensajes sin detalles internos"
+    },
+    {
+      "hash": "7d476c7",
+      "autor": "Osvaldo Caraccioli",
+      "fecha": "08-12-2026 19:41",
+      "mensaje": "E3 despliegue: bajar todos los perfiles de la demo modular antes de levantar la E3"
+    },
+    {
+      "hash": "cb63e2b",
+      "autor": "Osvaldo Caraccioli",
+      "fecha": "08-12-2026 19:16",
+      "mensaje": "E3 protocolo de validacion y pruebas de secretos (C5)"
+    },
+    {
+      "hash": "c6bc3ef",
+      "autor": "Osvaldo Caraccioli",
+      "fecha": "08-12-2026 19:16",
+      "mensaje": "E3 boleta.php: aviso visible cuando la agregacion GraphQL responde parcial"
+    },
+    {
+      "hash": "3ae2145",
+      "autor": "Osvaldo Caraccioli",
+      "fecha": "08-12-2026 19:16",
+      "mensaje": "E3 despliegue: Vault en modo servidor como administrador de secretos"
+    },
+    {
+      "hash": "33f0790",
+      "autor": "Osvaldo Caraccioli",
+      "fecha": "08-12-2026 19:16",
+      "mensaje": "E3 secretos: rotacion sin reinicio de credenciales internas"
+    }
+  ],
+  "final": {
+    "runs": [
+      "RUN02",
+      "RUN04"
+    ],
+    "porPrueba": {
+      "PR01": {
+        "estados": {
+          "RUN02": "aprobada",
+          "RUN04": "aprobada"
+        },
+        "consolidado": "aprobada"
+      },
+      "PR02": {
+        "estados": {
+          "RUN02": "aprobada",
+          "RUN04": "aprobada"
+        },
+        "consolidado": "aprobada"
+      },
+      "PR03": {
+        "estados": {
+          "RUN02": "aprobada",
+          "RUN04": "aprobada"
+        },
+        "consolidado": "aprobada"
+      },
+      "PR04": {
+        "estados": {
+          "RUN02": "aprobada",
+          "RUN04": "aprobada"
+        },
+        "consolidado": "aprobada"
+      },
+      "PR05": {
+        "estados": {
+          "RUN02": "aprobada",
+          "RUN04": "aprobada"
+        },
+        "consolidado": "aprobada"
+      },
+      "PR06": {
+        "estados": {
+          "RUN02": "aprobada",
+          "RUN04": "aprobada"
+        },
+        "consolidado": "aprobada"
+      },
+      "PR07": {
+        "estados": {
+          "RUN02": "aprobada",
+          "RUN04": "aprobada"
+        },
+        "consolidado": "aprobada"
+      },
+      "PR08": {
+        "estados": {
+          "RUN02": "aprobada",
+          "RUN04": "aprobada"
+        },
+        "consolidado": "aprobada"
+      },
+      "PR09": {
+        "estados": {
+          "RUN02": "aprobada",
+          "RUN04": "aprobada"
+        },
+        "consolidado": "aprobada"
+      },
+      "PR10": {
+        "estados": {
+          "RUN02": "aprobada",
+          "RUN04": "aprobada"
+        },
+        "consolidado": "aprobada"
+      },
+      "PR11": {
+        "estados": {
+          "RUN02": "aprobada",
+          "RUN04": "aprobada"
+        },
+        "consolidado": "aprobada"
+      },
+      "PR12": {
+        "estados": {
+          "RUN02": "aprobada",
+          "RUN04": "aprobada"
+        },
+        "consolidado": "aprobada"
+      },
+      "PR13": {
+        "estados": {
+          "RUN02": "aprobada",
+          "RUN04": "aprobada"
+        },
+        "consolidado": "aprobada"
+      },
+      "PR14": {
+        "estados": {
+          "RUN02": "aprobada",
+          "RUN04": "aprobada"
+        },
+        "consolidado": "aprobada"
+      },
+      "PR15": {
+        "estados": {
+          "RUN02": "aprobada",
+          "RUN04": "aprobada"
+        },
+        "consolidado": "aprobada"
+      },
+      "PR16": {
+        "estados": {
+          "RUN02": "aprobada",
+          "RUN04": "aprobada"
+        },
+        "consolidado": "aprobada"
+      },
+      "PR17": {
+        "estados": {
+          "RUN02": "aprobada",
+          "RUN04": "aprobada"
+        },
+        "consolidado": "aprobada"
+      },
+      "PR18": {
+        "estados": {
+          "RUN02": "aprobada",
+          "RUN04": "aprobada"
+        },
+        "consolidado": "aprobada"
+      },
+      "PR19": {
+        "estados": {
+          "RUN02": "aprobada",
+          "RUN04": "aprobada"
+        },
+        "consolidado": "aprobada"
+      },
+      "PR20": {
+        "estados": {
+          "RUN02": "aprobada",
+          "RUN04": "aprobada"
+        },
+        "consolidado": "aprobada"
+      },
+      "PR21": {
+        "estados": {
+          "RUN02": "aprobada",
+          "RUN04": "aprobada"
+        },
+        "consolidado": "aprobada"
+      },
+      "PR22": {
+        "estados": {
+          "RUN02": "aprobada",
+          "RUN04": "aprobada"
+        },
+        "consolidado": "aprobada"
+      }
+    },
+    "indicadores": {
+      "coberturaDiseno": {
+        "num": 16,
+        "den": 16,
+        "pct": 100
+      },
+      "ejecucionPlan": {
+        "num": 22,
+        "den": 22,
+        "pct": 100,
+        "bloqueadas": 0,
+        "noEjecutadas": 0
+      },
+      "aprobacionObservada": {
+        "num": 22,
+        "den": 22,
+        "pct": 100,
+        "intermitentes": 0,
+        "fallidas": 0
+      },
+      "logroDemostrado": {
+        "num": 13,
+        "den": 16,
+        "pct": 81.3,
+        "parciales": 3,
+        "noDemostrados": 0
+      },
+      "requisitos": [
+        {
+          "id": "RF1/RF7",
+          "texto": "Carta con productos disponibles y armado del pedido con precios oficiales",
+          "pruebas": [
+            "PR01",
+            "PR02",
+            "PR03",
+            "PR04",
+            "PR06"
+          ],
+          "aprobadas": 5,
+          "resultado": "Demostrado en el entorno evaluado",
+          "limite": null
+        },
+        {
+          "id": "RF3",
+          "texto": "Anulación de ítems del pedido con registro de motivo",
+          "pruebas": [
+            "PR04"
+          ],
+          "aprobadas": 1,
+          "resultado": "Demostrado en el entorno evaluado",
+          "limite": null
+        },
+        {
+          "id": "RF4/CU6",
+          "texto": "Pago por plataforma externa (Servipag) o depósito, asociado a un cajero virtual",
+          "pruebas": [
+            "PR04",
+            "PR05",
+            "PR06",
+            "PR07",
+            "PR17",
+            "PR19"
+          ],
+          "aprobadas": 6,
+          "resultado": "Parcialmente demostrado",
+          "limite": "Servipag es un doble de prueba: se demuestra el contrato simulado (firma HMAC, monto, idempotencia), no la interoperabilidad con el proveedor real."
+        },
+        {
+          "id": "RF5/RF6",
+          "texto": "Registro de clientes con sus datos (RUN, dirección, comuna, correo, teléfono)",
+          "pruebas": [
+            "PR13"
+          ],
+          "aprobadas": 1,
+          "resultado": "Demostrado en el entorno evaluado",
+          "limite": null
+        },
+        {
+          "id": "RF8",
+          "texto": "Boleta digital del pedido (pantalla, PDF y correo)",
+          "pruebas": [
+            "PR04",
+            "PR11"
+          ],
+          "aprobadas": 2,
+          "resultado": "Parcialmente demostrado",
+          "limite": "La boleta por correo se verifica en la bandeja del simulador; pantalla y PDF sí con servicios reales."
+        },
+        {
+          "id": "RF9/CU8",
+          "texto": "Reporte de ventas por período para el dueño/administración",
+          "pruebas": [
+            "PR15"
+          ],
+          "aprobadas": 1,
+          "resultado": "Demostrado en el entorno evaluado",
+          "limite": null
+        },
+        {
+          "id": "RF10/CU2–CU4",
+          "texto": "Mantenedores de productos, clientes y usuarios del personal, con privilegios por rol",
+          "pruebas": [
+            "PR03",
+            "PR10",
+            "PR16"
+          ],
+          "aprobadas": 3,
+          "resultado": "Demostrado en el entorno evaluado",
+          "limite": null
+        },
+        {
+          "id": "RF11",
+          "texto": "Validación de la existencia real del correo del cliente",
+          "pruebas": [
+            "PR13"
+          ],
+          "aprobadas": 1,
+          "resultado": "Parcialmente demostrado",
+          "limite": "El proveedor de correo es un simulador: se demuestra el flujo de verificación por enlace, no la entrega en buzones reales."
+        },
+        {
+          "id": "RF13/CU9",
+          "texto": "Cola de cocina/despacho en orden de llegada y cambio de estados (en vivo por gRPC)",
+          "pruebas": [
+            "PR14"
+          ],
+          "aprobadas": 1,
+          "resultado": "Demostrado en el entorno evaluado",
+          "limite": null
+        },
+        {
+          "id": "RF15",
+          "texto": "Diseño responsivo: acciones, validaciones y mensajes en escritorio y móvil",
+          "pruebas": [
+            "PR01",
+            "PR04",
+            "PR13",
+            "PR22"
+          ],
+          "aprobadas": 4,
+          "resultado": "Demostrado en el entorno evaluado",
+          "limite": null
+        },
+        {
+          "id": "RNF1",
+          "texto": "Identidad y permisos: sin sesión, sesión expirada, rol sin permiso y recurso ajeno se rechazan sin modificar datos",
+          "pruebas": [
+            "PR09",
+            "PR10",
+            "PR11",
+            "PR12",
+            "PR14",
+            "PR16",
+            "PR22"
+          ],
+          "aprobadas": 7,
+          "resultado": "Demostrado en el entorno evaluado",
+          "limite": null
+        },
+        {
+          "id": "RNF2",
+          "texto": "Secretos en un administrador (Vault), con mínimo privilegio, rotación sin corte y sin valores en repositorio ni logs",
+          "pruebas": [
+            "PR12",
+            "PR19",
+            "PR20",
+            "PR21"
+          ],
+          "aprobadas": 4,
+          "resultado": "Demostrado en el entorno evaluado",
+          "limite": null
+        },
+        {
+          "id": "RNF3",
+          "texto": "Agregación GraphQL de al menos dos subsistemas con permisos, errores parciales visibles y límite de consulta",
+          "pruebas": [
+            "PR08"
+          ],
+          "aprobadas": 1,
+          "resultado": "Demostrado en el entorno evaluado",
+          "limite": null
+        },
+        {
+          "id": "RNF4",
+          "texto": "Fallo controlado de una dependencia privada: mensaje comprensible, sin datos falsos y recuperación coherente",
+          "pruebas": [
+            "PR02",
+            "PR07",
+            "PR08"
+          ],
+          "aprobadas": 3,
+          "resultado": "Demostrado en el entorno evaluado",
+          "limite": null
+        },
+        {
+          "id": "RNF5",
+          "texto": "Operaciones críticas idempotentes: un reintento no duplica pedidos, pagos ni boletas",
+          "pruebas": [
+            "PR05"
+          ],
+          "aprobadas": 1,
+          "resultado": "Demostrado en el entorno evaluado",
+          "limite": null
+        },
+        {
+          "id": "RNF6",
+          "texto": "Trazabilidad: identificador de correlación de punta a punta y bitácora de auditoría",
+          "pruebas": [
+            "PR18"
+          ],
+          "aprobadas": 1,
+          "resultado": "Demostrado en el entorno evaluado",
+          "limite": null
+        }
+      ]
+    }
+  },
+  "base": {
+    "runs": [
+      "RUN01"
+    ],
+    "porPrueba": {
+      "PR01": {
+        "estados": {
+          "RUN01": "aprobada"
+        },
+        "consolidado": "aprobada"
+      },
+      "PR02": {
+        "estados": {
+          "RUN01": "fallida"
+        },
+        "consolidado": "fallida"
+      },
+      "PR03": {
+        "estados": {
+          "RUN01": "aprobada"
+        },
+        "consolidado": "aprobada"
+      },
+      "PR04": {
+        "estados": {
+          "RUN01": "aprobada"
+        },
+        "consolidado": "aprobada"
+      },
+      "PR05": {
+        "estados": {
+          "RUN01": "aprobada"
+        },
+        "consolidado": "aprobada"
+      },
+      "PR06": {
+        "estados": {
+          "RUN01": "aprobada"
+        },
+        "consolidado": "aprobada"
+      },
+      "PR07": {
+        "estados": {
+          "RUN01": "fallida"
+        },
+        "consolidado": "fallida"
+      },
+      "PR08": {
+        "estados": {
+          "RUN01": "bloqueada"
+        },
+        "consolidado": "bloqueada"
+      },
+      "PR09": {
+        "estados": {
+          "RUN01": "aprobada"
+        },
+        "consolidado": "aprobada"
+      },
+      "PR10": {
+        "estados": {
+          "RUN01": "aprobada"
+        },
+        "consolidado": "aprobada"
+      },
+      "PR11": {
+        "estados": {
+          "RUN01": "aprobada"
+        },
+        "consolidado": "aprobada"
+      },
+      "PR12": {
+        "estados": {
+          "RUN01": "aprobada"
+        },
+        "consolidado": "aprobada"
+      },
+      "PR13": {
+        "estados": {
+          "RUN01": "aprobada"
+        },
+        "consolidado": "aprobada"
+      },
+      "PR14": {
+        "estados": {
+          "RUN01": "aprobada"
+        },
+        "consolidado": "aprobada"
+      },
+      "PR15": {
+        "estados": {
+          "RUN01": "aprobada"
+        },
+        "consolidado": "aprobada"
+      },
+      "PR16": {
+        "estados": {
+          "RUN01": "aprobada"
+        },
+        "consolidado": "aprobada"
+      },
+      "PR17": {
+        "estados": {
+          "RUN01": "aprobada"
+        },
+        "consolidado": "aprobada"
+      },
+      "PR18": {
+        "estados": {
+          "RUN01": "aprobada"
+        },
+        "consolidado": "aprobada"
+      },
+      "PR19": {
+        "estados": {
+          "RUN01": "aprobada"
+        },
+        "consolidado": "aprobada"
+      },
+      "PR20": {
+        "estados": {
+          "RUN01": "aprobada"
+        },
+        "consolidado": "aprobada"
+      },
+      "PR21": {
+        "estados": {
+          "RUN01": "aprobada"
+        },
+        "consolidado": "aprobada"
+      },
+      "PR22": {
+        "estados": {
+          "RUN01": "aprobada"
+        },
+        "consolidado": "aprobada"
+      }
+    },
+    "indicadores": {
+      "coberturaDiseno": {
+        "num": 16,
+        "den": 16,
+        "pct": 100
+      },
+      "ejecucionPlan": {
+        "num": 21,
+        "den": 22,
+        "pct": 95.5,
+        "bloqueadas": 1,
+        "noEjecutadas": 0
+      },
+      "aprobacionObservada": {
+        "num": 19,
+        "den": 21,
+        "pct": 90.5,
+        "intermitentes": 0,
+        "fallidas": 2
+      },
+      "logroDemostrado": {
+        "num": 10,
+        "den": 16,
+        "pct": 62.5,
+        "parciales": 4,
+        "noDemostrados": 2
+      },
+      "requisitos": [
+        {
+          "id": "RF1/RF7",
+          "texto": "Carta con productos disponibles y armado del pedido con precios oficiales",
+          "pruebas": [
+            "PR01",
+            "PR02",
+            "PR03",
+            "PR04",
+            "PR06"
+          ],
+          "aprobadas": 4,
+          "resultado": "Parcialmente demostrado",
+          "limite": null
+        },
+        {
+          "id": "RF3",
+          "texto": "Anulación de ítems del pedido con registro de motivo",
+          "pruebas": [
+            "PR04"
+          ],
+          "aprobadas": 1,
+          "resultado": "Demostrado en el entorno evaluado",
+          "limite": null
+        },
+        {
+          "id": "RF4/CU6",
+          "texto": "Pago por plataforma externa (Servipag) o depósito, asociado a un cajero virtual",
+          "pruebas": [
+            "PR04",
+            "PR05",
+            "PR06",
+            "PR07",
+            "PR17",
+            "PR19"
+          ],
+          "aprobadas": 5,
+          "resultado": "Parcialmente demostrado",
+          "limite": "Servipag es un doble de prueba: se demuestra el contrato simulado (firma HMAC, monto, idempotencia), no la interoperabilidad con el proveedor real."
+        },
+        {
+          "id": "RF5/RF6",
+          "texto": "Registro de clientes con sus datos (RUN, dirección, comuna, correo, teléfono)",
+          "pruebas": [
+            "PR13"
+          ],
+          "aprobadas": 1,
+          "resultado": "Demostrado en el entorno evaluado",
+          "limite": null
+        },
+        {
+          "id": "RF8",
+          "texto": "Boleta digital del pedido (pantalla, PDF y correo)",
+          "pruebas": [
+            "PR04",
+            "PR11"
+          ],
+          "aprobadas": 2,
+          "resultado": "Parcialmente demostrado",
+          "limite": "La boleta por correo se verifica en la bandeja del simulador; pantalla y PDF sí con servicios reales."
+        },
+        {
+          "id": "RF9/CU8",
+          "texto": "Reporte de ventas por período para el dueño/administración",
+          "pruebas": [
+            "PR15"
+          ],
+          "aprobadas": 1,
+          "resultado": "Demostrado en el entorno evaluado",
+          "limite": null
+        },
+        {
+          "id": "RF10/CU2–CU4",
+          "texto": "Mantenedores de productos, clientes y usuarios del personal, con privilegios por rol",
+          "pruebas": [
+            "PR03",
+            "PR10",
+            "PR16"
+          ],
+          "aprobadas": 3,
+          "resultado": "Demostrado en el entorno evaluado",
+          "limite": null
+        },
+        {
+          "id": "RF11",
+          "texto": "Validación de la existencia real del correo del cliente",
+          "pruebas": [
+            "PR13"
+          ],
+          "aprobadas": 1,
+          "resultado": "Parcialmente demostrado",
+          "limite": "El proveedor de correo es un simulador: se demuestra el flujo de verificación por enlace, no la entrega en buzones reales."
+        },
+        {
+          "id": "RF13/CU9",
+          "texto": "Cola de cocina/despacho en orden de llegada y cambio de estados (en vivo por gRPC)",
+          "pruebas": [
+            "PR14"
+          ],
+          "aprobadas": 1,
+          "resultado": "Demostrado en el entorno evaluado",
+          "limite": null
+        },
+        {
+          "id": "RF15",
+          "texto": "Diseño responsivo: acciones, validaciones y mensajes en escritorio y móvil",
+          "pruebas": [
+            "PR01",
+            "PR04",
+            "PR13",
+            "PR22"
+          ],
+          "aprobadas": 4,
+          "resultado": "Demostrado en el entorno evaluado",
+          "limite": null
+        },
+        {
+          "id": "RNF1",
+          "texto": "Identidad y permisos: sin sesión, sesión expirada, rol sin permiso y recurso ajeno se rechazan sin modificar datos",
+          "pruebas": [
+            "PR09",
+            "PR10",
+            "PR11",
+            "PR12",
+            "PR14",
+            "PR16",
+            "PR22"
+          ],
+          "aprobadas": 7,
+          "resultado": "Demostrado en el entorno evaluado",
+          "limite": null
+        },
+        {
+          "id": "RNF2",
+          "texto": "Secretos en un administrador (Vault), con mínimo privilegio, rotación sin corte y sin valores en repositorio ni logs",
+          "pruebas": [
+            "PR12",
+            "PR19",
+            "PR20",
+            "PR21"
+          ],
+          "aprobadas": 4,
+          "resultado": "Demostrado en el entorno evaluado",
+          "limite": null
+        },
+        {
+          "id": "RNF3",
+          "texto": "Agregación GraphQL de al menos dos subsistemas con permisos, errores parciales visibles y límite de consulta",
+          "pruebas": [
+            "PR08"
+          ],
+          "aprobadas": 0,
+          "resultado": "No demostrado",
+          "limite": null
+        },
+        {
+          "id": "RNF4",
+          "texto": "Fallo controlado de una dependencia privada: mensaje comprensible, sin datos falsos y recuperación coherente",
+          "pruebas": [
+            "PR02",
+            "PR07",
+            "PR08"
+          ],
+          "aprobadas": 0,
+          "resultado": "No demostrado",
+          "limite": null
+        },
+        {
+          "id": "RNF5",
+          "texto": "Operaciones críticas idempotentes: un reintento no duplica pedidos, pagos ni boletas",
+          "pruebas": [
+            "PR05"
+          ],
+          "aprobadas": 1,
+          "resultado": "Demostrado en el entorno evaluado",
+          "limite": null
+        },
+        {
+          "id": "RNF6",
+          "texto": "Trazabilidad: identificador de correlación de punta a punta y bitácora de auditoría",
+          "pruebas": [
+            "PR18"
+          ],
+          "aprobadas": 1,
+          "resultado": "Demostrado en el entorno evaluado",
+          "limite": null
+        }
+      ]
+    }
+  },
+  "ejecuciones": [
+    {
+      "run": "RUN01",
+      "contexto": {
+        "version": "7d476c7 (rama final)",
+        "protocolo": "PROTO-1.0",
+        "inicioLocal": "08-12-2026, 7:43:38 p. m.",
+        "inicioIso": "2026-12-08T22:43:38.425Z",
+        "zona": "America/Santiago",
+        "ejecutor": "Osvaldo Caraccioli",
+        "entorno": "Windows_NT 10.0.26300 (OsvaldoOCC) · Docker 29.9.3 (linux/amd64) · docker-compose.e3.yml (proyecto fukusuke-e3) · secretos: vault · Node v24.21.0",
+        "navegador": "Chromium 153.0.8010.12 (Playwright, headless)",
+        "viewports": "escritorio 1366×768; movil 390×844 (emulación móvil de Chromium, no dispositivo físico)",
+        "datos": "Estado inicial restaurado con e3-restaurar.bat: carta real del local (11 productos), cuentas del local y un cliente de prueba (seed); los clientes y pedidos que crea la ejecución son ficticios",
+        "dependencias": "Servicios propios reales en contenedores (gateway, auth, inventory, orders, clients, payments, analytics, audit, graphql, MySQL, MongoDB, Vault). Dobles de prueba declarados: simulador de Servipag y simulador de correo"
+      },
+      "inicio": "2026-12-08T22:43:38.744Z",
+      "fin": "2026-12-08T22:48:09.740Z",
+      "resumen": {
+        "aprobada": 19,
+        "fallida": 2,
+        "bloqueada": 1,
+        "no_ejecutada": 0
+      },
+      "evidencias": 133,
+      "rol": "linea base",
+      "nota": null
+    },
+    {
+      "run": "RUN02",
+      "contexto": {
+        "version": "10c6689 (rama final)",
+        "protocolo": "PROTO-1.1",
+        "inicioLocal": "08-12-2026, 7:55:31 p. m.",
+        "inicioIso": "2026-12-08T22:55:31.503Z",
+        "zona": "America/Santiago",
+        "ejecutor": "Osvaldo Caraccioli",
+        "entorno": "Windows_NT 10.0.26300 (OsvaldoOCC) · Docker 29.9.3 (linux/amd64) · docker-compose.e3.yml (proyecto fukusuke-e3) · secretos: vault · Node v24.21.0",
+        "navegador": "Chromium 153.0.8010.12 (Playwright, headless)",
+        "viewports": "escritorio 1366×768; movil 390×844 (emulación móvil de Chromium, no dispositivo físico)",
+        "datos": "Estado inicial restaurado con e3-restaurar.bat: carta real del local (11 productos), cuentas del local y un cliente de prueba (seed); los clientes y pedidos que crea la ejecución son ficticios",
+        "dependencias": "Servicios propios reales en contenedores (gateway, auth, inventory, orders, clients, payments, analytics, audit, graphql, MySQL, MongoDB, Vault). Dobles de prueba declarados: simulador de Servipag y simulador de correo"
+      },
+      "inicio": "2026-12-08T22:55:31.758Z",
+      "fin": "2026-12-08T22:59:34.309Z",
+      "resumen": {
+        "aprobada": 22,
+        "fallida": 0,
+        "bloqueada": 0,
+        "no_ejecutada": 0
+      },
+      "evidencias": 137,
+      "rol": "final",
+      "nota": null
+    },
+    {
+      "run": "RUN03",
+      "contexto": {
+        "version": "10c6689 (rama final)",
+        "protocolo": "PROTO-1.1",
+        "inicioLocal": "08-12-2026, 8:00:03 p. m.",
+        "inicioIso": "2026-12-08T23:00:03.508Z",
+        "zona": "America/Santiago",
+        "ejecutor": "Osvaldo Caraccioli",
+        "entorno": "Windows_NT 10.0.26300 (OsvaldoOCC) · Docker 29.9.3 (linux/amd64) · docker-compose.e3.yml (proyecto fukusuke-e3) · secretos: vault · Node v24.21.0",
+        "navegador": "Chromium 153.0.8010.12 (Playwright, headless)",
+        "viewports": "escritorio 1366×768; movil 390×844 (emulación móvil de Chromium, no dispositivo físico)",
+        "datos": "Estado inicial restaurado con e3-restaurar.bat: carta real del local (11 productos), cuentas del local y un cliente de prueba (seed); los clientes y pedidos que crea la ejecución son ficticios",
+        "dependencias": "Servicios propios reales en contenedores (gateway, auth, inventory, orders, clients, payments, analytics, audit, graphql, MySQL, MongoDB, Vault). Dobles de prueba declarados: simulador de Servipag y simulador de correo"
+      },
+      "inicio": "2026-12-08T23:00:03.745Z",
+      "fin": "2026-12-08T23:04:07.041Z",
+      "resumen": {
+        "aprobada": 22,
+        "fallida": 0,
+        "bloqueada": 0,
+        "no_ejecutada": 0
+      },
+      "evidencias": 137,
+      "rol": "excluida",
+      "nota": "# Nota sobre RUN03 (desviación de procedimiento)\n\nRUN03 se inició a las 20:00 (America/Santiago) por un error de operación: se lanzó el ejecutor **sin ejecutar antes\n`e3-restaurar.bat`**, es decir, sobre los datos que dejó RUN02 y no desde el estado inicial controlado que exige el\nprotocolo. La versión (10c6689), el entorno y el protocolo (PROTO-1.1) son los mismos de RUN02.\n\nSe conserva el registro completo y sin cambios (integridad de los resultados), pero **RUN03 no se usa como repetición\nindependiente** de la versión final ni entra en los indicadores. La segunda ejecución independiente de la versión\nfinal es **RUN04**, lanzada después de restaurar el estado inicial (`e3-restaurar.bat`, 20:04).\n\nLo que sí aporta RUN03 (sin generalizar): los 22 criterios se cumplieron también con datos previos de otra ejecución\n(pedidos, clientes y una credencial ya rotada), lo que es una observación adicional de robustez, no de repetibilidad.\n"
+    },
+    {
+      "run": "RUN04",
+      "contexto": {
+        "version": "10c6689 (rama final)",
+        "protocolo": "PROTO-1.1",
+        "inicioLocal": "08-12-2026, 8:08:02 p. m.",
+        "inicioIso": "2026-12-08T23:08:02.482Z",
+        "zona": "America/Santiago",
+        "ejecutor": "Osvaldo Caraccioli",
+        "entorno": "Windows_NT 10.0.26300 (OsvaldoOCC) · Docker 29.9.3 (linux/amd64) · docker-compose.e3.yml (proyecto fukusuke-e3) · secretos: vault · Node v24.21.0",
+        "navegador": "Chromium 153.0.8010.12 (Playwright, headless)",
+        "viewports": "escritorio 1366×768; movil 390×844 (emulación móvil de Chromium, no dispositivo físico)",
+        "datos": "Estado inicial restaurado con e3-restaurar.bat: carta real del local (11 productos), cuentas del local y un cliente de prueba (seed); los clientes y pedidos que crea la ejecución son ficticios",
+        "dependencias": "Servicios propios reales en contenedores (gateway, auth, inventory, orders, clients, payments, analytics, audit, graphql, MySQL, MongoDB, Vault). Dobles de prueba declarados: simulador de Servipag y simulador de correo"
+      },
+      "inicio": "2026-12-08T23:08:02.761Z",
+      "fin": "2026-12-08T23:12:07.925Z",
+      "resumen": {
+        "aprobada": 22,
+        "fallida": 0,
+        "bloqueada": 0,
+        "no_ejecutada": 0
+      },
+      "evidencias": 137,
+      "rol": "final",
+      "nota": null
+    }
+  ]
+}

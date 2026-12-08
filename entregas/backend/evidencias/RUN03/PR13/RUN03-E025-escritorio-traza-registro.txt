@@ -1,0 +1,22 @@
+===== fk-gateway (5 línea(s) con cid=d38f9803) =====
+20:01:21 INFO  [api-gateway] ==> POST /api/v1/clients recibido desde http://localhost:8080  cid=d38f9803
+20:01:21 INFO  [api-gateway] R03 es pública: se atiende como visitante (sin sesión)  cid=d38f9803
+20:01:21 INFO  [api-gateway] -> enrutando POST /api/v1/clients a clients (http://clients:8083/clients) con la credencial de servicio 'gw-clients-token'  ruta=R03 cid=d38f9803
+20:01:21 INFO  [api-gateway] <- clients respondió 201  ms=281 cid=d38f9803
+20:01:21 INFO  [api-gateway] <== POST /api/v1/clients -> 201  ruta=R03 rol=ANONIMO ms=282 cid=d38f9803
+
+===== fk-clients (9 línea(s) con cid=d38f9803) =====
+20:01:21 INFO  [clients] [OK] Credencial de servicio verificada: llamador=gateway, coincide con el secreto 'gw-clients-token' v1 (huella 6935a207)  metodo=POST path=/clients cid=d38f9803
+20:01:21 INFO  [clients] BD fk_clients: CONSULTA SELECT clientes -> 0 fila(s) leída(s)  ms=0 cid=d38f9803
+20:01:21 INFO  [clients] BD fk_clients: MODIFICA INSERT clientes -> 1 fila(s) afectada(s)  ms=1 cid=d38f9803
+20:01:21 INFO  [clients] BD fk_clients: MODIFICA INSERT direcciones -> 1 fila(s) afectada(s)  ms=1 cid=d38f9803
+20:01:21 INFO  [clients] BD fk_clients: MODIFICA INSERT tokens_verificacion -> 1 fila(s) afectada(s)  ms=0 cid=d38f9803
+20:01:21 INFO  [clients] BD fk_clients: MODIFICA INSERT correos_pendientes -> 1 fila(s) afectada(s)  ms=7 cid=d38f9803
+20:01:21 INFO  [clients] POST /clients -> 201  llamador=gateway ms=279 cid=d38f9803
+20:01:21 INFO  [clients] BD fk_clients: CONSULTA SELECT correos_pendientes -> 1 fila(s) leída(s)  ms=1 cid=d38f9803
+20:01:21 INFO  [clients] BD fk_clients: MODIFICA UPDATE correos_pendientes -> 1 fila(s) afectada(s)  ms=6 cid=d38f9803
+
+===== fk-auth (3 línea(s) con cid=d38f9803) =====
+20:01:21 INFO  [auth-service] [OK] Credencial de servicio verificada: llamador=clients, coincide con el secreto 'clients-auth-token' v1 (huella abeff16e)  metodo=POST path=/internal/accounts cid=d38f9803
+20:01:21 INFO  [auth-service] BD fk_auth: MODIFICA INSERT cuentas -> 1 fila(s) afectada(s)  ms=9 cid=d38f9803
+20:01:21 INFO  [auth-service] POST /internal/accounts -> 201  llamador=clients ms=257 cid=d38f9803

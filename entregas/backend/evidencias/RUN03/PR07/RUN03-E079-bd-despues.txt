@@ -1,0 +1,24 @@
+mysql> SELECT pedido_id, estado, total, creado_en, pagado_en FROM fk_orders.pedidos WHERE pedido_id = 'f7ca5509-2a64-452e-8915-b8faadaa23cb';
+SELECT nombre_producto, cantidad, precio_unitario, estado, motivo_anulacion FROM fk_orders.detalles WHERE pedido_id = 'f7ca5509-2a64-452e-8915-b8faadaa23cb';
+SELECT pago_id, metodo, estado, monto, transaccion_externa FROM fk_payments.pagos WHERE pedido_id = 'f7ca5509-2a64-452e-8915-b8faadaa23cb';
+SELECT folio, pago_id, monto_total, metodo, enviada_por_correo FROM fk_payments.boletas WHERE pedido_id = 'f7ca5509-2a64-452e-8915-b8faadaa23cb';
++--------------------------------------+--------+-------+-------------------------+-------------------------+
+| pedido_id                            | estado | total | creado_en               | pagado_en               |
++--------------------------------------+--------+-------+-------------------------+-------------------------+
+| f7ca5509-2a64-452e-8915-b8faadaa23cb | PAGADO |  4490 | 2026-12-08 23:01:55.674 | 2026-12-08 23:02:04.808 |
++--------------------------------------+--------+-------+-------------------------+-------------------------+
++-----------------+----------+-----------------+---------+------------------+
+| nombre_producto | cantidad | precio_unitario | estado  | motivo_anulacion |
++-----------------+----------+-----------------+---------+------------------+
+| Gyozas de Cerdo |        1 |            4490 | VIGENTE | NULL             |
++-----------------+----------+-----------------+---------+------------------+
++--------------------------------------+----------+----------+-------+-------------------------+
+| pago_id                              | metodo   | estado   | monto | transaccion_externa     |
++--------------------------------------+----------+----------+-------+-------------------------+
+| 7a0c7bee-be31-41d2-8577-74807142f685 | SERVIPAG | APROBADO |  4490 | SP-1796770924685-5bee7c |
++--------------------------------------+----------+----------+-------+-------------------------+
++----------+--------------------------------------+-------------+----------+--------------------+
+| folio    | pago_id                              | monto_total | metodo   | enviada_por_correo |
++----------+--------------------------------------+-------------+----------+--------------------+
+| B-000024 | 7a0c7bee-be31-41d2-8577-74807142f685 |        4490 | SERVIPAG |                  1 |
++----------+--------------------------------------+-------------+----------+--------------------+

@@ -1,0 +1,90 @@
+[
+  {
+    "quien": "VISITANTE",
+    "inicio": "2026-12-08T22:46:19.499Z",
+    "method": "GET",
+    "ruta": "/api/v1/orders/cd46ad58-367d-47f5-9eb4-1dfb4cc57aea",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080"
+      }
+    },
+    "respuesta": {
+      "status": 401,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "set-cookie": "[enmascarado]",
+        "x-correlation-id": "4ae32977-be9e-40b4-a543-ca23511ab104"
+      },
+      "body": {
+        "error": {
+          "code": "UNAUTHORIZED",
+          "message": "Debes iniciar sesión"
+        }
+      }
+    },
+    "cid": "4ae32977-be9e-40b4-a543-ca23511ab104",
+    "ms": 7
+  },
+  {
+    "quien": "VISITANTE",
+    "inicio": "2026-12-08T22:46:19.507Z",
+    "method": "POST",
+    "ruta": "/api/v1/orders",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Idempotency-Key": "7abe81ed-cc9d-44d3-8173-cd1e33f8a1ee",
+        "Cookie": "[enmascarado]",
+        "X-CSRF-Token": "[enmascarado]",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "items": [],
+        "direccionId": "08e07574-2769-4116-bb82-9e4c786cebc0"
+      }
+    },
+    "respuesta": {
+      "status": 401,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "8fbb950b-d61d-406d-af0b-c4b2a5c67811"
+      },
+      "body": {
+        "error": {
+          "code": "UNAUTHORIZED",
+          "message": "Debes iniciar sesión"
+        }
+      }
+    },
+    "cid": "8fbb950b-d61d-406d-af0b-c4b2a5c67811",
+    "ms": 7
+  },
+  {
+    "quien": "CLIENTE (sesión expirada)",
+    "inicio": "2026-12-08T22:46:19.524Z",
+    "method": "GET",
+    "ruta": "/api/v1/orders/cd46ad58-367d-47f5-9eb4-1dfb4cc57aea",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Cookie": "[enmascarado]"
+      }
+    },
+    "respuesta": {
+      "status": 401,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "aff552e3-2b83-427d-840b-174b80a4d496"
+      },
+      "body": {
+        "error": {
+          "code": "TOKEN_EXPIRED",
+          "message": "Sesión expirada"
+        }
+      }
+    },
+    "cid": "aff552e3-2b83-427d-840b-174b80a4d496",
+    "ms": 20
+  }
+]

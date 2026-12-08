@@ -1,0 +1,91 @@
+[
+  {
+    "quien": "CLIENTE",
+    "inicio": "2026-12-08T23:09:37.959Z",
+    "method": "GET",
+    "ruta": "/api/v1/orders/587dbf26-4e42-4c85-b33d-8a889508f702",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Cookie": "[enmascarado]"
+      }
+    },
+    "respuesta": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "b6b4427d-6c27-446c-83a2-093ecbf3cf50",
+        "x-destino": "orders"
+      },
+      "body": {
+        "pedidoId": "587dbf26-4e42-4c85-b33d-8a889508f702",
+        "estado": "PAGADO",
+        "total": 11980,
+        "creadoEn": "2026-12-08T23:09:34.908Z",
+        "pagadoEn": "2026-12-08T23:09:35.697Z",
+        "comuna": "Maipú",
+        "items": [
+          {
+            "itemId": "249073b1-feeb-4461-8d74-bb356a3e2b4b",
+            "productoId": "a4fe95a1-5351-428d-ae6d-930e11e6aaab",
+            "nombre": "Bebida Lata 350cc",
+            "cantidad": 1,
+            "precioUnitario": 1490,
+            "subtotal": 0,
+            "estado": "ANULADO",
+            "motivo": "Me equivoqué de bebida"
+          },
+          {
+            "itemId": "5c7901e6-85d5-4cf2-815e-bdf5470c3351",
+            "productoId": "1801b02f-72f9-49ef-acf6-c79056a33362",
+            "nombre": "California Roll",
+            "cantidad": 2,
+            "precioUnitario": 5990,
+            "subtotal": 11980,
+            "estado": "VIGENTE"
+          }
+        ]
+      }
+    },
+    "cid": "b6b4427d-6c27-446c-83a2-093ecbf3cf50",
+    "ms": 21
+  },
+  {
+    "quien": "CLIENTE",
+    "inicio": "2026-12-08T23:09:37.980Z",
+    "method": "GET",
+    "ruta": "/api/v1/payments/89b1572d-74ba-4937-ab86-54dfa3addb1d/boleta",
+    "solicitud": {
+      "headers": {
+        "Origin": "http://localhost:8080",
+        "Cookie": "[enmascarado]"
+      }
+    },
+    "respuesta": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-correlation-id": "02b6eb1c-f6d4-472e-9887-ed4bed3529bf",
+        "x-destino": "payments"
+      },
+      "body": {
+        "folio": "B-000001",
+        "fechaEmision": "2026-12-08T23:09:35.000Z",
+        "cajeroVirtual": "Cajero Virtual 01",
+        "pedidoId": "587dbf26-4e42-4c85-b33d-8a889508f702",
+        "items": [
+          {
+            "nombre": "California Roll",
+            "cantidad": 2,
+            "subtotal": 11980,
+            "precioUnitario": 5990
+          }
+        ],
+        "total": 11980,
+        "metodoPago": "SERVIPAG"
+      }
+    },
+    "cid": "02b6eb1c-f6d4-472e-9887-ed4bed3529bf",
+    "ms": 19
+  }
+]

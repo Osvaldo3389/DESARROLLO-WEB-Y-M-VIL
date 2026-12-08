@@ -1,0 +1,17 @@
+===== fk-gateway (7 línea(s) con cid=f22c87f9) =====
+20:09:51 INFO  [api-gateway] ==> POST /api/v1/orders recibido desde http://localhost:8080  cid=f22c87f9
+20:09:51 INFO  [api-gateway] -> Auth Service: validar sesión y permiso (POST http://auth:8086/introspect)  ruta=R06 permiso=pedidos.crear cid=f22c87f9
+20:09:51 INFO  [api-gateway] <- Auth Service: sesión VÁLIDA usuario=cliente rol=CLIENTE, permiso pedidos.crear CONCEDIDO  ms=5 cid=f22c87f9
+20:09:51 INFO  [api-gateway] [OK] R06 autorizada: usuario=cliente rol=CLIENTE permiso=pedidos.crear  cid=f22c87f9
+20:09:51 INFO  [api-gateway] -> enrutando POST /api/v1/orders a orders (http://orders:8082/orders) con la credencial de servicio 'gw-orders-token' + JWT del usuario  ruta=R06 cid=f22c87f9
+20:09:51 INFO  [api-gateway] <- orders respondió 200  ms=7 cid=f22c87f9
+20:09:51 INFO  [api-gateway] <== POST /api/v1/orders -> 200  ruta=R06 rol=CLIENTE ms=15 cid=f22c87f9
+
+===== fk-orders (7 línea(s) con cid=f22c87f9) =====
+20:09:51 INFO  [orders] [OK] Credencial de servicio verificada: llamador=gateway, coincide con el secreto 'gw-orders-token' v1 (huella cfac98ef)  metodo=POST path=/orders cid=f22c87f9
+20:09:51 INFO  [orders] [OK] JWT del usuario re-verificado con la clave pública de Auth (RS256): usuario=cliente rol=CLIENTE  cid=f22c87f9
+20:09:51 INFO  [orders] [OK] Permiso pedidos.crear confirmado para rol=CLIENTE  cid=f22c87f9
+20:09:51 INFO  [orders] BD fk_orders: CONSULTA SELECT pedidos -> 1 fila(s) leída(s)  ms=1 cid=f22c87f9
+20:09:51 INFO  [orders] BD fk_orders: CONSULTA SELECT pedidos -> 1 fila(s) leída(s)  ms=0 cid=f22c87f9
+20:09:51 INFO  [orders] BD fk_orders: CONSULTA SELECT detalles -> 1 fila(s) leída(s)  ms=1 cid=f22c87f9
+20:09:51 INFO  [orders] POST /orders -> 200  llamador=gateway rol=CLIENTE ms=6 cid=f22c87f9

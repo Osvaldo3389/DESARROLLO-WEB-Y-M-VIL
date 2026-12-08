@@ -1,0 +1,44 @@
+===== fk-gateway (7 línea(s) con cid=cb896f24) =====
+19:46:36 INFO  [api-gateway] ==> GET /api/v1/orders/cd46ad58-367d-47f5-9eb4-1dfb4cc57aea recibido desde http://localhost:8080  cid=cb896f24
+19:46:36 INFO  [api-gateway] -> Auth Service: validar sesión y permiso (POST http://auth:8086/introspect)  ruta=R09 permiso=pedidos.ver cid=cb896f24
+19:46:36 INFO  [api-gateway] <- Auth Service: sesión VÁLIDA usuario=e3esc69904328 rol=CLIENTE, permiso pedidos.ver CONCEDIDO  ms=7 cid=cb896f24
+19:46:36 INFO  [api-gateway] [OK] R09 autorizada: usuario=e3esc69904328 rol=CLIENTE permiso=pedidos.ver  cid=cb896f24
+19:46:36 INFO  [api-gateway] -> enrutando GET /api/v1/orders/cd46ad58-367d-47f5-9eb4-1dfb4cc57aea a orders (http://orders:8082/orders/cd46ad58-367d-47f5-9eb4-1dfb4cc57aea) con la credencial de servicio 'gw-orders-token' + JWT del usuario  ruta=R09 cid=cb896f24
+19:46:36 INFO  [api-gateway] <- orders respondió 404  ms=8 cid=cb896f24
+19:46:36 INFO  [api-gateway] <== GET /api/v1/orders/cd46ad58-367d-47f5-9eb4-1dfb4cc57aea -> 404  ruta=R09 rol=CLIENTE ms=18 cid=cb896f24
+
+===== fk-orders (6 línea(s) con cid=cb896f24) =====
+19:46:36 INFO  [orders] [OK] Credencial de servicio verificada: llamador=gateway, coincide con el secreto 'gw-orders-token' v1 (huella cfac98ef)  metodo=GET path=/orders/cd46ad58-367d-47f5-9eb4-1dfb4cc57aea cid=cb896f24
+19:46:36 INFO  [orders] [OK] JWT del usuario re-verificado con la clave pública de Auth (RS256): usuario=e3esc69904328 rol=CLIENTE  cid=cb896f24
+19:46:36 INFO  [orders] [OK] Permiso pedidos.ver o pedidos.listar confirmado para rol=CLIENTE  cid=cb896f24
+19:46:36 INFO  [orders] BD fk_orders: CONSULTA SELECT pedidos -> 1 fila(s) leída(s)  ms=1 cid=cb896f24
+19:46:36 INFO  [orders] BD fk_orders: CONSULTA SELECT detalles -> 2 fila(s) leída(s)  ms=1 cid=cb896f24
+19:46:36 INFO  [orders] GET /orders/:id -> 404  llamador=gateway rol=CLIENTE ms=6 cid=cb896f24
+
+===== fk-gateway (7 línea(s) con cid=d87daee0) =====
+19:46:36 INFO  [api-gateway] ==> POST /api/v1/graphql recibido desde http://localhost:8080  cid=d87daee0
+19:46:36 INFO  [api-gateway] -> Auth Service: validar sesión y permiso (POST http://auth:8086/introspect)  ruta=R21 permiso=consultas.agregadas cid=d87daee0
+19:46:36 INFO  [api-gateway] <- Auth Service: sesión VÁLIDA usuario=e3esc69904328 rol=CLIENTE, permiso consultas.agregadas CONCEDIDO  ms=8 cid=d87daee0
+19:46:36 INFO  [api-gateway] [OK] R21 autorizada: usuario=e3esc69904328 rol=CLIENTE permiso=consultas.agregadas  cid=d87daee0
+19:46:36 INFO  [api-gateway] -> enrutando POST /api/v1/graphql a graphql (http://graphql:4000/graphql) con la credencial de servicio 'gw-graphql-token' + JWT del usuario  ruta=R21 cid=d87daee0
+19:46:36 INFO  [api-gateway] <- graphql respondió 200  ms=11 cid=d87daee0
+19:46:36 INFO  [api-gateway] <== POST /api/v1/graphql -> 200  ruta=R21 rol=CLIENTE ms=22 cid=d87daee0
+
+===== fk-graphql (2 línea(s) con cid=d87daee0) =====
+19:46:36 INFO  [graphql] [OK] Credencial de servicio verificada: llamador=gateway, coincide con el secreto 'gw-graphql-token' v1 (huella dc57f3fc)  metodo=POST path=/graphql cid=d87daee0
+19:46:36 INFO  [graphql] POST /graphql -> 200  llamador=gateway ms=8 cid=d87daee0
+
+===== fk-orders (6 línea(s) con cid=d87daee0) =====
+19:46:36 INFO  [orders] [OK] Credencial de servicio verificada: llamador=graphql, coincide con el secreto 'gql-orders-read' v1 (huella 23522399)  metodo=GET path=/orders/cd46ad58-367d-47f5-9eb4-1dfb4cc57aea cid=d87daee0
+19:46:36 INFO  [orders] [OK] JWT del usuario re-verificado con la clave pública de Auth (RS256): usuario=e3esc69904328 rol=CLIENTE  cid=d87daee0
+19:46:36 INFO  [orders] [OK] Permiso pedidos.ver o pedidos.listar confirmado para rol=CLIENTE  cid=d87daee0
+19:46:36 INFO  [orders] BD fk_orders: CONSULTA SELECT pedidos -> 1 fila(s) leída(s)  ms=1 cid=d87daee0
+19:46:36 INFO  [orders] BD fk_orders: CONSULTA SELECT detalles -> 2 fila(s) leída(s)  ms=0 cid=d87daee0
+19:46:36 INFO  [orders] GET /orders/:id -> 404  llamador=graphql rol=CLIENTE ms=5 cid=d87daee0
+
+===== fk-payments (5 línea(s) con cid=d87daee0) =====
+19:46:36 INFO  [payments] [OK] Credencial de servicio verificada: llamador=graphql, coincide con el secreto 'gql-payments-read' v1 (huella 5a08a283)  metodo=GET path=/internal/payments/by-order/cd46ad58-367d-47f5-9eb4-1dfb4cc57aea cid=d87daee0
+19:46:36 INFO  [payments] [OK] JWT del usuario re-verificado con la clave pública de Auth (RS256): usuario=e3esc69904328 rol=CLIENTE  cid=d87daee0
+19:46:36 INFO  [payments] [OK] Permiso pedidos.ver confirmado para rol=CLIENTE  cid=d87daee0
+19:46:36 INFO  [payments] BD fk_payments: CONSULTA SELECT pagos, boletas -> 1 fila(s) leída(s)  ms=1 cid=d87daee0
+19:46:36 INFO  [payments] GET /internal/payments/by-order/:pedidoId -> 200  llamador=graphql rol=CLIENTE ms=4 cid=d87daee0

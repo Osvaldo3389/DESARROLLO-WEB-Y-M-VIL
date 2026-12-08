@@ -1,0 +1,355 @@
+{
+  "ref": "payments-orders-token",
+  "llamador": "payments",
+  "verificador": "orders",
+  "proveedor": "vault",
+  "gracia": 25,
+  "inicio": "2026-12-08T22:46:58.084Z",
+  "ciclos": [
+    {
+      "n": 1,
+      "fase": "antes",
+      "inicio": "2026-12-08T22:46:59.420Z",
+      "ms": 213,
+      "ok": true,
+      "pedido": "aa9393ed",
+      "pedidoId": "aa9393ed-6ff0-403e-87ef-15251aa5084a",
+      "folio": "B-000007",
+      "motivo": null
+    },
+    {
+      "n": 2,
+      "fase": "antes",
+      "inicio": "2026-12-08T22:47:02.027Z",
+      "ms": 154,
+      "ok": true,
+      "pedido": "1d0962df",
+      "pedidoId": "1d0962df-a588-429b-82ee-a121611dfe73",
+      "folio": "B-000008",
+      "motivo": null
+    },
+    {
+      "n": 3,
+      "fase": "gracia",
+      "inicio": "2026-12-08T22:47:04.629Z",
+      "ms": 164,
+      "ok": true,
+      "pedido": "e9d89c03",
+      "pedidoId": "e9d89c03-307d-4c6d-b55c-adc19a73728b",
+      "folio": "B-000009",
+      "motivo": null
+    },
+    {
+      "n": 4,
+      "fase": "gracia",
+      "inicio": "2026-12-08T22:47:07.230Z",
+      "ms": 184,
+      "ok": true,
+      "pedido": "91d88625",
+      "pedidoId": "91d88625-7dd7-4fb5-bbcd-1842ef8fa462",
+      "folio": "B-000010",
+      "motivo": null
+    },
+    {
+      "n": 5,
+      "fase": "gracia",
+      "inicio": "2026-12-08T22:47:09.833Z",
+      "ms": 196,
+      "ok": true,
+      "pedido": "2dce1bca",
+      "pedidoId": "2dce1bca-77b6-4c88-b779-18fc4c54230b",
+      "folio": "B-000011",
+      "motivo": null
+    },
+    {
+      "n": 6,
+      "fase": "gracia",
+      "inicio": "2026-12-08T22:47:12.436Z",
+      "ms": 168,
+      "ok": true,
+      "pedido": "b5573acb",
+      "pedidoId": "b5573acb-ef4d-4709-8707-cf8aecf3682a",
+      "folio": "B-000012",
+      "motivo": null
+    },
+    {
+      "n": 7,
+      "fase": "gracia",
+      "inicio": "2026-12-08T22:47:15.047Z",
+      "ms": 150,
+      "ok": true,
+      "pedido": "8021ef7b",
+      "pedidoId": "8021ef7b-763c-4118-9878-8f62a44eb0d7",
+      "folio": "B-000013",
+      "motivo": null
+    },
+    {
+      "n": 8,
+      "fase": "gracia",
+      "inicio": "2026-12-08T22:47:17.655Z",
+      "ms": 157,
+      "ok": true,
+      "pedido": "70122e8c",
+      "pedidoId": "70122e8c-f8ef-4e01-afa6-e90b4899cf99",
+      "folio": "B-000014",
+      "motivo": null
+    },
+    {
+      "n": 9,
+      "fase": "gracia",
+      "inicio": "2026-12-08T22:47:20.261Z",
+      "ms": 165,
+      "ok": true,
+      "pedido": "5b26ad0a",
+      "pedidoId": "5b26ad0a-d230-47c8-bc2d-5713aa95a921",
+      "folio": "B-000015",
+      "motivo": null
+    },
+    {
+      "n": 10,
+      "fase": "gracia",
+      "inicio": "2026-12-08T22:47:22.863Z",
+      "ms": 157,
+      "ok": true,
+      "pedido": "c2929f93",
+      "pedidoId": "c2929f93-4f23-431b-aa81-31cbeef06e74",
+      "folio": "B-000016",
+      "motivo": null
+    },
+    {
+      "n": 11,
+      "fase": "gracia",
+      "inicio": "2026-12-08T22:47:25.468Z",
+      "ms": 161,
+      "ok": true,
+      "pedido": "8cfeebef",
+      "pedidoId": "8cfeebef-b5b9-4b6b-8545-438e80bbd13f",
+      "folio": "B-000017",
+      "motivo": null
+    },
+    {
+      "n": 12,
+      "fase": "gracia",
+      "inicio": "2026-12-08T22:47:28.072Z",
+      "ms": 147,
+      "ok": true,
+      "pedido": "227de8d0",
+      "pedidoId": "227de8d0-7456-4639-b3fa-c39d58a79d2d",
+      "folio": "B-000018",
+      "motivo": null
+    },
+    {
+      "n": 13,
+      "fase": "despues",
+      "inicio": "2026-12-08T22:47:30.684Z",
+      "ms": 162,
+      "ok": true,
+      "pedido": "633f1072",
+      "pedidoId": "633f1072-e139-4744-bbea-213e2cb4ccff",
+      "folio": "B-000019",
+      "motivo": null
+    },
+    {
+      "n": 14,
+      "fase": "despues",
+      "inicio": "2026-12-08T22:47:33.296Z",
+      "ms": 205,
+      "ok": true,
+      "pedido": "ae4fdc0b",
+      "pedidoId": "ae4fdc0b-068d-4d2b-ac52-94b826c5d97e",
+      "folio": "B-000020",
+      "motivo": null
+    }
+  ],
+  "sondas": {
+    "gracia": {
+      "anterior": {
+        "status": 200,
+        "codigo": null,
+        "mensaje": null,
+        "huella": "ab002613",
+        "cid": "rotacion-gracia-v1"
+      },
+      "nueva": {
+        "status": 200,
+        "codigo": null,
+        "mensaje": null,
+        "huella": "e858ed9f",
+        "cid": "rotacion-gracia-v2"
+      },
+      "hora": "2026-12-08T22:47:06.992Z"
+    },
+    "despues": {
+      "anterior": {
+        "status": 401,
+        "codigo": "UNAUTHORIZED",
+        "mensaje": "Credencial de servicio revocada",
+        "huella": "ab002613",
+        "cid": "rotacion-despues-v1"
+      },
+      "nueva": {
+        "status": 200,
+        "codigo": null,
+        "mensaje": null,
+        "huella": "e858ed9f",
+        "cid": "rotacion-despues-v2"
+      },
+      "hora": "2026-12-08T22:47:30.435Z"
+    }
+  },
+  "criterios": {
+    "versionNueva": true,
+    "graciaAmbas": true,
+    "anteriorRechazada": true,
+    "nuevaAceptada": true,
+    "continuidad": true,
+    "sinValoresEnLogs": true,
+    "logRechazoRevocada": true
+  },
+  "v1": {
+    "version": 1,
+    "huella": "ab002613"
+  },
+  "rotacion": {
+    "ref": "payments-orders-token",
+    "proveedor": "vault",
+    "llamador": "payments",
+    "verificador": "orders",
+    "inicio": "2026-12-08T22:47:02.313Z",
+    "versionAnterior": 1,
+    "huellaAnterior": "ab002613",
+    "version": 2,
+    "huellaNueva": "e858ed9f",
+    "graciaHasta": "2026-12-08T22:47:27.315Z",
+    "recargaVerificador": "SIGHUP enviado",
+    "recargaLlamador": "SIGHUP enviado",
+    "fin": "2026-12-08T22:47:04.014Z"
+  },
+  "v2": {
+    "version": 2,
+    "huella": "e858ed9f"
+  },
+  "logs": {
+    "orders": [
+      "19:47:02 INFO  [orders] Secret Manager: secreto 'payments-orders-token' ROTADO -> ahora versión v2 (huella e858ed9f); versión anterior (huella ab002613) aceptada hasta 2026-12-08T22:47:27.315Z  origen=vault:secret/fukusuke/payments-orders-token",
+      "19:47:02 INFO  [orders] Secret Manager: SIGHUP recibido (rotación): 7 secreto(s) releídos desde Vault",
+      "19:47:06 INFO  [orders] [OK] Credencial de servicio verificada con la versión ANTERIOR de 'payments-orders-token' (huella ab002613), aceptada por período de gracia hasta 2026-12-08T22:47:27.315Z: llamador=payments  metodo=GET path=/internal/orders/aa9393ed-6ff0-403e-87ef-15251aa5084a cid=rotacion",
+      "19:47:30 AVISO [orders] [RECHAZADO] GET /internal/orders/aa9393ed-6ff0-403e-87ef-15251aa5084a: credencial ANTERIOR de 'payments-orders-token' (huella ab002613): fue rotada y su período de gracia venció (2026-12-08T22:47:27.315Z) -> 401, no se atiende  cid=rotacion"
+    ],
+    "payments": [
+      "19:47:04 INFO  [payments] Secret Manager: secreto 'payments-orders-token' ROTADO -> ahora versión v2 (huella e858ed9f); versión anterior (huella ab002613) aceptada hasta 2026-12-08T22:47:27.315Z  origen=vault:secret/fukusuke/payments-orders-token",
+      "19:47:04 INFO  [payments] Secret Manager: SIGHUP recibido (rotación): 8 secreto(s) releídos desde Vault"
+    ]
+  },
+  "auditoriaVault": {
+    "disponible": true,
+    "eventos": 7,
+    "porQuien": {
+      "token-operador-fukusuke (read)": 3,
+      "token-operador-fukusuke (update)": 1,
+      "AppRole orders (read)": 2,
+      "AppRole payments (read)": 1
+    },
+    "muestra": [
+      {
+        "hora": "2026-12-08T22:46:59.091577207Z",
+        "operacion": "read",
+        "quien": "token-operador-fukusuke",
+        "politicas": [
+          "default",
+          "fk-operador"
+        ],
+        "error": null
+      },
+      {
+        "hora": "2026-12-08T22:47:02.307426354Z",
+        "operacion": "read",
+        "quien": "token-operador-fukusuke",
+        "politicas": [
+          "default",
+          "fk-operador"
+        ],
+        "error": null
+      },
+      {
+        "hora": "2026-12-08T22:47:02.324894743Z",
+        "operacion": "update",
+        "quien": "token-operador-fukusuke",
+        "politicas": [
+          "default",
+          "fk-operador"
+        ],
+        "error": null
+      },
+      {
+        "hora": "2026-12-08T22:47:02.429376086Z",
+        "operacion": "read",
+        "quien": "AppRole orders",
+        "politicas": [
+          "default",
+          "fk-orders"
+        ],
+        "error": null
+      },
+      {
+        "hora": "2026-12-08T22:47:04.009678778Z",
+        "operacion": "read",
+        "quien": "AppRole payments",
+        "politicas": [
+          "default",
+          "fk-payments"
+        ],
+        "error": null
+      },
+      {
+        "hora": "2026-12-08T22:47:04.028900589Z",
+        "operacion": "read",
+        "quien": "token-operador-fukusuke",
+        "politicas": [
+          "default",
+          "fk-operador"
+        ],
+        "error": null
+      },
+      {
+        "hora": "2026-12-08T22:47:33.403012276Z",
+        "operacion": "read",
+        "quien": "AppRole orders",
+        "politicas": [
+          "default",
+          "fk-orders"
+        ],
+        "error": null
+      }
+    ]
+  },
+  "valoresEnLogs": {
+    "v1": 0,
+    "v2": 0,
+    "bytesRevisados": 1507347
+  },
+  "fases": [
+    {
+      "f": "antes",
+      "ok": 2,
+      "fallas": 0
+    },
+    {
+      "f": "rotacion",
+      "ok": 0,
+      "fallas": 0
+    },
+    {
+      "f": "gracia",
+      "ok": 10,
+      "fallas": 0
+    },
+    {
+      "f": "despues",
+      "ok": 2,
+      "fallas": 0
+    }
+  ],
+  "ok": true,
+  "fin": "2026-12-08T22:47:37.548Z"
+}

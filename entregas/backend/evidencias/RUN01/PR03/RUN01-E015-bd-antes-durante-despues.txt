@@ -1,0 +1,20 @@
+mysql> SELECT nombre, precio, disponible FROM fk_inventory.productos WHERE producto_id = '43733b1a-3ec8-4684-bb53-13e34395eb8a';
++-----------------+--------+------------+
+| nombre          | precio | disponible |
++-----------------+--------+------------+
+| California Roll |   5990 |          1 |
++-----------------+--------+------------+
+
+mysql> SELECT nombre, precio, disponible FROM fk_inventory.productos WHERE producto_id = '43733b1a-3ec8-4684-bb53-13e34395eb8a';
++-----------------+--------+------------+
+| nombre          | precio | disponible |
++-----------------+--------+------------+
+| California Roll |   5990 |          0 |
++-----------------+--------+------------+
+
+mysql> SELECT nombre, precio, disponible FROM fk_inventory.productos WHERE producto_id = '43733b1a-3ec8-4684-bb53-13e34395eb8a';
++-----------------+--------+------------+
+| nombre          | precio | disponible |
++-----------------+--------+------------+
+| California Roll |   5990 |          1 |
++-----------------+--------+------------+

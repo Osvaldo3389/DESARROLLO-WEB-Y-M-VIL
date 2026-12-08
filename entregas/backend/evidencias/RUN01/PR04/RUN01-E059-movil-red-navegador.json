@@ -1,0 +1,936 @@
+[
+  {
+    "hora": "2026-12-08T22:45:25.228Z",
+    "metodo": "GET",
+    "ruta": "/api/v1/modulos",
+    "status": 200,
+    "cid": "feb83871-4bb8-4a04-b9e7-b66307cef392",
+    "destino": null,
+    "cuerpo": {
+      "modulos": [
+        "auth",
+        "inventory",
+        "orders",
+        "clients",
+        "payments",
+        "analytics",
+        "graphql",
+        "audit"
+      ]
+    }
+  },
+  {
+    "hora": "2026-12-08T22:45:25.234Z",
+    "metodo": "GET",
+    "ruta": "/api/v1/comunas",
+    "status": 200,
+    "cid": "09132e33-2e68-4fe7-9136-98f66ff17a7b",
+    "destino": "orders (caché)",
+    "cuerpo": {
+      "status": 200,
+      "message": "Comunas con despacho obtenidas",
+      "data": [
+        {
+          "id": "maipu",
+          "nombre": "Maipú",
+          "provincia": "Santiago",
+          "region": "Metropolitana"
+        }
+      ]
+    }
+  },
+  {
+    "hora": "2026-12-08T22:45:25.620Z",
+    "metodo": "POST",
+    "ruta": "/api/v1/auth/login",
+    "status": 200,
+    "cid": "c0a9158d-3253-46b4-962a-66d4428447ab",
+    "destino": "auth",
+    "cuerpo": null
+  },
+  {
+    "hora": "2026-12-08T22:45:25.678Z",
+    "metodo": "GET",
+    "ruta": "/api/v1/products?size=50",
+    "status": 200,
+    "cid": "5cd7d936-bc8e-45b7-9428-889245eac289",
+    "destino": "inventory",
+    "cuerpo": {
+      "items": [
+        {
+          "id": "43733b1a-3ec8-4684-bb53-13e34395eb8a",
+          "nombre": "California Roll",
+          "descripcion": "Roll clásico relleno de kanikama, palta y pepino, cubierto con sésamo tostado. Disponible con o sin salsa acevichada.",
+          "formato": "8 piezas",
+          "categoria": "rolls",
+          "precio": 5990,
+          "imagen": "img/california-roll.jpg"
+        },
+        {
+          "id": "168a5e96-d90e-4a14-bdc7-d54c1aed2a7d",
+          "nombre": "Ebi Tempura Roll",
+          "descripcion": "Roll frito relleno de camarón tempura y palta, cubierto con salsa acevichada y ciboulette.",
+          "formato": "8 piezas",
+          "categoria": "rolls",
+          "precio": 7490,
+          "imagen": "img/ebi-tempura.png"
+        },
+        {
+          "id": "6af589e9-4fa1-4364-b2b5-664a7bc9da29",
+          "nombre": "Roll Acevichado",
+          "descripcion": "Roll relleno de camarón y palta, bañado en salsa acevichada picante y cebollín.",
+          "formato": "8 piezas",
+          "categoria": "rolls",
+          "precio": 6990,
+          "imagen": "img/roll-acevichado.jpg"
+        },
+        {
+          "id": "19b314fc-14f8-46ab-b996-41e96aa35e25",
+          "nombre": "Temaki Salmón",
+          "descripcion": "Cono de alga nori relleno de arroz, salmón, palta y cebollín. Ideal para llevar.",
+          "formato": "1 unidad",
+          "categoria": "temaki",
+          "precio": 4990,
+          "imagen": "img/temaki-salmon.jpg"
+        },
+        {
+          "id": "5df6aca1-d832-48fd-b65c-8acb919f6020",
+          "nombre": "Sashimi Salmón",
+          "descripcion": "Finas láminas de salmón fresco, cortadas al momento. Se sirve con jengibre encurtido y salsa de soya.",
+          "formato": "10 láminas",
+          "categoria": "sashimi",
+          "precio": 8990,
+          "imagen": "img/sashimi-salmon.jpg"
+        },
+        {
+          "id": "f1f7ef38-e6ea-45d9-ac3f-28f6ad619bbb",
+          "nombre": "Combo Fukusuke 30 piezas",
+          "descripcion": "Selección de nuestros rolls más pedidos: California, Ebi Tempura y Acevichado. Ideal para compartir.",
+          "formato": "30 piezas",
+          "categoria": "combos",
+          "precio": 15990,
+          "imagen": "img/combo-fukusuke.jpg"
+        },
+        {
+          "id": "1ae8b594-1348-449f-ae9b-db81fa6eafff",
+          "nombre": "Gyozas de Cerdo",
+          "descripcion": "Empanaditas japonesas rellenas de cerdo y vegetales, selladas a la plancha y servidas con salsa ponzu.",
+          "formato": "6 unidades",
+          "categoria": "entradas",
+          "precio": 4490,
+          "imagen": "img/gyozas.jpg"
+        },
+        {
+          "id": "f5c68261-4d56-4105-aa78-cdaa7dc8255a",
+          "nombre": "Agua Mineral",
+          "descripcion": "Agua mineral con o sin gas, ideal para acompañar sushi.",
+          "formato": "500cc",
+          "categoria": "bebidas",
+          "precio": 1490,
+          "imagen": "img/agua-mineral.jpg"
+        },
+        {
+          "id": "3b473d71-19aa-4562-bc8a-3ca44572bb95",
+          "nombre": "Bebida Botella 1 L",
+          "descripcion": "Formato botella de 1 litro, ideal para compartir en pedidos familiares.",
+          "formato": "1 L",
+          "categoria": "bebidas",
+          "precio": 2490,
+          "imagen": "img/bebida-1l.png"
+        },
+        {
+          "id": "3ef50531-f4c2-4fba-909c-c2398058a9b5",
+          "nombre": "Bebida Lata 350cc",
+          "descripcion": "Bebida a elección (línea Cola, Naranja o Lima-Limón) para acompañar tu pedido.",
+          "formato": "350cc",
+          "categoria": "bebidas",
+          "precio": 1490,
+          "imagen": "img/bebida-lata.jpg"
+        },
+        {
+          "id": "5066e258-e991-42ba-b94b-88ac3bf305ed",
+          "nombre": "Jugo Natural",
+          "descripcion": "Jugo de naranja natural, exprimido al momento. Sin azúcar añadida.",
+          "formato": "300cc",
+          "categoria": "bebidas",
+          "precio": 1990,
+          "imagen": "img/jugo-natural.jpg"
+        }
+      ],
+      "page": 1,
+      "total": 11
+    }
+  },
+  {
+    "hora": "2026-12-08T22:45:29.081Z",
+    "metodo": "GET",
+    "ruta": "/api/v1/products?size=50",
+    "status": 200,
+    "cid": "61623a2e-393b-4fa0-82e3-300aa7812f0e",
+    "destino": "inventory",
+    "cuerpo": {
+      "items": [
+        {
+          "id": "43733b1a-3ec8-4684-bb53-13e34395eb8a",
+          "nombre": "California Roll",
+          "descripcion": "Roll clásico relleno de kanikama, palta y pepino, cubierto con sésamo tostado. Disponible con o sin salsa acevichada.",
+          "formato": "8 piezas",
+          "categoria": "rolls",
+          "precio": 5990,
+          "imagen": "img/california-roll.jpg"
+        },
+        {
+          "id": "168a5e96-d90e-4a14-bdc7-d54c1aed2a7d",
+          "nombre": "Ebi Tempura Roll",
+          "descripcion": "Roll frito relleno de camarón tempura y palta, cubierto con salsa acevichada y ciboulette.",
+          "formato": "8 piezas",
+          "categoria": "rolls",
+          "precio": 7490,
+          "imagen": "img/ebi-tempura.png"
+        },
+        {
+          "id": "6af589e9-4fa1-4364-b2b5-664a7bc9da29",
+          "nombre": "Roll Acevichado",
+          "descripcion": "Roll relleno de camarón y palta, bañado en salsa acevichada picante y cebollín.",
+          "formato": "8 piezas",
+          "categoria": "rolls",
+          "precio": 6990,
+          "imagen": "img/roll-acevichado.jpg"
+        },
+        {
+          "id": "19b314fc-14f8-46ab-b996-41e96aa35e25",
+          "nombre": "Temaki Salmón",
+          "descripcion": "Cono de alga nori relleno de arroz, salmón, palta y cebollín. Ideal para llevar.",
+          "formato": "1 unidad",
+          "categoria": "temaki",
+          "precio": 4990,
+          "imagen": "img/temaki-salmon.jpg"
+        },
+        {
+          "id": "5df6aca1-d832-48fd-b65c-8acb919f6020",
+          "nombre": "Sashimi Salmón",
+          "descripcion": "Finas láminas de salmón fresco, cortadas al momento. Se sirve con jengibre encurtido y salsa de soya.",
+          "formato": "10 láminas",
+          "categoria": "sashimi",
+          "precio": 8990,
+          "imagen": "img/sashimi-salmon.jpg"
+        },
+        {
+          "id": "f1f7ef38-e6ea-45d9-ac3f-28f6ad619bbb",
+          "nombre": "Combo Fukusuke 30 piezas",
+          "descripcion": "Selección de nuestros rolls más pedidos: California, Ebi Tempura y Acevichado. Ideal para compartir.",
+          "formato": "30 piezas",
+          "categoria": "combos",
+          "precio": 15990,
+          "imagen": "img/combo-fukusuke.jpg"
+        },
+        {
+          "id": "1ae8b594-1348-449f-ae9b-db81fa6eafff",
+          "nombre": "Gyozas de Cerdo",
+          "descripcion": "Empanaditas japonesas rellenas de cerdo y vegetales, selladas a la plancha y servidas con salsa ponzu.",
+          "formato": "6 unidades",
+          "categoria": "entradas",
+          "precio": 4490,
+          "imagen": "img/gyozas.jpg"
+        },
+        {
+          "id": "f5c68261-4d56-4105-aa78-cdaa7dc8255a",
+          "nombre": "Agua Mineral",
+          "descripcion": "Agua mineral con o sin gas, ideal para acompañar sushi.",
+          "formato": "500cc",
+          "categoria": "bebidas",
+          "precio": 1490,
+          "imagen": "img/agua-mineral.jpg"
+        },
+        {
+          "id": "3b473d71-19aa-4562-bc8a-3ca44572bb95",
+          "nombre": "Bebida Botella 1 L",
+          "descripcion": "Formato botella de 1 litro, ideal para compartir en pedidos familiares.",
+          "formato": "1 L",
+          "categoria": "bebidas",
+          "precio": 2490,
+          "imagen": "img/bebida-1l.png"
+        },
+        {
+          "id": "3ef50531-f4c2-4fba-909c-c2398058a9b5",
+          "nombre": "Bebida Lata 350cc",
+          "descripcion": "Bebida a elección (línea Cola, Naranja o Lima-Limón) para acompañar tu pedido.",
+          "formato": "350cc",
+          "categoria": "bebidas",
+          "precio": 1490,
+          "imagen": "img/bebida-lata.jpg"
+        },
+        {
+          "id": "5066e258-e991-42ba-b94b-88ac3bf305ed",
+          "nombre": "Jugo Natural",
+          "descripcion": "Jugo de naranja natural, exprimido al momento. Sin azúcar añadida.",
+          "formato": "300cc",
+          "categoria": "bebidas",
+          "precio": 1990,
+          "imagen": "img/jugo-natural.jpg"
+        }
+      ],
+      "page": 1,
+      "total": 11
+    }
+  },
+  {
+    "hora": "2026-12-08T22:45:29.097Z",
+    "metodo": "GET",
+    "ruta": "/api/v1/clients/me",
+    "status": 200,
+    "cid": "3d038aa6-85d4-4fc4-98ba-69571ef805dc",
+    "destino": "clients",
+    "cuerpo": {
+      "nombre": "Cliente de Prueba",
+      "email": "cliente@fukusuke.cl",
+      "run": "43.***.***-4",
+      "direcciones": [
+        {
+          "direccionId": "08e07574-2769-4116-bb82-9e4c786cebc0",
+          "calle": "Av. Pajaritos",
+          "numero": "1234",
+          "comuna": "Maipú"
+        }
+      ]
+    }
+  },
+  {
+    "hora": "2026-12-08T22:45:29.279Z",
+    "metodo": "GET",
+    "ruta": "/api/v1/clients/me",
+    "status": 200,
+    "cid": "3cd79222-d50a-4f83-9305-de874d9a3ebf",
+    "destino": "clients",
+    "cuerpo": {
+      "nombre": "Cliente de Prueba",
+      "email": "cliente@fukusuke.cl",
+      "run": "43.***.***-4",
+      "direcciones": [
+        {
+          "direccionId": "08e07574-2769-4116-bb82-9e4c786cebc0",
+          "calle": "Av. Pajaritos",
+          "numero": "1234",
+          "comuna": "Maipú"
+        }
+      ]
+    }
+  },
+  {
+    "hora": "2026-12-08T22:45:29.366Z",
+    "metodo": "POST",
+    "ruta": "/api/v1/orders",
+    "status": 201,
+    "cid": "dd8737cb-f62d-4280-94f7-fba29275c62b",
+    "destino": "orders",
+    "cuerpo": {
+      "pedidoId": "f95c6b1f-27ca-4994-a046-ae58af164051",
+      "estado": "PENDIENTE_PAGO",
+      "total": 13470,
+      "creadoEn": "2026-12-08T22:45:29.349Z",
+      "pagadoEn": null,
+      "comuna": "Maipú",
+      "items": [
+        {
+          "itemId": "5e8bb595-45a0-46ca-ab64-79e621f21f8c",
+          "productoId": "3ef50531-f4c2-4fba-909c-c2398058a9b5",
+          "nombre": "Bebida Lata 350cc",
+          "cantidad": 1,
+          "precioUnitario": 1490,
+          "subtotal": 1490,
+          "estado": "VIGENTE"
+        },
+        {
+          "itemId": "058d9a1d-0fa6-4a3a-8ed4-7029c7c4f4c5",
+          "productoId": "43733b1a-3ec8-4684-bb53-13e34395eb8a",
+          "nombre": "California Roll",
+          "cantidad": 2,
+          "precioUnitario": 5990,
+          "subtotal": 11980,
+          "estado": "VIGENTE"
+        }
+      ]
+    }
+  },
+  {
+    "hora": "2026-12-08T22:45:29.667Z",
+    "metodo": "PATCH",
+    "ruta": "/api/v1/orders/f95c6b1f-27ca-4994-a046-ae58af164051/items/5e8bb595-45a0-46ca-ab64-79e621f21f8c/anulacion",
+    "status": 200,
+    "cid": "18e22829-07fb-471d-8373-5646dc8a67c0",
+    "destino": "orders",
+    "cuerpo": {
+      "pedidoId": "f95c6b1f-27ca-4994-a046-ae58af164051",
+      "estado": "PENDIENTE_PAGO",
+      "total": 11980,
+      "creadoEn": "2026-12-08T22:45:29.349Z",
+      "pagadoEn": null,
+      "comuna": "Maipú",
+      "items": [
+        {
+          "itemId": "5e8bb595-45a0-46ca-ab64-79e621f21f8c",
+          "productoId": "3ef50531-f4c2-4fba-909c-c2398058a9b5",
+          "nombre": "Bebida Lata 350cc",
+          "cantidad": 1,
+          "precioUnitario": 1490,
+          "subtotal": 0,
+          "estado": "ANULADO",
+          "motivo": "Me equivoqué de bebida"
+        },
+        {
+          "itemId": "058d9a1d-0fa6-4a3a-8ed4-7029c7c4f4c5",
+          "productoId": "43733b1a-3ec8-4684-bb53-13e34395eb8a",
+          "nombre": "California Roll",
+          "cantidad": 2,
+          "precioUnitario": 5990,
+          "subtotal": 11980,
+          "estado": "VIGENTE"
+        }
+      ]
+    }
+  },
+  {
+    "hora": "2026-12-08T22:45:29.877Z",
+    "metodo": "GET",
+    "ruta": "/api/v1/products?size=50",
+    "status": 200,
+    "cid": "8f412dca-833e-4913-8025-be4a848a6c9b",
+    "destino": "inventory",
+    "cuerpo": {
+      "items": [
+        {
+          "id": "43733b1a-3ec8-4684-bb53-13e34395eb8a",
+          "nombre": "California Roll",
+          "descripcion": "Roll clásico relleno de kanikama, palta y pepino, cubierto con sésamo tostado. Disponible con o sin salsa acevichada.",
+          "formato": "8 piezas",
+          "categoria": "rolls",
+          "precio": 5990,
+          "imagen": "img/california-roll.jpg"
+        },
+        {
+          "id": "168a5e96-d90e-4a14-bdc7-d54c1aed2a7d",
+          "nombre": "Ebi Tempura Roll",
+          "descripcion": "Roll frito relleno de camarón tempura y palta, cubierto con salsa acevichada y ciboulette.",
+          "formato": "8 piezas",
+          "categoria": "rolls",
+          "precio": 7490,
+          "imagen": "img/ebi-tempura.png"
+        },
+        {
+          "id": "6af589e9-4fa1-4364-b2b5-664a7bc9da29",
+          "nombre": "Roll Acevichado",
+          "descripcion": "Roll relleno de camarón y palta, bañado en salsa acevichada picante y cebollín.",
+          "formato": "8 piezas",
+          "categoria": "rolls",
+          "precio": 6990,
+          "imagen": "img/roll-acevichado.jpg"
+        },
+        {
+          "id": "19b314fc-14f8-46ab-b996-41e96aa35e25",
+          "nombre": "Temaki Salmón",
+          "descripcion": "Cono de alga nori relleno de arroz, salmón, palta y cebollín. Ideal para llevar.",
+          "formato": "1 unidad",
+          "categoria": "temaki",
+          "precio": 4990,
+          "imagen": "img/temaki-salmon.jpg"
+        },
+        {
+          "id": "5df6aca1-d832-48fd-b65c-8acb919f6020",
+          "nombre": "Sashimi Salmón",
+          "descripcion": "Finas láminas de salmón fresco, cortadas al momento. Se sirve con jengibre encurtido y salsa de soya.",
+          "formato": "10 láminas",
+          "categoria": "sashimi",
+          "precio": 8990,
+          "imagen": "img/sashimi-salmon.jpg"
+        },
+        {
+          "id": "f1f7ef38-e6ea-45d9-ac3f-28f6ad619bbb",
+          "nombre": "Combo Fukusuke 30 piezas",
+          "descripcion": "Selección de nuestros rolls más pedidos: California, Ebi Tempura y Acevichado. Ideal para compartir.",
+          "formato": "30 piezas",
+          "categoria": "combos",
+          "precio": 15990,
+          "imagen": "img/combo-fukusuke.jpg"
+        },
+        {
+          "id": "1ae8b594-1348-449f-ae9b-db81fa6eafff",
+          "nombre": "Gyozas de Cerdo",
+          "descripcion": "Empanaditas japonesas rellenas de cerdo y vegetales, selladas a la plancha y servidas con salsa ponzu.",
+          "formato": "6 unidades",
+          "categoria": "entradas",
+          "precio": 4490,
+          "imagen": "img/gyozas.jpg"
+        },
+        {
+          "id": "f5c68261-4d56-4105-aa78-cdaa7dc8255a",
+          "nombre": "Agua Mineral",
+          "descripcion": "Agua mineral con o sin gas, ideal para acompañar sushi.",
+          "formato": "500cc",
+          "categoria": "bebidas",
+          "precio": 1490,
+          "imagen": "img/agua-mineral.jpg"
+        },
+        {
+          "id": "3b473d71-19aa-4562-bc8a-3ca44572bb95",
+          "nombre": "Bebida Botella 1 L",
+          "descripcion": "Formato botella de 1 litro, ideal para compartir en pedidos familiares.",
+          "formato": "1 L",
+          "categoria": "bebidas",
+          "precio": 2490,
+          "imagen": "img/bebida-1l.png"
+        },
+        {
+          "id": "3ef50531-f4c2-4fba-909c-c2398058a9b5",
+          "nombre": "Bebida Lata 350cc",
+          "descripcion": "Bebida a elección (línea Cola, Naranja o Lima-Limón) para acompañar tu pedido.",
+          "formato": "350cc",
+          "categoria": "bebidas",
+          "precio": 1490,
+          "imagen": "img/bebida-lata.jpg"
+        },
+        {
+          "id": "5066e258-e991-42ba-b94b-88ac3bf305ed",
+          "nombre": "Jugo Natural",
+          "descripcion": "Jugo de naranja natural, exprimido al momento. Sin azúcar añadida.",
+          "formato": "300cc",
+          "categoria": "bebidas",
+          "precio": 1990,
+          "imagen": "img/jugo-natural.jpg"
+        }
+      ],
+      "page": 1,
+      "total": 11
+    }
+  },
+  {
+    "hora": "2026-12-08T22:45:29.877Z",
+    "metodo": "GET",
+    "ruta": "/api/v1/orders/f95c6b1f-27ca-4994-a046-ae58af164051",
+    "status": 200,
+    "cid": "ec4f585f-82d0-4868-9ca1-00191f0f9040",
+    "destino": "orders",
+    "cuerpo": {
+      "pedidoId": "f95c6b1f-27ca-4994-a046-ae58af164051",
+      "estado": "PENDIENTE_PAGO",
+      "total": 11980,
+      "creadoEn": "2026-12-08T22:45:29.349Z",
+      "pagadoEn": null,
+      "comuna": "Maipú",
+      "items": [
+        {
+          "itemId": "5e8bb595-45a0-46ca-ab64-79e621f21f8c",
+          "productoId": "3ef50531-f4c2-4fba-909c-c2398058a9b5",
+          "nombre": "Bebida Lata 350cc",
+          "cantidad": 1,
+          "precioUnitario": 1490,
+          "subtotal": 0,
+          "estado": "ANULADO",
+          "motivo": "Me equivoqué de bebida"
+        },
+        {
+          "itemId": "058d9a1d-0fa6-4a3a-8ed4-7029c7c4f4c5",
+          "productoId": "43733b1a-3ec8-4684-bb53-13e34395eb8a",
+          "nombre": "California Roll",
+          "cantidad": 2,
+          "precioUnitario": 5990,
+          "subtotal": 11980,
+          "estado": "VIGENTE"
+        }
+      ]
+    }
+  },
+  {
+    "hora": "2026-12-08T22:45:30.098Z",
+    "metodo": "POST",
+    "ruta": "/api/v1/payments",
+    "status": 201,
+    "cid": "6d915034-1fd9-4322-b4a5-cc41310e1f1a",
+    "destino": "payments",
+    "cuerpo": null
+  },
+  {
+    "hora": "2026-12-08T22:45:30.322Z",
+    "metodo": "GET",
+    "ruta": "/api/v1/products?size=50",
+    "status": 200,
+    "cid": "82485eb7-b73b-4c03-b13c-5363e031cb03",
+    "destino": "inventory",
+    "cuerpo": {
+      "items": [
+        {
+          "id": "43733b1a-3ec8-4684-bb53-13e34395eb8a",
+          "nombre": "California Roll",
+          "descripcion": "Roll clásico relleno de kanikama, palta y pepino, cubierto con sésamo tostado. Disponible con o sin salsa acevichada.",
+          "formato": "8 piezas",
+          "categoria": "rolls",
+          "precio": 5990,
+          "imagen": "img/california-roll.jpg"
+        },
+        {
+          "id": "168a5e96-d90e-4a14-bdc7-d54c1aed2a7d",
+          "nombre": "Ebi Tempura Roll",
+          "descripcion": "Roll frito relleno de camarón tempura y palta, cubierto con salsa acevichada y ciboulette.",
+          "formato": "8 piezas",
+          "categoria": "rolls",
+          "precio": 7490,
+          "imagen": "img/ebi-tempura.png"
+        },
+        {
+          "id": "6af589e9-4fa1-4364-b2b5-664a7bc9da29",
+          "nombre": "Roll Acevichado",
+          "descripcion": "Roll relleno de camarón y palta, bañado en salsa acevichada picante y cebollín.",
+          "formato": "8 piezas",
+          "categoria": "rolls",
+          "precio": 6990,
+          "imagen": "img/roll-acevichado.jpg"
+        },
+        {
+          "id": "19b314fc-14f8-46ab-b996-41e96aa35e25",
+          "nombre": "Temaki Salmón",
+          "descripcion": "Cono de alga nori relleno de arroz, salmón, palta y cebollín. Ideal para llevar.",
+          "formato": "1 unidad",
+          "categoria": "temaki",
+          "precio": 4990,
+          "imagen": "img/temaki-salmon.jpg"
+        },
+        {
+          "id": "5df6aca1-d832-48fd-b65c-8acb919f6020",
+          "nombre": "Sashimi Salmón",
+          "descripcion": "Finas láminas de salmón fresco, cortadas al momento. Se sirve con jengibre encurtido y salsa de soya.",
+          "formato": "10 láminas",
+          "categoria": "sashimi",
+          "precio": 8990,
+          "imagen": "img/sashimi-salmon.jpg"
+        },
+        {
+          "id": "f1f7ef38-e6ea-45d9-ac3f-28f6ad619bbb",
+          "nombre": "Combo Fukusuke 30 piezas",
+          "descripcion": "Selección de nuestros rolls más pedidos: California, Ebi Tempura y Acevichado. Ideal para compartir.",
+          "formato": "30 piezas",
+          "categoria": "combos",
+          "precio": 15990,
+          "imagen": "img/combo-fukusuke.jpg"
+        },
+        {
+          "id": "1ae8b594-1348-449f-ae9b-db81fa6eafff",
+          "nombre": "Gyozas de Cerdo",
+          "descripcion": "Empanaditas japonesas rellenas de cerdo y vegetales, selladas a la plancha y servidas con salsa ponzu.",
+          "formato": "6 unidades",
+          "categoria": "entradas",
+          "precio": 4490,
+          "imagen": "img/gyozas.jpg"
+        },
+        {
+          "id": "f5c68261-4d56-4105-aa78-cdaa7dc8255a",
+          "nombre": "Agua Mineral",
+          "descripcion": "Agua mineral con o sin gas, ideal para acompañar sushi.",
+          "formato": "500cc",
+          "categoria": "bebidas",
+          "precio": 1490,
+          "imagen": "img/agua-mineral.jpg"
+        },
+        {
+          "id": "3b473d71-19aa-4562-bc8a-3ca44572bb95",
+          "nombre": "Bebida Botella 1 L",
+          "descripcion": "Formato botella de 1 litro, ideal para compartir en pedidos familiares.",
+          "formato": "1 L",
+          "categoria": "bebidas",
+          "precio": 2490,
+          "imagen": "img/bebida-1l.png"
+        },
+        {
+          "id": "3ef50531-f4c2-4fba-909c-c2398058a9b5",
+          "nombre": "Bebida Lata 350cc",
+          "descripcion": "Bebida a elección (línea Cola, Naranja o Lima-Limón) para acompañar tu pedido.",
+          "formato": "350cc",
+          "categoria": "bebidas",
+          "precio": 1490,
+          "imagen": "img/bebida-lata.jpg"
+        },
+        {
+          "id": "5066e258-e991-42ba-b94b-88ac3bf305ed",
+          "nombre": "Jugo Natural",
+          "descripcion": "Jugo de naranja natural, exprimido al momento. Sin azúcar añadida.",
+          "formato": "300cc",
+          "categoria": "bebidas",
+          "precio": 1990,
+          "imagen": "img/jugo-natural.jpg"
+        }
+      ],
+      "page": 1,
+      "total": 11
+    }
+  },
+  {
+    "hora": "2026-12-08T22:45:30.385Z",
+    "metodo": "POST",
+    "ruta": "/api/v1/graphql",
+    "status": 200,
+    "cid": "e6d45649-8b94-40f6-ae33-b3c2df823e5d",
+    "destino": "graphql",
+    "cuerpo": {
+      "data": {
+        "resumenPedido": {
+          "pedidoId": "f95c6b1f-27ca-4994-a046-ae58af164051",
+          "estado": "PAGADO",
+          "total": 11980,
+          "creadoEn": "2026-12-08T22:45:29.349Z",
+          "items": [
+            {
+              "cantidad": 1,
+              "precioUnitario": 1490,
+              "subtotal": 0,
+              "estado": "ANULADO",
+              "producto": {
+                "id": "3ef50531-f4c2-4fba-909c-c2398058a9b5",
+                "nombre": "Bebida Lata 350cc",
+                "imagen": "img/bebida-lata.jpg"
+              }
+            },
+            {
+              "cantidad": 2,
+              "precioUnitario": 5990,
+              "subtotal": 11980,
+              "estado": "VIGENTE",
+              "producto": {
+                "id": "43733b1a-3ec8-4684-bb53-13e34395eb8a",
+                "nombre": "California Roll",
+                "imagen": "img/california-roll.jpg"
+              }
+            }
+          ],
+          "pago": {
+            "pagoId": "51f74382-0002-4100-8ac5-03f5f74288e3",
+            "estado": "APROBADO",
+            "metodo": "SERVIPAG",
+            "folioBoleta": "B-000002"
+          }
+        }
+      },
+      "extensions": {
+        "llamadasInventario": 1
+      }
+    }
+  },
+  {
+    "hora": "2026-12-08T22:45:30.398Z",
+    "metodo": "GET",
+    "ruta": "/api/v1/payments/51f74382-0002-4100-8ac5-03f5f74288e3/boleta",
+    "status": 200,
+    "cid": "032cdf3d-fa7f-40f4-bd73-a42f0cda38c5",
+    "destino": "payments",
+    "cuerpo": {
+      "folio": "B-000002",
+      "fechaEmision": "2026-12-08T22:45:30.000Z",
+      "cajeroVirtual": "Cajero Virtual 01",
+      "pedidoId": "f95c6b1f-27ca-4994-a046-ae58af164051",
+      "items": [
+        {
+          "nombre": "California Roll",
+          "cantidad": 2,
+          "subtotal": 11980,
+          "precioUnitario": 5990
+        }
+      ],
+      "total": 11980,
+      "metodoPago": "SERVIPAG"
+    }
+  },
+  {
+    "hora": "2026-12-08T22:45:30.601Z",
+    "metodo": "GET",
+    "ruta": "/api/v1/payments/51f74382-0002-4100-8ac5-03f5f74288e3/boleta/pdf",
+    "status": 200,
+    "cid": "466b645f-8494-4bf0-b1fd-4f483fdf06fc",
+    "destino": "payments",
+    "cuerpo": null
+  },
+  {
+    "hora": "2026-12-08T22:45:30.728Z",
+    "metodo": "GET",
+    "ruta": "/api/v1/products?size=50",
+    "status": 200,
+    "cid": "1a068095-cda5-4704-be3b-47efa4f17506",
+    "destino": "inventory",
+    "cuerpo": {
+      "items": [
+        {
+          "id": "43733b1a-3ec8-4684-bb53-13e34395eb8a",
+          "nombre": "California Roll",
+          "descripcion": "Roll clásico relleno de kanikama, palta y pepino, cubierto con sésamo tostado. Disponible con o sin salsa acevichada.",
+          "formato": "8 piezas",
+          "categoria": "rolls",
+          "precio": 5990,
+          "imagen": "img/california-roll.jpg"
+        },
+        {
+          "id": "168a5e96-d90e-4a14-bdc7-d54c1aed2a7d",
+          "nombre": "Ebi Tempura Roll",
+          "descripcion": "Roll frito relleno de camarón tempura y palta, cubierto con salsa acevichada y ciboulette.",
+          "formato": "8 piezas",
+          "categoria": "rolls",
+          "precio": 7490,
+          "imagen": "img/ebi-tempura.png"
+        },
+        {
+          "id": "6af589e9-4fa1-4364-b2b5-664a7bc9da29",
+          "nombre": "Roll Acevichado",
+          "descripcion": "Roll relleno de camarón y palta, bañado en salsa acevichada picante y cebollín.",
+          "formato": "8 piezas",
+          "categoria": "rolls",
+          "precio": 6990,
+          "imagen": "img/roll-acevichado.jpg"
+        },
+        {
+          "id": "19b314fc-14f8-46ab-b996-41e96aa35e25",
+          "nombre": "Temaki Salmón",
+          "descripcion": "Cono de alga nori relleno de arroz, salmón, palta y cebollín. Ideal para llevar.",
+          "formato": "1 unidad",
+          "categoria": "temaki",
+          "precio": 4990,
+          "imagen": "img/temaki-salmon.jpg"
+        },
+        {
+          "id": "5df6aca1-d832-48fd-b65c-8acb919f6020",
+          "nombre": "Sashimi Salmón",
+          "descripcion": "Finas láminas de salmón fresco, cortadas al momento. Se sirve con jengibre encurtido y salsa de soya.",
+          "formato": "10 láminas",
+          "categoria": "sashimi",
+          "precio": 8990,
+          "imagen": "img/sashimi-salmon.jpg"
+        },
+        {
+          "id": "f1f7ef38-e6ea-45d9-ac3f-28f6ad619bbb",
+          "nombre": "Combo Fukusuke 30 piezas",
+          "descripcion": "Selección de nuestros rolls más pedidos: California, Ebi Tempura y Acevichado. Ideal para compartir.",
+          "formato": "30 piezas",
+          "categoria": "combos",
+          "precio": 15990,
+          "imagen": "img/combo-fukusuke.jpg"
+        },
+        {
+          "id": "1ae8b594-1348-449f-ae9b-db81fa6eafff",
+          "nombre": "Gyozas de Cerdo",
+          "descripcion": "Empanaditas japonesas rellenas de cerdo y vegetales, selladas a la plancha y servidas con salsa ponzu.",
+          "formato": "6 unidades",
+          "categoria": "entradas",
+          "precio": 4490,
+          "imagen": "img/gyozas.jpg"
+        },
+        {
+          "id": "f5c68261-4d56-4105-aa78-cdaa7dc8255a",
+          "nombre": "Agua Mineral",
+          "descripcion": "Agua mineral con o sin gas, ideal para acompañar sushi.",
+          "formato": "500cc",
+          "categoria": "bebidas",
+          "precio": 1490,
+          "imagen": "img/agua-mineral.jpg"
+        },
+        {
+          "id": "3b473d71-19aa-4562-bc8a-3ca44572bb95",
+          "nombre": "Bebida Botella 1 L",
+          "descripcion": "Formato botella de 1 litro, ideal para compartir en pedidos familiares.",
+          "formato": "1 L",
+          "categoria": "bebidas",
+          "precio": 2490,
+          "imagen": "img/bebida-1l.png"
+        },
+        {
+          "id": "3ef50531-f4c2-4fba-909c-c2398058a9b5",
+          "nombre": "Bebida Lata 350cc",
+          "descripcion": "Bebida a elección (línea Cola, Naranja o Lima-Limón) para acompañar tu pedido.",
+          "formato": "350cc",
+          "categoria": "bebidas",
+          "precio": 1490,
+          "imagen": "img/bebida-lata.jpg"
+        },
+        {
+          "id": "5066e258-e991-42ba-b94b-88ac3bf305ed",
+          "nombre": "Jugo Natural",
+          "descripcion": "Jugo de naranja natural, exprimido al momento. Sin azúcar añadida.",
+          "formato": "300cc",
+          "categoria": "bebidas",
+          "precio": 1990,
+          "imagen": "img/jugo-natural.jpg"
+        }
+      ],
+      "page": 1,
+      "total": 11
+    }
+  },
+  {
+    "hora": "2026-12-08T22:45:30.765Z",
+    "metodo": "POST",
+    "ruta": "/api/v1/graphql",
+    "status": 200,
+    "cid": "a9bc0004-ce4a-4c61-8f39-7b11dd2779cd",
+    "destino": "graphql",
+    "cuerpo": {
+      "data": {
+        "resumenPedido": {
+          "pedidoId": "f95c6b1f-27ca-4994-a046-ae58af164051",
+          "estado": "PAGADO",
+          "total": 11980,
+          "creadoEn": "2026-12-08T22:45:29.349Z",
+          "items": [
+            {
+              "cantidad": 1,
+              "precioUnitario": 1490,
+              "subtotal": 0,
+              "estado": "ANULADO",
+              "producto": {
+                "id": "3ef50531-f4c2-4fba-909c-c2398058a9b5",
+                "nombre": "Bebida Lata 350cc",
+                "imagen": "img/bebida-lata.jpg"
+              }
+            },
+            {
+              "cantidad": 2,
+              "precioUnitario": 5990,
+              "subtotal": 11980,
+              "estado": "VIGENTE",
+              "producto": {
+                "id": "43733b1a-3ec8-4684-bb53-13e34395eb8a",
+                "nombre": "California Roll",
+                "imagen": "img/california-roll.jpg"
+              }
+            }
+          ],
+          "pago": {
+            "pagoId": "51f74382-0002-4100-8ac5-03f5f74288e3",
+            "estado": "APROBADO",
+            "metodo": "SERVIPAG",
+            "folioBoleta": "B-000002"
+          }
+        }
+      },
+      "extensions": {
+        "llamadasInventario": 1
+      }
+    }
+  },
+  {
+    "hora": "2026-12-08T22:45:30.785Z",
+    "metodo": "GET",
+    "ruta": "/api/v1/payments/51f74382-0002-4100-8ac5-03f5f74288e3/boleta",
+    "status": 200,
+    "cid": "e79a0507-85a6-45d1-8b45-773e86bc3fae",
+    "destino": "payments",
+    "cuerpo": {
+      "folio": "B-000002",
+      "fechaEmision": "2026-12-08T22:45:30.000Z",
+      "cajeroVirtual": "Cajero Virtual 01",
+      "pedidoId": "f95c6b1f-27ca-4994-a046-ae58af164051",
+      "items": [
+        {
+          "nombre": "California Roll",
+          "cantidad": 2,
+          "subtotal": 11980,
+          "precioUnitario": 5990
+        }
+      ],
+      "total": 11980,
+      "metodoPago": "SERVIPAG"
+    }
+  }
+]

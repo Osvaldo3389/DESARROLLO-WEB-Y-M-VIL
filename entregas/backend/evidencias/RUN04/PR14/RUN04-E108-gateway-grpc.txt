@@ -1,0 +1,13 @@
+20:10:39 INFO  [api-gateway] ==> GET /api/v1/orders/kitchen-stream recibido desde http://localhost:8080  cid=d765e476
+20:10:39 INFO  [api-gateway] -> Auth Service: validar sesión y permiso (POST http://auth:8086/introspect)  ruta=R42 permiso=despacho.gestionar cid=d765e476
+20:10:40 INFO  [api-gateway] [OK] R42 autorizada: usuario=despacho rol=DESPACHO permiso=despacho.gestionar  cid=d765e476
+20:10:40 INFO  [api-gateway] -> gRPC KitchenOrders/StreamKitchenOrders a orders (orders:50051) con la credencial de servicio 'gw-orders-token' + JWT del usuario; cada evento se reenvía al navegador (SSE)  ruta=R42 cid=d765e476
+20:10:40 INFO  [api-gateway] gRPC StreamKitchenOrders cerrado: 4 evento(s) reenviados al navegador  cid=d765e476
+20:10:40 INFO  [api-gateway] ==> GET /api/v1/orders/kitchen-stream recibido desde http://localhost:8080  cid=4553178a
+20:10:40 INFO  [api-gateway] -> Auth Service: validar sesión y permiso (POST http://auth:8086/introspect)  ruta=R42 permiso=despacho.gestionar cid=4553178a
+20:10:40 INFO  [api-gateway] [OK] R42 autorizada: usuario=despacho rol=DESPACHO permiso=despacho.gestionar  cid=4553178a
+20:10:40 INFO  [api-gateway] -> gRPC KitchenOrders/StreamKitchenOrders a orders (orders:50051) con la credencial de servicio 'gw-orders-token' + JWT del usuario; cada evento se reenvía al navegador (SSE)  ruta=R42 cid=4553178a
+20:10:40 INFO  [api-gateway] <- gRPC NUEVO pedido 25c390a9 (PAGADO) -> reenviado al navegador  cid=4553178a
+20:10:40 INFO  [api-gateway] <- gRPC CAMBIO_ESTADO pedido 25c390a9 (EN_PREPARACION) -> reenviado al navegador  cid=4553178a
+20:10:41 INFO  [api-gateway] <- gRPC CAMBIO_ESTADO pedido 25c390a9 (EN_CAMINO) -> reenviado al navegador  cid=4553178a
+20:10:41 INFO  [api-gateway] <- gRPC SALE_DE_COLA pedido 25c390a9 (ENTREGADO) -> reenviado al navegador  cid=4553178a

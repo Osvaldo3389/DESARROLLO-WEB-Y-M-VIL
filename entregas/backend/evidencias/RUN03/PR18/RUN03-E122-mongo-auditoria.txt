@@ -1,0 +1,38 @@
+mongosh> db = db.getSiblingDB("fk_auditoria"); db.eventos.find({ correlationId: { $in: ["e953b3fc-0338-4386-b748-c8a9279c04f5", "2181fda8-fa6d-48ff-882d-721988c0ce85"] } }).forEach(d => printjson(d));
+test> {
+  _id: ObjectId('6b188c820e4fa2067dfa099e'),
+  ts: ISODate('2026-12-08T23:02:26.050Z'),
+  correlationId: '2181fda8-fa6d-48ff-882d-721988c0ce85',
+  ruta: 'R24',
+  metodo: 'GET',
+  path: '/api/v1/clients',
+  recursoId: null,
+  status: 403,
+  resultado: 'RECHAZADO',
+  motivo: 'FORBIDDEN',
+  duracionMs: 15,
+  actor: {
+    id: '0c70b571-3470-411a-8ffa-8e511d5861be',
+    rol: 'CLIENTE'
+  },
+  ipHash: '3e0c3076140bfd49'
+}
+{
+  _id: ObjectId('6b188c5e0e4fa2067dfa0979'),
+  ts: ISODate('2026-12-08T23:01:49.992Z'),
+  correlationId: 'e953b3fc-0338-4386-b748-c8a9279c04f5',
+  ruta: 'R06',
+  metodo: 'POST',
+  path: '/api/v1/orders',
+  recursoId: null,
+  status: 201,
+  resultado: 'OK',
+  motivo: null,
+  duracionMs: 51,
+  actor: {
+    id: '0c70b571-3470-411a-8ffa-8e511d5861be',
+    rol: 'CLIENTE'
+  },
+  ipHash: '3e0c3076140bfd49'
+}
+

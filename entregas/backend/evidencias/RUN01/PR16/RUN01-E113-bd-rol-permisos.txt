@@ -1,0 +1,11 @@
+mysql> SELECT rol, permiso FROM fk_auth.rol_permisos WHERE rol='DUENO' ORDER BY permiso;
++-------+----------------------+
+| rol   | permiso              |
++-------+----------------------+
+| DUENO | bitacora.ver         |
+| DUENO | pedidos.listar       |
+| DUENO | reportes.descargar   |
+| DUENO | reportes.ver         |
+| DUENO | roles.administrar    |
+| DUENO | usuarios.administrar |
++-------+----------------------+

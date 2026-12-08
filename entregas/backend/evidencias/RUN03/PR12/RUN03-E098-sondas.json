@@ -1,0 +1,34 @@
+{
+  "desde": "fk-inventory (red backend)",
+  "url": "http://orders:8082/orders/88287a06…",
+  "sinCredencial": {
+    "status": 401,
+    "codigo": "UNAUTHORIZED",
+    "mensaje": "Falta credencial de servicio",
+    "huella": null,
+    "cid": "intruso-sin-credencial"
+  },
+  "credencialFalsa": {
+    "status": 401,
+    "codigo": "UNAUTHORIZED",
+    "mensaje": "Credencial de servicio inválida",
+    "huella": "ddb2a862",
+    "cid": "intruso-credencial-falsa"
+  },
+  "jwtForjado": {
+    "status": 401,
+    "codigo": "UNAUTHORIZED",
+    "mensaje": "Token con clave desconocida",
+    "huella": null,
+    "cid": "intruso-jwt-forjado"
+  },
+  "grpc": {
+    "destino": "orders:50051",
+    "sinCredencial": "UNAUTHENTICATED",
+    "credencialFalsa": "UNAUTHENTICATED",
+    "cids": [
+      "grpc-sin-credencial-1796770957690",
+      "grpc-credencial-falsa-1796770957690"
+    ]
+  }
+}

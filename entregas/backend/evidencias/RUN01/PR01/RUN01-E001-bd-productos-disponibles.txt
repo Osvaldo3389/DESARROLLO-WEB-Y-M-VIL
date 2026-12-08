@@ -1,0 +1,16 @@
+mysql> SELECT producto_id, nombre, precio FROM fk_inventory.productos WHERE disponible = 1 ORDER BY nombre;
++--------------------------------------+--------------------------+--------+
+| producto_id                          | nombre                   | precio |
++--------------------------------------+--------------------------+--------+
+| f5c68261-4d56-4105-aa78-cdaa7dc8255a | Agua Mineral             |   1490 |
+| 3b473d71-19aa-4562-bc8a-3ca44572bb95 | Bebida Botella 1 L       |   2490 |
+| 3ef50531-f4c2-4fba-909c-c2398058a9b5 | Bebida Lata 350cc        |   1490 |
+| 43733b1a-3ec8-4684-bb53-13e34395eb8a | California Roll          |   5990 |
+| f1f7ef38-e6ea-45d9-ac3f-28f6ad619bbb | Combo Fukusuke 30 piezas |  15990 |
+| 168a5e96-d90e-4a14-bdc7-d54c1aed2a7d | Ebi Tempura Roll         |   7490 |
+| 1ae8b594-1348-449f-ae9b-db81fa6eafff | Gyozas de Cerdo          |   4490 |
+| 5066e258-e991-42ba-b94b-88ac3bf305ed | Jugo Natural             |   1990 |
+| 6af589e9-4fa1-4364-b2b5-664a7bc9da29 | Roll Acevichado          |   6990 |
+| 5df6aca1-d832-48fd-b65c-8acb919f6020 | Sashimi Salmón           |   8990 |
+| 19b314fc-14f8-46ab-b996-41e96aa35e25 | Temaki Salmón            |   4990 |
++--------------------------------------+--------------------------+--------+

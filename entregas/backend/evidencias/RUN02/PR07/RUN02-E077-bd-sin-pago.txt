@@ -1,0 +1,6 @@
+mysql> SELECT COUNT(*) AS pagos_del_pedido FROM fk_payments.pagos WHERE pedido_id='5cccb6ba-f922-412d-b06a-64fcb278637e';
++------------------+
+| pagos_del_pedido |
++------------------+
+|                0 |
++------------------+

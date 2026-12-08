@@ -1,0 +1,18 @@
+[20:02:57] payments-orders-token: versión vigente v3 huella 66090d82 (payments llama, orders verifica)
+  ciclo  1 [antes  ] OK    pedido 09c4d8a6 folio B-000027 (184 ms)
+  ciclo  2 [antes  ] OK    pedido d7f77d06 folio B-000028 (141 ms)
+[20:03:02] ROTADO: v3 (66090d82) -> v4 (890ba92a); anterior aceptada hasta 2026-12-08T23:03:25.377Z
+  ciclo  3 [gracia ] OK    pedido 12252c1c folio B-000029 (154 ms)
+[20:03:05] sonda en gracia desde fk-payments: anterior -> 200, nueva -> 200
+  ciclo  4 [gracia ] OK    pedido 5ac24e5e folio B-000030 (156 ms)
+  ciclo  5 [gracia ] OK    pedido 17b7a868 folio B-000031 (137 ms)
+  ciclo  6 [gracia ] OK    pedido aeac1a38 folio B-000032 (149 ms)
+  ciclo  7 [gracia ] OK    pedido e01caf16 folio B-000033 (150 ms)
+  ciclo  8 [gracia ] OK    pedido 6de59cc5 folio B-000034 (171 ms)
+  ciclo  9 [gracia ] OK    pedido 61691a35 folio B-000035 (142 ms)
+  ciclo 10 [gracia ] OK    pedido a1b790cc folio B-000036 (167 ms)
+  ciclo 11 [gracia ] OK    pedido d968d48e folio B-000037 (135 ms)
+  ciclo 12 [gracia ] OK    pedido b6d5c98b folio B-000038 (160 ms)
+[20:03:28] sonda con la gracia vencida: anterior -> 401 (Credencial de servicio revocada), nueva -> 200
+  ciclo 13 [despues] OK    pedido 1fd69d5b folio B-000039 (154 ms)
+  ciclo 14 [despues] OK    pedido 29ce9095 folio B-000040 (153 ms)

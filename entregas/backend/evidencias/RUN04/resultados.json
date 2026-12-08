@@ -1,0 +1,2413 @@
+{
+  "run": "RUN04",
+  "contexto": {
+    "version": "10c6689 (rama final)",
+    "protocolo": "PROTO-1.1",
+    "inicioLocal": "08-12-2026, 8:08:02 p. m.",
+    "inicioIso": "2026-12-08T23:08:02.482Z",
+    "zona": "America/Santiago",
+    "ejecutor": "Osvaldo Caraccioli",
+    "entorno": "Windows_NT 10.0.26300 (OsvaldoOCC) · Docker 29.9.3 (linux/amd64) · docker-compose.e3.yml (proyecto fukusuke-e3) · secretos: vault · Node v24.21.0",
+    "navegador": "Chromium 153.0.8010.12 (Playwright, headless)",
+    "viewports": "escritorio 1366×768; movil 390×844 (emulación móvil de Chromium, no dispositivo físico)",
+    "datos": "Estado inicial restaurado con e3-restaurar.bat: carta real del local (11 productos), cuentas del local y un cliente de prueba (seed); los clientes y pedidos que crea la ejecución son ficticios",
+    "dependencias": "Servicios propios reales en contenedores (gateway, auth, inventory, orders, clients, payments, analytics, audit, graphql, MySQL, MongoDB, Vault). Dobles de prueba declarados: simulador de Servipag y simulador de correo"
+  },
+  "inicio": "2026-12-08T23:08:02.761Z",
+  "fin": "2026-12-08T23:12:07.925Z",
+  "resumen": {
+    "aprobada": 22,
+    "fallida": 0,
+    "bloqueada": 0,
+    "no_ejecutada": 0
+  },
+  "pruebas": [
+    {
+      "id": "PR01",
+      "ca": "CA01",
+      "flujo": "F01",
+      "req": [
+        "RF1/RF7",
+        "RF15"
+      ],
+      "titulo": "La carta de la interfaz coincide con la API y con la base",
+      "criterio": "La pantalla menu.php muestra exactamente los productos disponibles que entrega R01 (mismos nombres y precios) y que están con disponible=1 en fk_inventory.productos; en escritorio (1366×768) y móvil (390×844).",
+      "estado": "aprobada",
+      "motivo": null,
+      "esperado": "La pantalla menu.php muestra exactamente los productos disponibles que entrega R01 (mismos nombres y precios) y que están con disponible=1 en fk_inventory.productos; en escritorio (1366×768) y móvil (390×844).",
+      "observado": "UI 11; R01 11 (status 200, inventory); BD 11 | UI 11; R01 11 (status 200, inventory (caché)); BD 11",
+      "vinculos": [
+        "cid=07812336-9e86-44c8-bd58-8f8c185c2eff",
+        "cid=dded14c8-771a-4433-83b2-096d2ad4a13a"
+      ],
+      "pasos": [
+        {
+          "texto": "escritorio: tarjetas UI = productos R01 = filas BD",
+          "ok": true,
+          "detalle": "UI 11; R01 11 (status 200, inventory); BD 11",
+          "hora": "2026-12-08T23:08:07.379Z"
+        },
+        {
+          "texto": "movil: tarjetas UI = productos R01 = filas BD",
+          "ok": true,
+          "detalle": "UI 11; R01 11 (status 200, inventory (caché)); BD 11",
+          "hora": "2026-12-08T23:08:08.618Z"
+        }
+      ],
+      "evidencias": [
+        {
+          "id": "RUN04-E001",
+          "prueba": "PR01",
+          "tipo": "sql",
+          "archivo": "RUN04/PR01/RUN04-E001-bd-productos-disponibles.txt",
+          "descripcion": "Persistencia: productos con disponible=1 en fk_inventory",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E002",
+          "prueba": "PR01",
+          "tipo": "captura",
+          "archivo": "RUN04/PR01/RUN04-E002-ui-carta-escritorio.png",
+          "descripcion": "menu.php en escritorio (1366×768)",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E003",
+          "prueba": "PR01",
+          "tipo": "red",
+          "archivo": "RUN04/PR01/RUN04-E003-red-r01-escritorio.json",
+          "descripcion": "Respuesta de R01 vista por el navegador (escritorio)",
+          "vinculo": "cid=07812336-9e86-44c8-bd58-8f8c185c2eff"
+        },
+        {
+          "id": "RUN04-E004",
+          "prueba": "PR01",
+          "tipo": "log",
+          "archivo": "RUN04/PR01/RUN04-E004-traza-r01-escritorio.txt",
+          "descripcion": "Logs gateway → inventory del cid 07812336 (puede venir de la caché del gateway)",
+          "vinculo": "cid=07812336-9e86-44c8-bd58-8f8c185c2eff"
+        },
+        {
+          "id": "RUN04-E005",
+          "prueba": "PR01",
+          "tipo": "captura",
+          "archivo": "RUN04/PR01/RUN04-E005-ui-carta-movil.png",
+          "descripcion": "menu.php en movil (390×844)",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E006",
+          "prueba": "PR01",
+          "tipo": "red",
+          "archivo": "RUN04/PR01/RUN04-E006-red-r01-movil.json",
+          "descripcion": "Respuesta de R01 vista por el navegador (movil)",
+          "vinculo": "cid=dded14c8-771a-4433-83b2-096d2ad4a13a"
+        },
+        {
+          "id": "RUN04-E007",
+          "prueba": "PR01",
+          "tipo": "log",
+          "archivo": "RUN04/PR01/RUN04-E007-traza-r01-movil.txt",
+          "descripcion": "Logs gateway → inventory del cid dded14c8 (puede venir de la caché del gateway)",
+          "vinculo": "cid=dded14c8-771a-4433-83b2-096d2ad4a13a"
+        }
+      ],
+      "inicio": "2026-12-08T23:08:04.224Z",
+      "fin": "2026-12-08T23:08:08.621Z"
+    },
+    {
+      "id": "PR02",
+      "ca": "CA02",
+      "flujo": "F01",
+      "req": [
+        "RNF4",
+        "RF1/RF7"
+      ],
+      "titulo": "Carta con inventory detenido y recuperación",
+      "criterio": "Con inventory detenido, R01 responde 503 sin productos y la pantalla muestra 'No pudimos cargar la carta' (no una carta vacía ni datos locales); al reiniciar inventory la misma pantalla vuelve a mostrar la carta.",
+      "estado": "aprobada",
+      "motivo": null,
+      "esperado": "Con inventory detenido, R01 responde 503 sin productos y la pantalla muestra 'No pudimos cargar la carta' (no una carta vacía ni datos locales); al reiniciar inventory la misma pantalla vuelve a mostrar la carta.",
+      "observado": "docker stop fk-inventory: unhealthy | R01 con inventory detenido (caché del gateway vencida): 503 SERVICE_UNAVAILABLE (esperas de caché: 12) | escritorio: la pantalla avisa el error y no muestra productos: No pudimos cargar la carta en este momento. Intenta nuevamente en unos segundos. Reintenta | movil: la pantalla avisa el error y no muestra productos: No pudimos cargar la carta en este momento. Intenta nuevamente en unos segundos. Reintenta | docker start fk-inventory y salud: healthy | escritorio: la carta vuelve a cargarse: R01 200 cid=89d2f490 | movil: la carta vuelve a cargarse: R01 200 cid=6decb0e2",
+      "vinculos": [
+        "cid=b5d1a117-6cfb-48ac-8e13-2b27e249eb0c"
+      ],
+      "pasos": [
+        {
+          "texto": "docker stop fk-inventory",
+          "ok": true,
+          "detalle": "unhealthy",
+          "hora": "2026-12-08T23:08:09.416Z"
+        },
+        {
+          "texto": "R01 con inventory detenido (caché del gateway vencida)",
+          "ok": true,
+          "detalle": "503 SERVICE_UNAVAILABLE (esperas de caché: 12)",
+          "hora": "2026-12-08T23:09:10.604Z"
+        },
+        {
+          "texto": "escritorio: la pantalla avisa el error y no muestra productos",
+          "ok": true,
+          "detalle": "No pudimos cargar la carta en este momento. Intenta nuevamente en unos segundos. Reintenta",
+          "hora": "2026-12-08T23:09:10.840Z"
+        },
+        {
+          "texto": "movil: la pantalla avisa el error y no muestra productos",
+          "ok": true,
+          "detalle": "No pudimos cargar la carta en este momento. Intenta nuevamente en unos segundos. Reintenta",
+          "hora": "2026-12-08T23:09:11.067Z"
+        },
+        {
+          "texto": "docker start fk-inventory y salud",
+          "ok": true,
+          "detalle": "healthy",
+          "hora": "2026-12-08T23:09:17.417Z"
+        },
+        {
+          "texto": "escritorio: la carta vuelve a cargarse",
+          "ok": true,
+          "detalle": "R01 200 cid=89d2f490",
+          "hora": "2026-12-08T23:09:17.815Z"
+        },
+        {
+          "texto": "movil: la carta vuelve a cargarse",
+          "ok": true,
+          "detalle": "R01 200 cid=6decb0e2",
+          "hora": "2026-12-08T23:09:18.165Z"
+        }
+      ],
+      "evidencias": [
+        {
+          "id": "RUN04-E008",
+          "prueba": "PR02",
+          "tipo": "red",
+          "archivo": "RUN04/PR02/RUN04-E008-r01-inventory-detenido.json",
+          "descripcion": "R01 durante la caída de inventory",
+          "vinculo": "cid=b5d1a117-6cfb-48ac-8e13-2b27e249eb0c"
+        },
+        {
+          "id": "RUN04-E009",
+          "prueba": "PR02",
+          "tipo": "captura",
+          "archivo": "RUN04/PR02/RUN04-E009-ui-carta-sin-inventory-escritorio.png",
+          "descripcion": "menu.php con inventory detenido (escritorio)",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E010",
+          "prueba": "PR02",
+          "tipo": "captura",
+          "archivo": "RUN04/PR02/RUN04-E010-ui-carta-sin-inventory-movil.png",
+          "descripcion": "menu.php con inventory detenido (movil)",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E011",
+          "prueba": "PR02",
+          "tipo": "log",
+          "archivo": "RUN04/PR02/RUN04-E011-traza-caida.txt",
+          "descripcion": "Log del gateway: inventory no respondió",
+          "vinculo": "cid=b5d1a117-6cfb-48ac-8e13-2b27e249eb0c"
+        },
+        {
+          "id": "RUN04-E012",
+          "prueba": "PR02",
+          "tipo": "captura",
+          "archivo": "RUN04/PR02/RUN04-E012-ui-carta-recuperada-escritorio.png",
+          "descripcion": "menu.php después de reiniciar inventory (escritorio)",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E013",
+          "prueba": "PR02",
+          "tipo": "captura",
+          "archivo": "RUN04/PR02/RUN04-E013-ui-carta-recuperada-movil.png",
+          "descripcion": "menu.php después de reiniciar inventory (movil)",
+          "vinculo": null
+        }
+      ],
+      "inicio": "2026-12-08T23:08:08.933Z",
+      "fin": "2026-12-08T23:09:18.169Z"
+    },
+    {
+      "id": "PR03",
+      "ca": "CA03",
+      "flujo": "F09",
+      "req": [
+        "RF10/CU2–CU4",
+        "RF1/RF7"
+      ],
+      "titulo": "Producto deshabilitado por el ADMIN desaparece de la carta",
+      "criterio": "Tras PUT R16 con disponible=false (ADMIN, 200), el producto no aparece en R01 ni en la BD como disponible; un CLIENTE que intenta lo mismo recibe 403 y el precio no cambia.",
+      "estado": "aprobada",
+      "motivo": null,
+      "esperado": "Tras PUT R16 con disponible=false (ADMIN, 200), el producto no aparece en R01 ni en la BD como disponible; un CLIENTE que intenta lo mismo recibe 403 y el precio no cambia.",
+      "observado": "CLIENTE intenta cambiar el producto: 403 | ADMIN deshabilita (R16): 200 | No aparece en R01 (cliente con sesión y visitante sin caché): cliente: oculto; visitante: oculto (X-Cache MISS) | Pedido con el producto deshabilitado se rechaza: 409 PRODUCTO_NO_DISPONIBLE | Restauración: ADMIN lo vuelve a habilitar: 200 | Estado restaurado (disponible=1 y visible): disponible=1; visible true",
+      "vinculos": [
+        "producto=1801b02f-72f9-49ef-acf6-c79056a33362",
+        "cid=e54ff61a-381b-4307-9d51-512999db79ac",
+        "cid=80a89462-4414-40f8-a410-01156c5083d6"
+      ],
+      "pasos": [
+        {
+          "texto": "CLIENTE intenta cambiar el producto",
+          "ok": true,
+          "detalle": "403",
+          "hora": "2026-12-08T23:09:18.528Z"
+        },
+        {
+          "texto": "ADMIN deshabilita (R16)",
+          "ok": true,
+          "detalle": "200",
+          "hora": "2026-12-08T23:09:18.688Z"
+        },
+        {
+          "texto": "No aparece en R01 (cliente con sesión y visitante sin caché)",
+          "ok": true,
+          "detalle": "cliente: oculto; visitante: oculto (X-Cache MISS)",
+          "hora": "2026-12-08T23:09:18.713Z"
+        },
+        {
+          "texto": "Pedido con el producto deshabilitado se rechaza",
+          "ok": true,
+          "detalle": "409 PRODUCTO_NO_DISPONIBLE",
+          "hora": "2026-12-08T23:09:18.780Z"
+        },
+        {
+          "texto": "Restauración: ADMIN lo vuelve a habilitar",
+          "ok": true,
+          "detalle": "200",
+          "hora": "2026-12-08T23:09:19.065Z"
+        },
+        {
+          "texto": "Estado restaurado (disponible=1 y visible)",
+          "ok": true,
+          "detalle": "disponible=1; visible true",
+          "hora": "2026-12-08T23:09:20.124Z"
+        }
+      ],
+      "evidencias": [
+        {
+          "id": "RUN04-E014",
+          "prueba": "PR03",
+          "tipo": "red",
+          "archivo": "RUN04/PR03/RUN04-E014-intercambios.json",
+          "descripcion": "Solicitudes y respuestas de la prueba (ADMIN, CLIENTE, visitante)",
+          "vinculo": "producto=1801b02f-72f9-49ef-acf6-c79056a33362"
+        },
+        {
+          "id": "RUN04-E015",
+          "prueba": "PR03",
+          "tipo": "sql",
+          "archivo": "RUN04/PR03/RUN04-E015-bd-antes-durante-despues.txt",
+          "descripcion": "fk_inventory.productos antes, durante y después",
+          "vinculo": "producto=1801b02f-72f9-49ef-acf6-c79056a33362"
+        },
+        {
+          "id": "RUN04-E016",
+          "prueba": "PR03",
+          "tipo": "log",
+          "archivo": "RUN04/PR03/RUN04-E016-traza-r16.txt",
+          "descripcion": "Gateway → auth (permiso productos.administrar) → inventory UPDATE",
+          "vinculo": "cid=e54ff61a-381b-4307-9d51-512999db79ac"
+        },
+        {
+          "id": "RUN04-E017",
+          "prueba": "PR03",
+          "tipo": "log",
+          "archivo": "RUN04/PR03/RUN04-E017-traza-rechazo-cliente.txt",
+          "descripcion": "Rechazo 403 del CLIENTE (inventory no recibe la solicitud)",
+          "vinculo": "cid=80a89462-4414-40f8-a410-01156c5083d6"
+        }
+      ],
+      "inicio": "2026-12-08T23:09:18.475Z",
+      "fin": "2026-12-08T23:09:20.124Z"
+    },
+    {
+      "id": "PR13",
+      "ca": "CA13",
+      "flujo": "F02",
+      "req": [
+        "RF5/RF6",
+        "RF11",
+        "RF15"
+      ],
+      "titulo": "Registro con verificación de correo desde la interfaz",
+      "criterio": "El registro desde registro.php crea la cuenta sin verificar (login → 403), llega el correo con enlace a la bandeja, el enlace activa la cuenta (200, reutilizado → 410) y el login funciona; el RUN duplicado → 409; el RUN inválido muestra el mensaje de validación en escritorio y móvil.",
+      "estado": "aprobada",
+      "motivo": null,
+      "esperado": "El registro desde registro.php crea la cuenta sin verificar (login → 403), llega el correo con enlace a la bandeja, el enlace activa la cuenta (200, reutilizado → 410) y el login funciona; el RUN duplicado → 409; el RUN inválido muestra el mensaje de validación en escritorio y móvil.",
+      "observado": "escritorio: RUN inválido → mensaje en pantalla: Datos de registro inválidos (run) | escritorio: registro 201 → login sin verificar 403 → enlace OK → reutilizado 410 → login OK; RUN duplicado 409; BD verificada y RUN cifrado: 201; 403; 410; login true; dup 409; email_verificado=1; RUN en claro: 0 | movil: RUN inválido → mensaje en pantalla: Datos de registro inválidos (run) | movil: registro 201 → login sin verificar 403 → enlace OK → reutilizado 410 → login OK; RUN duplicado 409; BD verificada y RUN cifrado: 201; 403; 410; login true; dup 409; email_verificado=1; RUN en claro: 0",
+      "vinculos": [
+        "cid=aed1dc3f-06fd-44c9-9b66-d1e203e97b94",
+        "cid=bdc0a1ac-5b9b-4f05-b943-d9b32e494fc8"
+      ],
+      "pasos": [
+        {
+          "texto": "escritorio: RUN inválido → mensaje en pantalla",
+          "ok": true,
+          "detalle": "Datos de registro inválidos (run)",
+          "hora": "2026-12-08T23:09:21.357Z"
+        },
+        {
+          "texto": "escritorio: registro 201 → login sin verificar 403 → enlace OK → reutilizado 410 → login OK; RUN duplicado 409; BD verificada y RUN cifrado",
+          "ok": true,
+          "detalle": "201; 403; 410; login true; dup 409; email_verificado=1; RUN en claro: 0",
+          "hora": "2026-12-08T23:09:25.355Z"
+        },
+        {
+          "texto": "movil: RUN inválido → mensaje en pantalla",
+          "ok": true,
+          "detalle": "Datos de registro inválidos (run)",
+          "hora": "2026-12-08T23:09:27.417Z"
+        },
+        {
+          "texto": "movil: registro 201 → login sin verificar 403 → enlace OK → reutilizado 410 → login OK; RUN duplicado 409; BD verificada y RUN cifrado",
+          "ok": true,
+          "detalle": "201; 403; 410; login true; dup 409; email_verificado=1; RUN en claro: 0",
+          "hora": "2026-12-08T23:09:31.019Z"
+        }
+      ],
+      "evidencias": [
+        {
+          "id": "RUN04-E018",
+          "prueba": "PR13",
+          "tipo": "captura",
+          "archivo": "RUN04/PR13/RUN04-E018-escritorio-01-run-invalido.png",
+          "descripcion": "RUN inválido: mensaje del servidor en registro.php (escritorio)",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E019",
+          "prueba": "PR13",
+          "tipo": "captura",
+          "archivo": "RUN04/PR13/RUN04-E019-escritorio-02-registro-enviado.png",
+          "descripcion": "Registro aceptado: correo de verificación enviado (escritorio)",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E020",
+          "prueba": "PR13",
+          "tipo": "correo",
+          "archivo": "RUN04/PR13/RUN04-E020-escritorio-03-correo.json",
+          "descripcion": "Correo de verificación en la bandeja (escritorio)",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E021",
+          "prueba": "PR13",
+          "tipo": "captura",
+          "archivo": "RUN04/PR13/RUN04-E021-escritorio-04-correo-confirmado.png",
+          "descripcion": "Enlace abierto: cuenta activada (escritorio)",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E022",
+          "prueba": "PR13",
+          "tipo": "captura",
+          "archivo": "RUN04/PR13/RUN04-E022-escritorio-05-login.png",
+          "descripcion": "Login con el nombre de usuario (escritorio)",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E023",
+          "prueba": "PR13",
+          "tipo": "sql",
+          "archivo": "RUN04/PR13/RUN04-E023-escritorio-bd-cliente.txt",
+          "descripcion": "Persistencia del cliente (RUN cifrado) y de la cuenta verificada (escritorio)",
+          "vinculo": "email=e3.run04.escritorio.71360431@example.com"
+        },
+        {
+          "id": "RUN04-E024",
+          "prueba": "PR13",
+          "tipo": "red",
+          "archivo": "RUN04/PR13/RUN04-E024-escritorio-red.json",
+          "descripcion": "Red del navegador y llamadas de verificación (escritorio)",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E025",
+          "prueba": "PR13",
+          "tipo": "log",
+          "archivo": "RUN04/PR13/RUN04-E025-escritorio-traza-registro.txt",
+          "descripcion": "Registro: gateway → clients → auth (cuenta) → correo (escritorio)",
+          "vinculo": "cid=aed1dc3f-06fd-44c9-9b66-d1e203e97b94"
+        },
+        {
+          "id": "RUN04-E026",
+          "prueba": "PR13",
+          "tipo": "captura",
+          "archivo": "RUN04/PR13/RUN04-E026-movil-01-run-invalido.png",
+          "descripcion": "RUN inválido: mensaje del servidor en registro.php (movil)",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E027",
+          "prueba": "PR13",
+          "tipo": "captura",
+          "archivo": "RUN04/PR13/RUN04-E027-movil-02-registro-enviado.png",
+          "descripcion": "Registro aceptado: correo de verificación enviado (movil)",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E028",
+          "prueba": "PR13",
+          "tipo": "correo",
+          "archivo": "RUN04/PR13/RUN04-E028-movil-03-correo.json",
+          "descripcion": "Correo de verificación en la bandeja (movil)",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E029",
+          "prueba": "PR13",
+          "tipo": "captura",
+          "archivo": "RUN04/PR13/RUN04-E029-movil-04-correo-confirmado.png",
+          "descripcion": "Enlace abierto: cuenta activada (movil)",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E030",
+          "prueba": "PR13",
+          "tipo": "captura",
+          "archivo": "RUN04/PR13/RUN04-E030-movil-05-login.png",
+          "descripcion": "Login con el nombre de usuario (movil)",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E031",
+          "prueba": "PR13",
+          "tipo": "sql",
+          "archivo": "RUN04/PR13/RUN04-E031-movil-bd-cliente.txt",
+          "descripcion": "Persistencia del cliente (RUN cifrado) y de la cuenta verificada (movil)",
+          "vinculo": "email=e3.run04.movil.71365634@example.com"
+        },
+        {
+          "id": "RUN04-E032",
+          "prueba": "PR13",
+          "tipo": "red",
+          "archivo": "RUN04/PR13/RUN04-E032-movil-red.json",
+          "descripcion": "Red del navegador y llamadas de verificación (movil)",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E033",
+          "prueba": "PR13",
+          "tipo": "log",
+          "archivo": "RUN04/PR13/RUN04-E033-movil-traza-registro.txt",
+          "descripcion": "Registro: gateway → clients → auth (cuenta) → correo (movil)",
+          "vinculo": "cid=bdc0a1ac-5b9b-4f05-b943-d9b32e494fc8"
+        }
+      ],
+      "inicio": "2026-12-08T23:09:20.430Z",
+      "fin": "2026-12-08T23:09:31.024Z"
+    },
+    {
+      "id": "PR04",
+      "ca": "CA04",
+      "flujo": "F05",
+      "req": [
+        "RF1/RF7",
+        "RF3",
+        "RF4/CU6",
+        "RF8",
+        "RF15"
+      ],
+      "titulo": "Compra completa desde el frontend: pedido, anulación con motivo, pago Servipag y boleta",
+      "criterio": "Desde la interfaz: el pedido se crea en el servidor con el total calculado por orders; la anulación guarda el motivo; el pago Servipag deja el pedido PAGADO, el pago APROBADO y una boleta con folio; la boleta (G01) muestra el mismo folio y total; tras recargar y en una sesión nueva se ve igual; PDF descargado. Escritorio y móvil.",
+      "estado": "aprobada",
+      "motivo": null,
+      "esperado": "Desde la interfaz: el pedido se crea en el servidor con el total calculado por orders; la anulación guarda el motivo; el pago Servipag deja el pedido PAGADO, el pago APROBADO y una boleta con folio; la boleta (G01) muestra el mismo folio y total; tras recargar y en una sesión nueva se ve igual; PDF descargado. Escritorio y móvil.",
+      "observado": "escritorio: PAGADO, folio B-000001, total $11.980 | movil: PAGADO, folio B-000002, total $11.980",
+      "vinculos": [
+        "pedido=587dbf26-4e42-4c85-b33d-8a889508f702",
+        "pago=89b1572d-74ba-4937-ab86-54dfa3addb1d",
+        "folio=B-000001",
+        "cid=14eb43e9-72f6-44a5-be36-e3c05e91b0c9",
+        "cid=bb2311a3-617b-40c6-89b4-4d63890a04a9",
+        "cid=3cc22e30-efb5-4227-a3b6-bb1a56c67b72",
+        "pedido=666a0596-4f44-46ca-bdce-64099d188a75",
+        "pago=fa23be48-de60-42db-a893-3d9a288c334b",
+        "folio=B-000002",
+        "cid=91e5e238-8734-47fa-a8aa-c4e5dd0777df",
+        "cid=245b8cc5-2217-48c8-bb86-18c224c344cc",
+        "cid=836cd746-0ff3-491f-9267-63363af53bad"
+      ],
+      "pasos": [
+        {
+          "texto": "escritorio: login del cliente en registro.php",
+          "ok": true,
+          "detalle": "/menu.php",
+          "hora": "2026-12-08T23:09:32.382Z"
+        },
+        {
+          "texto": "escritorio: interfaz (folio igual tras recargar y en sesión nueva; PDF)",
+          "ok": true,
+          "detalle": "folio B-000001 / recarga B-000001 / sesión nueva B-000001; PDF boleta-B-000001.pdf 2392 B",
+          "hora": "2026-12-08T23:09:40.834Z"
+        },
+        {
+          "texto": "escritorio: API autorizada (R09, R13)",
+          "ok": true,
+          "detalle": "pedido 200 PAGADO; boleta 200 B-000001",
+          "hora": "2026-12-08T23:09:40.834Z"
+        },
+        {
+          "texto": "escritorio: BD (pedidos, detalles, pagos, boletas)",
+          "ok": true,
+          "detalle": "pedido PAGADO total 11980 (UI carrito $11.980, UI boleta $11.980); pago APROBADO; boleta B-000001; motivo \"Me equivoqué de bebida\"",
+          "hora": "2026-12-08T23:09:40.834Z"
+        },
+        {
+          "texto": "escritorio: correo con la boleta (RF8)",
+          "ok": true,
+          "detalle": "asunto \"Boleta B-000001 — Fukusuke Sushi-Delivery\"",
+          "hora": "2026-12-08T23:09:40.834Z"
+        },
+        {
+          "texto": "escritorio: errores de consola del navegador",
+          "ok": null,
+          "detalle": "ninguno",
+          "hora": "2026-12-08T23:09:40.834Z"
+        },
+        {
+          "texto": "movil: login del cliente en registro.php",
+          "ok": true,
+          "detalle": "/menu.php",
+          "hora": "2026-12-08T23:09:41.883Z"
+        },
+        {
+          "texto": "movil: interfaz (folio igual tras recargar y en sesión nueva; PDF)",
+          "ok": true,
+          "detalle": "folio B-000002 / recarga B-000002 / sesión nueva B-000002; PDF boleta-B-000002.pdf 2390 B",
+          "hora": "2026-12-08T23:09:50.643Z"
+        },
+        {
+          "texto": "movil: API autorizada (R09, R13)",
+          "ok": true,
+          "detalle": "pedido 200 PAGADO; boleta 200 B-000002",
+          "hora": "2026-12-08T23:09:50.643Z"
+        },
+        {
+          "texto": "movil: BD (pedidos, detalles, pagos, boletas)",
+          "ok": true,
+          "detalle": "pedido PAGADO total 11980 (UI carrito $11.980, UI boleta $11.980); pago APROBADO; boleta B-000002; motivo \"Me equivoqué de bebida\"",
+          "hora": "2026-12-08T23:09:50.643Z"
+        },
+        {
+          "texto": "movil: correo con la boleta (RF8)",
+          "ok": true,
+          "detalle": "asunto \"Boleta B-000002 — Fukusuke Sushi-Delivery\"",
+          "hora": "2026-12-08T23:09:50.643Z"
+        },
+        {
+          "texto": "movil: errores de consola del navegador",
+          "ok": null,
+          "detalle": "ninguno",
+          "hora": "2026-12-08T23:09:50.643Z"
+        }
+      ],
+      "evidencias": [
+        {
+          "id": "RUN04-E034",
+          "prueba": "PR04",
+          "tipo": "captura",
+          "archivo": "RUN04/PR04/RUN04-E034-escritorio-01-carrito-borrador.png",
+          "descripcion": "Carrito (borrador local) antes de crear el pedido (escritorio)",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E035",
+          "prueba": "PR04",
+          "tipo": "captura",
+          "archivo": "RUN04/PR04/RUN04-E035-escritorio-02-pedido-servidor.png",
+          "descripcion": "Pedido creado en el servidor (S06): total calculado por orders (escritorio)",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E036",
+          "prueba": "PR04",
+          "tipo": "captura",
+          "archivo": "RUN04/PR04/RUN04-E036-escritorio-03-anulacion-motivo.png",
+          "descripcion": "Anulación de la bebida con motivo (S08, RF3) (escritorio)",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E037",
+          "prueba": "PR04",
+          "tipo": "captura",
+          "archivo": "RUN04/PR04/RUN04-E037-escritorio-04-pago.png",
+          "descripcion": "pago.php: total entregado por el backend y método Servipag (escritorio)",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E038",
+          "prueba": "PR04",
+          "tipo": "captura",
+          "archivo": "RUN04/PR04/RUN04-E038-escritorio-05-servipag-sandbox.png",
+          "descripcion": "Simulador de Servipag (doble de prueba del proveedor) (escritorio)",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E039",
+          "prueba": "PR04",
+          "tipo": "captura",
+          "archivo": "RUN04/PR04/RUN04-E039-escritorio-06-boleta.png",
+          "descripcion": "boleta.php (G01 por GraphQL + S13): pago confirmado y folio (escritorio)",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E040",
+          "prueba": "PR04",
+          "tipo": "archivo",
+          "archivo": "RUN04/PR04/RUN04-E040-escritorio-boleta-B-000001.pdf",
+          "descripcion": "Boleta descargada en PDF desde boleta.php (S32/R34) (escritorio)",
+          "vinculo": "folio=B-000001"
+        },
+        {
+          "id": "RUN04-E041",
+          "prueba": "PR04",
+          "tipo": "captura",
+          "archivo": "RUN04/PR04/RUN04-E041-escritorio-07-boleta-nueva-sesion.png",
+          "descripcion": "La misma boleta en una sesión nueva (escritorio)",
+          "vinculo": "folio=B-000001"
+        },
+        {
+          "id": "RUN04-E042",
+          "prueba": "PR04",
+          "tipo": "red",
+          "archivo": "RUN04/PR04/RUN04-E042-escritorio-red-navegador.json",
+          "descripcion": "Red del navegador hacia el API Gateway (método, ruta, estado, X-Correlation-Id) (escritorio)",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E043",
+          "prueba": "PR04",
+          "tipo": "red",
+          "archivo": "RUN04/PR04/RUN04-E043-escritorio-consulta-posterior.json",
+          "descripcion": "Consulta posterior autorizada del pedido y la boleta (escritorio)",
+          "vinculo": "pedido=587dbf26-4e42-4c85-b33d-8a889508f702"
+        },
+        {
+          "id": "RUN04-E044",
+          "prueba": "PR04",
+          "tipo": "sql",
+          "archivo": "RUN04/PR04/RUN04-E044-escritorio-bd-pedido-pago-boleta.txt",
+          "descripcion": "Persistencia del pedido, detalle, pago y boleta (escritorio)",
+          "vinculo": "pedido=587dbf26-4e42-4c85-b33d-8a889508f702"
+        },
+        {
+          "id": "RUN04-E045",
+          "prueba": "PR04",
+          "tipo": "log",
+          "archivo": "RUN04/PR04/RUN04-E045-escritorio-traza-crear-pedido.txt",
+          "descripcion": "Crear pedido: gateway → auth → orders → clients/inventory → BD (escritorio)",
+          "vinculo": "cid=14eb43e9-72f6-44a5-be36-e3c05e91b0c9"
+        },
+        {
+          "id": "RUN04-E046",
+          "prueba": "PR04",
+          "tipo": "log",
+          "archivo": "RUN04/PR04/RUN04-E046-escritorio-traza-anulacion.txt",
+          "descripcion": "Anulación con motivo (escritorio)",
+          "vinculo": "cid=62b6d5bc-64a2-4f3f-a67c-bf577f403179"
+        },
+        {
+          "id": "RUN04-E047",
+          "prueba": "PR04",
+          "tipo": "log",
+          "archivo": "RUN04/PR04/RUN04-E047-escritorio-traza-iniciar-pago.txt",
+          "descripcion": "Iniciar pago: payments obtiene el monto desde orders (escritorio)",
+          "vinculo": "cid=bb2311a3-617b-40c6-89b4-4d63890a04a9"
+        },
+        {
+          "id": "RUN04-E048",
+          "prueba": "PR04",
+          "tipo": "log",
+          "archivo": "RUN04/PR04/RUN04-E048-escritorio-traza-boleta-graphql.txt",
+          "descripcion": "Boleta G01: agregación orders + inventory + payments (escritorio)",
+          "vinculo": "cid=3cc22e30-efb5-4227-a3b6-bb1a56c67b72"
+        },
+        {
+          "id": "RUN04-E049",
+          "prueba": "PR04",
+          "tipo": "log",
+          "archivo": "RUN04/PR04/RUN04-E049-escritorio-aviso-servipag.txt",
+          "descripcion": "Aviso firmado de Servipag → gateway → payments → orders (escritorio)",
+          "vinculo": "pago=89b1572d-74ba-4937-ab86-54dfa3addb1d"
+        },
+        {
+          "id": "RUN04-E050",
+          "prueba": "PR04",
+          "tipo": "correo",
+          "archivo": "RUN04/PR04/RUN04-E050-escritorio-correo-boleta.json",
+          "descripcion": "Boleta enviada por correo (bandeja del simulador) (escritorio)",
+          "vinculo": "folio=B-000001"
+        },
+        {
+          "id": "RUN04-E051",
+          "prueba": "PR04",
+          "tipo": "captura",
+          "archivo": "RUN04/PR04/RUN04-E051-movil-01-carrito-borrador.png",
+          "descripcion": "Carrito (borrador local) antes de crear el pedido (movil)",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E052",
+          "prueba": "PR04",
+          "tipo": "captura",
+          "archivo": "RUN04/PR04/RUN04-E052-movil-02-pedido-servidor.png",
+          "descripcion": "Pedido creado en el servidor (S06): total calculado por orders (movil)",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E053",
+          "prueba": "PR04",
+          "tipo": "captura",
+          "archivo": "RUN04/PR04/RUN04-E053-movil-03-anulacion-motivo.png",
+          "descripcion": "Anulación de la bebida con motivo (S08, RF3) (movil)",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E054",
+          "prueba": "PR04",
+          "tipo": "captura",
+          "archivo": "RUN04/PR04/RUN04-E054-movil-04-pago.png",
+          "descripcion": "pago.php: total entregado por el backend y método Servipag (movil)",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E055",
+          "prueba": "PR04",
+          "tipo": "captura",
+          "archivo": "RUN04/PR04/RUN04-E055-movil-05-servipag-sandbox.png",
+          "descripcion": "Simulador de Servipag (doble de prueba del proveedor) (movil)",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E056",
+          "prueba": "PR04",
+          "tipo": "captura",
+          "archivo": "RUN04/PR04/RUN04-E056-movil-06-boleta.png",
+          "descripcion": "boleta.php (G01 por GraphQL + S13): pago confirmado y folio (movil)",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E057",
+          "prueba": "PR04",
+          "tipo": "archivo",
+          "archivo": "RUN04/PR04/RUN04-E057-movil-boleta-B-000002.pdf",
+          "descripcion": "Boleta descargada en PDF desde boleta.php (S32/R34) (movil)",
+          "vinculo": "folio=B-000002"
+        },
+        {
+          "id": "RUN04-E058",
+          "prueba": "PR04",
+          "tipo": "captura",
+          "archivo": "RUN04/PR04/RUN04-E058-movil-07-boleta-nueva-sesion.png",
+          "descripcion": "La misma boleta en una sesión nueva (movil)",
+          "vinculo": "folio=B-000002"
+        },
+        {
+          "id": "RUN04-E059",
+          "prueba": "PR04",
+          "tipo": "red",
+          "archivo": "RUN04/PR04/RUN04-E059-movil-red-navegador.json",
+          "descripcion": "Red del navegador hacia el API Gateway (método, ruta, estado, X-Correlation-Id) (movil)",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E060",
+          "prueba": "PR04",
+          "tipo": "red",
+          "archivo": "RUN04/PR04/RUN04-E060-movil-consulta-posterior.json",
+          "descripcion": "Consulta posterior autorizada del pedido y la boleta (movil)",
+          "vinculo": "pedido=666a0596-4f44-46ca-bdce-64099d188a75"
+        },
+        {
+          "id": "RUN04-E061",
+          "prueba": "PR04",
+          "tipo": "sql",
+          "archivo": "RUN04/PR04/RUN04-E061-movil-bd-pedido-pago-boleta.txt",
+          "descripcion": "Persistencia del pedido, detalle, pago y boleta (movil)",
+          "vinculo": "pedido=666a0596-4f44-46ca-bdce-64099d188a75"
+        },
+        {
+          "id": "RUN04-E062",
+          "prueba": "PR04",
+          "tipo": "log",
+          "archivo": "RUN04/PR04/RUN04-E062-movil-traza-crear-pedido.txt",
+          "descripcion": "Crear pedido: gateway → auth → orders → clients/inventory → BD (movil)",
+          "vinculo": "cid=91e5e238-8734-47fa-a8aa-c4e5dd0777df"
+        },
+        {
+          "id": "RUN04-E063",
+          "prueba": "PR04",
+          "tipo": "log",
+          "archivo": "RUN04/PR04/RUN04-E063-movil-traza-anulacion.txt",
+          "descripcion": "Anulación con motivo (movil)",
+          "vinculo": "cid=2be1e3e4-1f7e-472a-8e84-2c93c6ec5ed3"
+        },
+        {
+          "id": "RUN04-E064",
+          "prueba": "PR04",
+          "tipo": "log",
+          "archivo": "RUN04/PR04/RUN04-E064-movil-traza-iniciar-pago.txt",
+          "descripcion": "Iniciar pago: payments obtiene el monto desde orders (movil)",
+          "vinculo": "cid=245b8cc5-2217-48c8-bb86-18c224c344cc"
+        },
+        {
+          "id": "RUN04-E065",
+          "prueba": "PR04",
+          "tipo": "log",
+          "archivo": "RUN04/PR04/RUN04-E065-movil-traza-boleta-graphql.txt",
+          "descripcion": "Boleta G01: agregación orders + inventory + payments (movil)",
+          "vinculo": "cid=836cd746-0ff3-491f-9267-63363af53bad"
+        },
+        {
+          "id": "RUN04-E066",
+          "prueba": "PR04",
+          "tipo": "log",
+          "archivo": "RUN04/PR04/RUN04-E066-movil-aviso-servipag.txt",
+          "descripcion": "Aviso firmado de Servipag → gateway → payments → orders (movil)",
+          "vinculo": "pago=fa23be48-de60-42db-a893-3d9a288c334b"
+        },
+        {
+          "id": "RUN04-E067",
+          "prueba": "PR04",
+          "tipo": "correo",
+          "archivo": "RUN04/PR04/RUN04-E067-movil-correo-boleta.json",
+          "descripcion": "Boleta enviada por correo (bandeja del simulador) (movil)",
+          "vinculo": "folio=B-000002"
+        }
+      ],
+      "inicio": "2026-12-08T23:09:31.336Z",
+      "fin": "2026-12-08T23:09:50.643Z"
+    },
+    {
+      "id": "PR05",
+      "ca": "CA05",
+      "flujo": "F04",
+      "req": [
+        "RNF5",
+        "RF4/CU6"
+      ],
+      "titulo": "Reintentos sin efectos duplicados (pedido, pago y aviso)",
+      "criterio": "El mismo POST R06 con la misma Idempotency-Key devuelve el mismo pedidoId (Idempotent-Replayed) y la BD tiene 1 pedido; la misma clave con otro contenido → 409; sin clave → 400; un segundo POST R10 devuelve el mismo pago; el aviso Servipag repetido no crea otra boleta.",
+      "estado": "aprobada",
+      "motivo": null,
+      "esperado": "El mismo POST R06 con la misma Idempotency-Key devuelve el mismo pedidoId (Idempotent-Replayed) y la BD tiene 1 pedido; la misma clave con otro contenido → 409; sin clave → 400; un segundo POST R10 devuelve el mismo pago; el aviso Servipag repetido no crea otra boleta.",
+      "observado": "Pedido: misma clave → mismo pedidoId (Idempotent-Replayed): 201 / 200 replayed | BD: un solo pedido nuevo: pedidos 2 → 3 | Misma clave con otro contenido → 409; sin clave → 400: 409 IDEMPOTENCY_CONFLICT / 400 | Pago: reintento con la misma clave → mismo pagoId; 1 fila: 201/201; pagos del pedido 1 | Aviso aprobado y reenviado → 200 sin segunda boleta: aviso 200; reenvío 200; boletas 1",
+      "vinculos": [
+        "pedido=f6d9be69-8c96-4c38-8c3c-a142208730fc",
+        "pago=e04d5344-ce83-482a-8daa-e3b672f32dc1",
+        "cid=f22c87f9-0bdd-4a9a-988f-4d452d2cc05b",
+        "cid=307242d9-6e81-4d88-af7a-cbc483b6c0a9"
+      ],
+      "pasos": [
+        {
+          "texto": "Pedido: misma clave → mismo pedidoId (Idempotent-Replayed)",
+          "ok": true,
+          "detalle": "201 / 200 replayed",
+          "hora": "2026-12-08T23:09:51.373Z"
+        },
+        {
+          "texto": "BD: un solo pedido nuevo",
+          "ok": true,
+          "detalle": "pedidos 2 → 3",
+          "hora": "2026-12-08T23:09:51.373Z"
+        },
+        {
+          "texto": "Misma clave con otro contenido → 409; sin clave → 400",
+          "ok": true,
+          "detalle": "409 IDEMPOTENCY_CONFLICT / 400",
+          "hora": "2026-12-08T23:09:51.373Z"
+        },
+        {
+          "texto": "Pago: reintento con la misma clave → mismo pagoId; 1 fila",
+          "ok": true,
+          "detalle": "201/201; pagos del pedido 1",
+          "hora": "2026-12-08T23:09:51.567Z"
+        },
+        {
+          "texto": "Aviso aprobado y reenviado → 200 sin segunda boleta",
+          "ok": true,
+          "detalle": "aviso 200; reenvío 200; boletas 1",
+          "hora": "2026-12-08T23:09:52.402Z"
+        }
+      ],
+      "evidencias": [
+        {
+          "id": "RUN04-E068",
+          "prueba": "PR05",
+          "tipo": "red",
+          "archivo": "RUN04/PR05/RUN04-E068-intercambios.json",
+          "descripcion": "Solicitudes y respuestas (pedido, pago, aviso)",
+          "vinculo": "pedido=f6d9be69-8c96-4c38-8c3c-a142208730fc"
+        },
+        {
+          "id": "RUN04-E069",
+          "prueba": "PR05",
+          "tipo": "sql",
+          "archivo": "RUN04/PR05/RUN04-E069-bd-conteos.txt",
+          "descripcion": "Persistencia: 1 pedido con la clave, 1 pago, 1 boleta",
+          "vinculo": "pedido=f6d9be69-8c96-4c38-8c3c-a142208730fc"
+        },
+        {
+          "id": "RUN04-E070",
+          "prueba": "PR05",
+          "tipo": "log",
+          "archivo": "RUN04/PR05/RUN04-E070-traza-reintento-pedido.txt",
+          "descripcion": "Reintento: orders responde el pedido previo",
+          "vinculo": "cid=f22c87f9-0bdd-4a9a-988f-4d452d2cc05b"
+        },
+        {
+          "id": "RUN04-E071",
+          "prueba": "PR05",
+          "tipo": "log",
+          "archivo": "RUN04/PR05/RUN04-E071-traza-aviso-duplicado.txt",
+          "descripcion": "Aviso repetido sin efectos",
+          "vinculo": "cid=307242d9-6e81-4d88-af7a-cbc483b6c0a9"
+        }
+      ],
+      "inicio": "2026-12-08T23:09:50.950Z",
+      "fin": "2026-12-08T23:09:53.403Z"
+    },
+    {
+      "id": "PR06",
+      "ca": "CA06",
+      "flujo": "F05",
+      "req": [
+        "RF1/RF7",
+        "RF4/CU6"
+      ],
+      "titulo": "Validaciones y datos alterados se rechazan sin efectos",
+      "criterio": "Cantidad 0 o 21 (máximo 20) → 400; producto inexistente → 409 PRODUCTO_NO_DISPONIBLE; el precio enviado por el navegador se ignora (total = precio oficial); aviso sin firma → 401; aviso firmado con monto distinto → 409; el pedido sigue PENDIENTE_PAGO y no hay boleta.",
+      "estado": "aprobada",
+      "motivo": null,
+      "esperado": "Cantidad 0 o 21 (máximo 20) → 400; producto inexistente → 409 PRODUCTO_NO_DISPONIBLE; el precio enviado por el navegador se ignora (total = precio oficial); aviso sin firma → 401; aviso firmado con monto distinto → 409; el pedido sigue PENDIENTE_PAGO y no hay boleta.",
+      "observado": "Cantidad 0 → 400; 21 → 400; producto inexistente → 409; sin filas nuevas: 400 / 400 / 409 PRODUCTO_NO_DISPONIBLE; pedidos 3 → 3 | Precio y total enviados por el navegador se ignoran: 201; total 13470 (esperado 13470; enviado 3) | El monto del pago lo obtiene payments desde orders (monto enviado = 1 se ignora): 201; monto en BD 13470 | Aviso sin firma → 401; aviso firmado con monto alterado → 409; pedido PENDIENTE_PAGO y sin boleta: 401 / 409 MONTO_DISTINTO; pedido PENDIENTE_PAGO; boletas 0",
+      "vinculos": [
+        "pedido=13589986-e595-4973-b27b-33867ee1df3f",
+        "cid=4817aa81-62ad-4945-87cb-9be8385ed988",
+        "cid=fdd03781-1d7c-450d-b252-6703f8d67a79"
+      ],
+      "pasos": [
+        {
+          "texto": "Cantidad 0 → 400; 21 → 400; producto inexistente → 409; sin filas nuevas",
+          "ok": true,
+          "detalle": "400 / 400 / 409 PRODUCTO_NO_DISPONIBLE; pedidos 3 → 3",
+          "hora": "2026-12-08T23:09:54.054Z"
+        },
+        {
+          "texto": "Precio y total enviados por el navegador se ignoran",
+          "ok": true,
+          "detalle": "201; total 13470 (esperado 13470; enviado 3)",
+          "hora": "2026-12-08T23:09:54.090Z"
+        },
+        {
+          "texto": "El monto del pago lo obtiene payments desde orders (monto enviado = 1 se ignora)",
+          "ok": true,
+          "detalle": "201; monto en BD 13470",
+          "hora": "2026-12-08T23:09:54.252Z"
+        },
+        {
+          "texto": "Aviso sin firma → 401; aviso firmado con monto alterado → 409; pedido PENDIENTE_PAGO y sin boleta",
+          "ok": true,
+          "detalle": "401 / 409 MONTO_DISTINTO; pedido PENDIENTE_PAGO; boletas 0",
+          "hora": "2026-12-08T23:09:54.423Z"
+        }
+      ],
+      "evidencias": [
+        {
+          "id": "RUN04-E072",
+          "prueba": "PR06",
+          "tipo": "red",
+          "archivo": "RUN04/PR06/RUN04-E072-intercambios.json",
+          "descripcion": "Solicitudes inválidas y avisos alterados con sus respuestas",
+          "vinculo": "pedido=13589986-e595-4973-b27b-33867ee1df3f"
+        },
+        {
+          "id": "RUN04-E073",
+          "prueba": "PR06",
+          "tipo": "sql",
+          "archivo": "RUN04/PR06/RUN04-E073-bd-pedido-alterado.txt",
+          "descripcion": "El pedido sigue PENDIENTE_PAGO, pago PENDIENTE y sin boleta",
+          "vinculo": "pedido=13589986-e595-4973-b27b-33867ee1df3f"
+        },
+        {
+          "id": "RUN04-E074",
+          "prueba": "PR06",
+          "tipo": "log",
+          "archivo": "RUN04/PR06/RUN04-E074-traza-monto-alterado.txt",
+          "descripcion": "payments rechaza el aviso con monto distinto (MONTO_DISTINTO)",
+          "vinculo": "cid=4817aa81-62ad-4945-87cb-9be8385ed988"
+        }
+      ],
+      "inicio": "2026-12-08T23:09:53.712Z",
+      "fin": "2026-12-08T23:09:55.197Z"
+    },
+    {
+      "id": "PR07",
+      "ca": "CA07",
+      "flujo": "F05",
+      "req": [
+        "RNF4",
+        "RF4/CU6"
+      ],
+      "titulo": "Pago con orders detenido y recuperación",
+      "criterio": "Con orders detenido, iniciar el pago responde 503 y la pantalla de pago muestra un mensaje comprensible para el cliente, sin nombres de servicios, hosts ni puertos internos; no se crea fila en fk_payments.pagos; al reiniciar orders el mismo pedido se paga y queda PAGADO.",
+      "estado": "aprobada",
+      "motivo": null,
+      "esperado": "Con orders detenido, iniciar el pago responde 503 y la pantalla de pago muestra un mensaje comprensible para el cliente, sin nombres de servicios, hosts ni puertos internos; no se crea fila en fk_payments.pagos; al reiniciar orders el mismo pedido se paga y queda PAGADO.",
+      "observado": "docker stop fk-orders con pago.php abierto: unhealthy | POST R10 → 503; sin fila en fk_payments.pagos: 503; pagos 0 | Mensaje comprensible para el cliente y sin detalles internos: \"No pudimos completar la operación en este momento. Intenta nuevamente en unos segundos.\" | docker start fk-orders y salud: healthy | Reintento desde la misma pantalla → pago aprobado y pedido PAGADO: sello Pago confirmado; BD PAGADO",
+      "vinculos": [
+        "pedido=c1934660-485d-4991-acbf-0473071879a9",
+        "cid=15c638e1-e2b6-4559-8814-e04e199f5977"
+      ],
+      "pasos": [
+        {
+          "texto": "docker stop fk-orders con pago.php abierto",
+          "ok": true,
+          "detalle": "unhealthy",
+          "hora": "2026-12-08T23:09:57.600Z"
+        },
+        {
+          "texto": "POST R10 → 503; sin fila en fk_payments.pagos",
+          "ok": true,
+          "detalle": "503; pagos 0",
+          "hora": "2026-12-08T23:09:59.121Z"
+        },
+        {
+          "texto": "Mensaje comprensible para el cliente y sin detalles internos",
+          "ok": true,
+          "detalle": "\"No pudimos completar la operación en este momento. Intenta nuevamente en unos segundos.\"",
+          "hora": "2026-12-08T23:09:59.121Z"
+        },
+        {
+          "texto": "docker start fk-orders y salud",
+          "ok": true,
+          "detalle": "healthy",
+          "hora": "2026-12-08T23:10:05.695Z"
+        },
+        {
+          "texto": "Reintento desde la misma pantalla → pago aprobado y pedido PAGADO",
+          "ok": true,
+          "detalle": "sello Pago confirmado; BD PAGADO",
+          "hora": "2026-12-08T23:10:06.216Z"
+        }
+      ],
+      "evidencias": [
+        {
+          "id": "RUN04-E075",
+          "prueba": "PR07",
+          "tipo": "captura",
+          "archivo": "RUN04/PR07/RUN04-E075-escritorio-mensaje-orders-detenido.png",
+          "descripcion": "pago.php muestra el error con orders detenido",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E076",
+          "prueba": "PR07",
+          "tipo": "log",
+          "archivo": "RUN04/PR07/RUN04-E076-traza-pago-sin-orders.txt",
+          "descripcion": "payments no puede obtener el monto desde orders → 503",
+          "vinculo": "cid=15c638e1-e2b6-4559-8814-e04e199f5977"
+        },
+        {
+          "id": "RUN04-E077",
+          "prueba": "PR07",
+          "tipo": "sql",
+          "archivo": "RUN04/PR07/RUN04-E077-bd-sin-pago.txt",
+          "descripcion": "Sin efecto en pagos mientras orders no está",
+          "vinculo": "pedido=c1934660-485d-4991-acbf-0473071879a9"
+        },
+        {
+          "id": "RUN04-E078",
+          "prueba": "PR07",
+          "tipo": "captura",
+          "archivo": "RUN04/PR07/RUN04-E078-escritorio-boleta-tras-recuperar.png",
+          "descripcion": "El mismo pedido se paga después de reiniciar orders",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E079",
+          "prueba": "PR07",
+          "tipo": "sql",
+          "archivo": "RUN04/PR07/RUN04-E079-bd-despues.txt",
+          "descripcion": "Pedido y pago después de la recuperación",
+          "vinculo": "pedido=c1934660-485d-4991-acbf-0473071879a9"
+        },
+        {
+          "id": "RUN04-E080",
+          "prueba": "PR07",
+          "tipo": "red",
+          "archivo": "RUN04/PR07/RUN04-E080-escritorio-red-navegador.json",
+          "descripcion": "Red del navegador durante la prueba",
+          "vinculo": null
+        }
+      ],
+      "inicio": "2026-12-08T23:09:55.505Z",
+      "fin": "2026-12-08T23:10:06.361Z"
+    },
+    {
+      "id": "PR08",
+      "ca": "CA08",
+      "flujo": "F05",
+      "req": [
+        "RNF3",
+        "RNF4"
+      ],
+      "titulo": "GraphQL: agregación real, permisos, fallo parcial y límite",
+      "criterio": "G01 devuelve pedido (orders) + productos (inventory) + pago/boleta (payments) coherentes con la BD; con inventory detenido responde con producto null y error INVENTORY_UNAVAILABLE (no como dato completo); una consulta libre o distinta de la registrada → 400 OPERATION_NOT_ALLOWED; G02 con first sobre el límite configurado (50) → error BAD_REQUEST sin datos; G02 con CLIENTE → 403; pedido ajeno → NOT_FOUND.",
+      "estado": "aprobada",
+      "motivo": null,
+      "esperado": "G01 devuelve pedido (orders) + productos (inventory) + pago/boleta (payments) coherentes con la BD; con inventory detenido responde con producto null y error INVENTORY_UNAVAILABLE (no como dato completo); una consulta libre o distinta de la registrada → 400 OPERATION_NOT_ALLOWED; G02 con first sobre el límite configurado (50) → error BAD_REQUEST sin datos; G02 con CLIENTE → 403; pedido ajeno → NOT_FOUND.",
+      "observado": "G01 agrega orders (estado/total) + inventory (productos) + payments (folio), igual a la BD: 200; total 11980 (BD 11980); folio B-000001 (BD B-000001); llamadas a inventory 1 | Con inventory detenido: respuesta parcial MARCADA (producto null + error INVENTORY_UNAVAILABLE): 200; errores INVENTORY_UNAVAILABLE,INVENTORY_UNAVAILABLE | La boleta carga en la interfaz con inventory detenido: sello 'Pago confirmado' visible | La interfaz no presenta la boleta parcial como completa (aviso visible): Boleta incompleta: en este momento no pudimos obtener los nombres de los productos. Los montos son los registrados; vuelve a cargar en unos segundos. | Consulta libre/introspección y consulta distinta a la registrada → 400 OPERATION_NOT_ALLOWED: 400 OPERATION_NOT_ALLOWED / 400 | G02 (cola de despacho) como CLIENTE → 403: 403 | G02 con first=1000 (límite configurado 50) → error BAD_REQUEST sin datos: 200 BAD_REQUEST · first debe estar entre 1 y 50; data null | G01 de un pedido ajeno → NOT_FOUND sin datos: 200 NOT_FOUND",
+      "vinculos": [
+        "pedido=587dbf26-4e42-4c85-b33d-8a889508f702",
+        "cid=52d439b5-8b45-4916-8038-76d02088ff83",
+        "cid=fc1b122d-6c81-4dd2-aee5-2a7779b81135"
+      ],
+      "pasos": [
+        {
+          "texto": "G01 agrega orders (estado/total) + inventory (productos) + payments (folio), igual a la BD",
+          "ok": true,
+          "detalle": "200; total 11980 (BD 11980); folio B-000001 (BD B-000001); llamadas a inventory 1",
+          "hora": "2026-12-08T23:10:06.958Z"
+        },
+        {
+          "texto": "Con inventory detenido: respuesta parcial MARCADA (producto null + error INVENTORY_UNAVAILABLE)",
+          "ok": true,
+          "detalle": "200; errores INVENTORY_UNAVAILABLE,INVENTORY_UNAVAILABLE",
+          "hora": "2026-12-08T23:10:08.428Z"
+        },
+        {
+          "texto": "La boleta carga en la interfaz con inventory detenido",
+          "ok": true,
+          "detalle": "sello 'Pago confirmado' visible",
+          "hora": "2026-12-08T23:10:11.878Z"
+        },
+        {
+          "texto": "La interfaz no presenta la boleta parcial como completa (aviso visible)",
+          "ok": true,
+          "detalle": "Boleta incompleta: en este momento no pudimos obtener los nombres de los productos. Los montos son los registrados; vuelve a cargar en unos segundos.",
+          "hora": "2026-12-08T23:10:11.878Z"
+        },
+        {
+          "texto": "Consulta libre/introspección y consulta distinta a la registrada → 400 OPERATION_NOT_ALLOWED",
+          "ok": true,
+          "detalle": "400 OPERATION_NOT_ALLOWED / 400",
+          "hora": "2026-12-08T23:10:17.603Z"
+        },
+        {
+          "texto": "G02 (cola de despacho) como CLIENTE → 403",
+          "ok": true,
+          "detalle": "403",
+          "hora": "2026-12-08T23:10:17.603Z"
+        },
+        {
+          "texto": "G02 con first=1000 (límite configurado 50) → error BAD_REQUEST sin datos",
+          "ok": true,
+          "detalle": "200 BAD_REQUEST · first debe estar entre 1 y 50; data null",
+          "hora": "2026-12-08T23:10:17.618Z"
+        },
+        {
+          "texto": "G01 de un pedido ajeno → NOT_FOUND sin datos",
+          "ok": true,
+          "detalle": "200 NOT_FOUND",
+          "hora": "2026-12-08T23:10:17.640Z"
+        }
+      ],
+      "evidencias": [
+        {
+          "id": "RUN04-E081",
+          "prueba": "PR08",
+          "tipo": "captura",
+          "archivo": "RUN04/PR08/RUN04-E081-ui-boleta-inventory-detenido.png",
+          "descripcion": "boleta.php con inventory detenido: debe avisar que faltan datos",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E082",
+          "prueba": "PR08",
+          "tipo": "red",
+          "archivo": "RUN04/PR08/RUN04-E082-graphql.json",
+          "descripcion": "Consultas GraphQL y respuestas (completa, parcial, rechazadas)",
+          "vinculo": "pedido=587dbf26-4e42-4c85-b33d-8a889508f702"
+        },
+        {
+          "id": "RUN04-E083",
+          "prueba": "PR08",
+          "tipo": "log",
+          "archivo": "RUN04/PR08/RUN04-E083-traza-g01.txt",
+          "descripcion": "G01 completa",
+          "vinculo": "cid=52d439b5-8b45-4916-8038-76d02088ff83"
+        },
+        {
+          "id": "RUN04-E084",
+          "prueba": "PR08",
+          "tipo": "log",
+          "archivo": "RUN04/PR08/RUN04-E084-traza-g01-parcial.txt",
+          "descripcion": "G01 con inventory detenido",
+          "vinculo": "cid=fc1b122d-6c81-4dd2-aee5-2a7779b81135"
+        }
+      ],
+      "inicio": "2026-12-08T23:10:06.666Z",
+      "fin": "2026-12-08T23:10:18.843Z"
+    },
+    {
+      "id": "PR09",
+      "ca": "CA09",
+      "flujo": "F03",
+      "req": [
+        "RNF1"
+      ],
+      "titulo": "Sin sesión y con sesión expirada",
+      "criterio": "Sin cookie de sesión R09/R06 → 401 y orders no recibe la solicitud; con un JWT vencido → 401 TOKEN_EXPIRED sin datos; la interfaz de pago sin sesión no muestra datos de pedidos.",
+      "estado": "aprobada",
+      "motivo": null,
+      "esperado": "Sin cookie de sesión R09/R06 → 401 y orders no recibe la solicitud; con un JWT vencido → 401 TOKEN_EXPIRED sin datos; la interfaz de pago sin sesión no muestra datos de pedidos.",
+      "observado": "GET R09 sin sesión → 401; orders no recibe la solicitud: 401; líneas en orders con su cid: 0 | POST R06 sin sesión → 401; orders no recibe la solicitud: 401; líneas en orders: 0 | JWT vencido → 401 TOKEN_EXPIRED sin datos del pedido; orders no la recibe: 401 TOKEN_EXPIRED; sin datos true; líneas en orders: 0 | escritorio: la interfaz sin sesión pide ingresar y no muestra datos: cuenta.php: aviso true; boleta.php: \"Inicia sesión para ver tu boleta.\" | movil: la interfaz sin sesión pide ingresar y no muestra datos: cuenta.php: aviso true; boleta.php: \"Inicia sesión para ver tu boleta.\"",
+      "vinculos": [
+        "cid=d9ba074c-8727-4891-a26e-64b602d3140e",
+        "cid=1a594342-cf19-467c-a188-6d7179217710",
+        "cid=24e07cd1-c8fa-42bd-a3ae-2b0b167f1ff5"
+      ],
+      "pasos": [
+        {
+          "texto": "GET R09 sin sesión → 401; orders no recibe la solicitud",
+          "ok": true,
+          "detalle": "401; líneas en orders con su cid: 0",
+          "hora": "2026-12-08T23:10:20.116Z"
+        },
+        {
+          "texto": "POST R06 sin sesión → 401; orders no recibe la solicitud",
+          "ok": true,
+          "detalle": "401; líneas en orders: 0",
+          "hora": "2026-12-08T23:10:20.247Z"
+        },
+        {
+          "texto": "JWT vencido → 401 TOKEN_EXPIRED sin datos del pedido; orders no la recibe",
+          "ok": true,
+          "detalle": "401 TOKEN_EXPIRED; sin datos true; líneas en orders: 0",
+          "hora": "2026-12-08T23:10:20.387Z"
+        },
+        {
+          "texto": "escritorio: la interfaz sin sesión pide ingresar y no muestra datos",
+          "ok": true,
+          "detalle": "cuenta.php: aviso true; boleta.php: \"Inicia sesión para ver tu boleta.\"",
+          "hora": "2026-12-08T23:10:23.505Z"
+        },
+        {
+          "texto": "movil: la interfaz sin sesión pide ingresar y no muestra datos",
+          "ok": true,
+          "detalle": "cuenta.php: aviso true; boleta.php: \"Inicia sesión para ver tu boleta.\"",
+          "hora": "2026-12-08T23:10:26.313Z"
+        }
+      ],
+      "evidencias": [
+        {
+          "id": "RUN04-E085",
+          "prueba": "PR09",
+          "tipo": "red",
+          "archivo": "RUN04/PR09/RUN04-E085-intercambios.json",
+          "descripcion": "Solicitudes sin sesión y con sesión expirada (JWT enmascarado)",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E086",
+          "prueba": "PR09",
+          "tipo": "log",
+          "archivo": "RUN04/PR09/RUN04-E086-traza-sin-sesion.txt",
+          "descripcion": "Gateway rechaza y no enruta; orders sin líneas para esos cid",
+          "vinculo": "cid=d9ba074c-8727-4891-a26e-64b602d3140e"
+        },
+        {
+          "id": "RUN04-E087",
+          "prueba": "PR09",
+          "tipo": "captura",
+          "archivo": "RUN04/PR09/RUN04-E087-ui-cuenta-sin-sesion-escritorio.png",
+          "descripcion": "cuenta.php sin sesión (escritorio)",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E088",
+          "prueba": "PR09",
+          "tipo": "captura",
+          "archivo": "RUN04/PR09/RUN04-E088-ui-boleta-sin-sesion-escritorio.png",
+          "descripcion": "boleta.php de un pedido real sin sesión (escritorio)",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E089",
+          "prueba": "PR09",
+          "tipo": "captura",
+          "archivo": "RUN04/PR09/RUN04-E089-ui-cuenta-sin-sesion-movil.png",
+          "descripcion": "cuenta.php sin sesión (movil)",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E090",
+          "prueba": "PR09",
+          "tipo": "captura",
+          "archivo": "RUN04/PR09/RUN04-E090-ui-boleta-sin-sesion-movil.png",
+          "descripcion": "boleta.php de un pedido real sin sesión (movil)",
+          "vinculo": null
+        }
+      ],
+      "inicio": "2026-12-08T23:10:19.144Z",
+      "fin": "2026-12-08T23:10:26.316Z"
+    },
+    {
+      "id": "PR10",
+      "ca": "CA10",
+      "flujo": "F10",
+      "req": [
+        "RNF1",
+        "RF10/CU2–CU4"
+      ],
+      "titulo": "Rol sin permiso",
+      "criterio": "CLIENTE: R24, R29, R17, R42 y R19 → 403; DESPACHO: R30 crear usuario → 403; admin.php con CLIENTE muestra el aviso de acceso del personal y ninguna pestaña; nada cambia en la BD.",
+      "estado": "aprobada",
+      "motivo": null,
+      "esperado": "CLIENTE: R24, R29, R17, R42 y R19 → 403; DESPACHO: R30 crear usuario → 403; admin.php con CLIENTE muestra el aviso de acceso del personal y ninguna pestaña; nada cambia en la BD.",
+      "observado": "CLIENTE → R24 GET /clients: 403 FORBIDDEN cid=c07fe937 | CLIENTE → R29 GET /users: 403 FORBIDDEN cid=81459f47 | CLIENTE → R17 GET /orders/dispatch-queue: 403 FORBIDDEN cid=c9e38401 | CLIENTE → R42 GET /orders/kitchen-stream: 403 FORBIDDEN cid=588d6b4b | CLIENTE → R19 GET /reports/sales: 403 FORBIDDEN cid=66069fc8 | DESPACHO → R30 POST /users: 403 FORBIDDEN cid=11fe6f86 | Sin cambios en fk_auth.cuentas: 6 → 6 | escritorio: admin.php como CLIENTE sin pestañas y con aviso: pestañas 0; \"Ingresa con una cuenta del personal que tenga permisos de administraci\" | movil: admin.php como CLIENTE sin pestañas y con aviso: pestañas 0; \"Ingresa con una cuenta del personal que tenga permisos de administraci\"",
+      "vinculos": [
+        "cid=c07fe937-70df-4130-ba34-db76816e2cfc",
+        "cid=81459f47-793a-4356-ac89-8d4a6cb8b467",
+        "cid=c9e38401-68bc-485b-abf0-52bd6a26e48f",
+        "cid=588d6b4b-f2ae-4728-a40e-6f07fe0084aa",
+        "cid=66069fc8-498a-4801-9885-343f9c548e08",
+        "cid=11fe6f86-f609-4055-a518-4f475189e142"
+      ],
+      "pasos": [
+        {
+          "texto": "CLIENTE → R24 GET /clients",
+          "ok": true,
+          "detalle": "403 FORBIDDEN cid=c07fe937",
+          "hora": "2026-12-08T23:10:26.942Z"
+        },
+        {
+          "texto": "CLIENTE → R29 GET /users",
+          "ok": true,
+          "detalle": "403 FORBIDDEN cid=81459f47",
+          "hora": "2026-12-08T23:10:26.942Z"
+        },
+        {
+          "texto": "CLIENTE → R17 GET /orders/dispatch-queue",
+          "ok": true,
+          "detalle": "403 FORBIDDEN cid=c9e38401",
+          "hora": "2026-12-08T23:10:26.942Z"
+        },
+        {
+          "texto": "CLIENTE → R42 GET /orders/kitchen-stream",
+          "ok": true,
+          "detalle": "403 FORBIDDEN cid=588d6b4b",
+          "hora": "2026-12-08T23:10:26.942Z"
+        },
+        {
+          "texto": "CLIENTE → R19 GET /reports/sales",
+          "ok": true,
+          "detalle": "403 FORBIDDEN cid=66069fc8",
+          "hora": "2026-12-08T23:10:26.942Z"
+        },
+        {
+          "texto": "DESPACHO → R30 POST /users",
+          "ok": true,
+          "detalle": "403 FORBIDDEN cid=11fe6f86",
+          "hora": "2026-12-08T23:10:26.942Z"
+        },
+        {
+          "texto": "Sin cambios en fk_auth.cuentas",
+          "ok": true,
+          "detalle": "6 → 6",
+          "hora": "2026-12-08T23:10:26.942Z"
+        },
+        {
+          "texto": "escritorio: admin.php como CLIENTE sin pestañas y con aviso",
+          "ok": true,
+          "detalle": "pestañas 0; \"Ingresa con una cuenta del personal que tenga permisos de administraci\"",
+          "hora": "2026-12-08T23:10:31.599Z"
+        },
+        {
+          "texto": "movil: admin.php como CLIENTE sin pestañas y con aviso",
+          "ok": true,
+          "detalle": "pestañas 0; \"Ingresa con una cuenta del personal que tenga permisos de administraci\"",
+          "hora": "2026-12-08T23:10:35.243Z"
+        }
+      ],
+      "evidencias": [
+        {
+          "id": "RUN04-E091",
+          "prueba": "PR10",
+          "tipo": "red",
+          "archivo": "RUN04/PR10/RUN04-E091-intercambios.json",
+          "descripcion": "Llamadas protegidas con roles sin el permiso",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E092",
+          "prueba": "PR10",
+          "tipo": "log",
+          "archivo": "RUN04/PR10/RUN04-E092-traza-denegado.txt",
+          "descripcion": "Auth: permiso DENEGADO (fk_auth.rol_permisos); el gateway no enruta",
+          "vinculo": "cid=c07fe937-70df-4130-ba34-db76816e2cfc"
+        },
+        {
+          "id": "RUN04-E093",
+          "prueba": "PR10",
+          "tipo": "captura",
+          "archivo": "RUN04/PR10/RUN04-E093-ui-admin-como-cliente-escritorio.png",
+          "descripcion": "admin.php abierto por un CLIENTE (escritorio)",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E094",
+          "prueba": "PR10",
+          "tipo": "captura",
+          "archivo": "RUN04/PR10/RUN04-E094-ui-admin-como-cliente-movil.png",
+          "descripcion": "admin.php abierto por un CLIENTE (movil)",
+          "vinculo": null
+        }
+      ],
+      "inicio": "2026-12-08T23:10:26.628Z",
+      "fin": "2026-12-08T23:10:35.246Z"
+    },
+    {
+      "id": "PR11",
+      "ca": "CA11",
+      "flujo": "F06",
+      "req": [
+        "RNF1",
+        "RF8"
+      ],
+      "titulo": "Recurso ajeno (pedido, boleta, PDF y GraphQL)",
+      "criterio": "Un segundo cliente que pide el pedido, la boleta, el PDF o G01 del primero recibe 404/NOT_FOUND sin datos del pedido; el dueño sí los ve; la BD no cambia.",
+      "estado": "aprobada",
+      "motivo": null,
+      "esperado": "Un segundo cliente que pide el pedido, la boleta, el PDF o G01 del primero recibe 404/NOT_FOUND sin datos del pedido; el dueño sí los ve; la BD no cambia.",
+      "observado": "Cliente A (dueño): pedido 200, boleta 200, G01 con datos: 200 / 200 / G01 con datos | Cliente B: pedido 404, boleta 404, PDF 404, G01 NOT_FOUND; sin datos del pedido: 404 / 404 / 404 / G01 NOT_FOUND | BD sin cambios: pedido idéntico antes y después",
+      "vinculos": [
+        "pedido=587dbf26-4e42-4c85-b33d-8a889508f702",
+        "cid=3336ded1-3346-414e-923d-0130ec891930",
+        "cid=65527fca-9c1f-487c-bb9b-3d45a5c02c9e",
+        "cid=96c290f5-160f-4d6f-9cfb-3e90e2822eb1",
+        "cid=6d724763-2027-4872-9e2c-3389f1deb5e5"
+      ],
+      "pasos": [
+        {
+          "texto": "Cliente A (dueño): pedido 200, boleta 200, G01 con datos",
+          "ok": true,
+          "detalle": "200 / 200 / G01 con datos",
+          "hora": "2026-12-08T23:10:35.996Z"
+        },
+        {
+          "texto": "Cliente B: pedido 404, boleta 404, PDF 404, G01 NOT_FOUND; sin datos del pedido",
+          "ok": true,
+          "detalle": "404 / 404 / 404 / G01 NOT_FOUND",
+          "hora": "2026-12-08T23:10:35.996Z"
+        },
+        {
+          "texto": "BD sin cambios",
+          "ok": true,
+          "detalle": "pedido idéntico antes y después",
+          "hora": "2026-12-08T23:10:35.996Z"
+        }
+      ],
+      "evidencias": [
+        {
+          "id": "RUN04-E095",
+          "prueba": "PR11",
+          "tipo": "red",
+          "archivo": "RUN04/PR11/RUN04-E095-intercambios.json",
+          "descripcion": "Dueño vs. otro cliente (REST y GraphQL)",
+          "vinculo": "pedido=587dbf26-4e42-4c85-b33d-8a889508f702"
+        },
+        {
+          "id": "RUN04-E096",
+          "prueba": "PR11",
+          "tipo": "sql",
+          "archivo": "RUN04/PR11/RUN04-E096-bd-antes-despues.txt",
+          "descripcion": "El pedido no cambia",
+          "vinculo": "pedido=587dbf26-4e42-4c85-b33d-8a889508f702"
+        },
+        {
+          "id": "RUN04-E097",
+          "prueba": "PR11",
+          "tipo": "log",
+          "archivo": "RUN04/PR11/RUN04-E097-traza-ajeno.txt",
+          "descripcion": "orders/graphql responden NOT_FOUND al no ser el dueño",
+          "vinculo": "cid=3336ded1-3346-414e-923d-0130ec891930"
+        }
+      ],
+      "inicio": "2026-12-08T23:10:35.552Z",
+      "fin": "2026-12-08T23:10:37.052Z"
+    },
+    {
+      "id": "PR12",
+      "ca": "CA12",
+      "flujo": "F13",
+      "req": [
+        "RNF1",
+        "RNF2"
+      ],
+      "titulo": "Acceso directo a los servicios privados",
+      "criterio": "Desde un contenedor dentro de la red interna: sin credencial de servicio → 401; con credencial inventada → 401; con JWT forjado (otra clave) → 401; gRPC a orders sin credencial → UNAUTHENTICATED. Los puertos internos no se publican al equipo.",
+      "estado": "aprobada",
+      "motivo": null,
+      "esperado": "Desde un contenedor dentro de la red interna: sin credencial de servicio → 401; con credencial inventada → 401; con JWT forjado (otra clave) → 401; gRPC a orders sin credencial → UNAUTHENTICATED. Los puertos internos no se publican al equipo.",
+      "observado": "Sin credencial de servicio → 401: {\"status\":401,\"codigo\":\"UNAUTHORIZED\",\"mensaje\":\"Falta credencial de servicio\",\"huella\":null,\"cid\":\"intruso-sin-credencial\"} | Credencial inventada → 401: {\"status\":401,\"codigo\":\"UNAUTHORIZED\",\"mensaje\":\"Credencial de servicio inválida\",\"huella\":\"ddb2a862\",\"cid\":\"intruso-credencial-falsa\"} | Credencial válida + JWT forjado con otra clave → 401: {\"status\":401,\"codigo\":\"UNAUTHORIZED\",\"mensaje\":\"Token con clave desconocida\",\"huella\":\"(credencial real, se omite)\",\"cid\":\"intruso-jwt-forjado\"} | gRPC StreamKitchenOrders sin credencial y con una inventada → UNAUTHENTICATED: {\"destino\":\"orders:50051\",\"sinCredencial\":\"UNAUTHENTICATED\",\"credencialFalsa\":\"UNAUTHENTICATED\",\"cids\":[\"grpc-sin-credencial-1796771438327\",\"grpc-credencial-falsa-1796771438327\"]} | Solo frontend, gateway y simuladores publican puertos (Vault solo en 127.0.0.1): publican: fk-frontend, fk-gateway, fk-servipag, fk-correo, fk-vault",
+      "vinculos": [
+        "cid=intruso-sin-credencial",
+        "cid=intruso-credencial-falsa",
+        "cid=intruso-jwt-forjado"
+      ],
+      "pasos": [
+        {
+          "texto": "Sin credencial de servicio → 401",
+          "ok": true,
+          "detalle": "{\"status\":401,\"codigo\":\"UNAUTHORIZED\",\"mensaje\":\"Falta credencial de servicio\",\"huella\":null,\"cid\":\"intruso-sin-credencial\"}",
+          "hora": "2026-12-08T23:10:38.406Z"
+        },
+        {
+          "texto": "Credencial inventada → 401",
+          "ok": true,
+          "detalle": "{\"status\":401,\"codigo\":\"UNAUTHORIZED\",\"mensaje\":\"Credencial de servicio inválida\",\"huella\":\"ddb2a862\",\"cid\":\"intruso-credencial-falsa\"}",
+          "hora": "2026-12-08T23:10:38.406Z"
+        },
+        {
+          "texto": "Credencial válida + JWT forjado con otra clave → 401",
+          "ok": true,
+          "detalle": "{\"status\":401,\"codigo\":\"UNAUTHORIZED\",\"mensaje\":\"Token con clave desconocida\",\"huella\":\"(credencial real, se omite)\",\"cid\":\"intruso-jwt-forjado\"}",
+          "hora": "2026-12-08T23:10:38.406Z"
+        },
+        {
+          "texto": "gRPC StreamKitchenOrders sin credencial y con una inventada → UNAUTHENTICATED",
+          "ok": true,
+          "detalle": "{\"destino\":\"orders:50051\",\"sinCredencial\":\"UNAUTHENTICATED\",\"credencialFalsa\":\"UNAUTHENTICATED\",\"cids\":[\"grpc-sin-credencial-1796771438327\",\"grpc-credencial-falsa-1796771438327\"]}",
+          "hora": "2026-12-08T23:10:38.406Z"
+        },
+        {
+          "texto": "Solo frontend, gateway y simuladores publican puertos (Vault solo en 127.0.0.1)",
+          "ok": true,
+          "detalle": "publican: fk-frontend, fk-gateway, fk-servipag, fk-correo, fk-vault",
+          "hora": "2026-12-08T23:10:38.526Z"
+        }
+      ],
+      "evidencias": [
+        {
+          "id": "RUN04-E098",
+          "prueba": "PR12",
+          "tipo": "salida",
+          "archivo": "RUN04/PR12/RUN04-E098-sondas.json",
+          "descripcion": "Resultado de las sondas desde dentro de la red interna",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E099",
+          "prueba": "PR12",
+          "tipo": "salida",
+          "archivo": "RUN04/PR12/RUN04-E099-puertos-publicados.txt",
+          "descripcion": "docker ps: puertos publicados por cada contenedor",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E100",
+          "prueba": "PR12",
+          "tipo": "log",
+          "archivo": "RUN04/PR12/RUN04-E100-orders-rechazos.txt",
+          "descripcion": "fk-orders: [RECHAZADO] para cada intento",
+          "vinculo": null
+        }
+      ],
+      "inicio": "2026-12-08T23:10:37.360Z",
+      "fin": "2026-12-08T23:10:39.222Z"
+    },
+    {
+      "id": "PR14",
+      "ca": "CA14",
+      "flujo": "F07",
+      "req": [
+        "RF13/CU9",
+        "RNF1"
+      ],
+      "titulo": "Despacho en vivo por gRPC desde la interfaz",
+      "criterio": "Con despacho.php abierto (stream R42 → gRPC), un pedido pagado aparece sin recargar (NUEVO); los cambios EN_PREPARACION → EN_CAMINO → ENTREGADO se reflejan y quedan en la BD; PAGADO → ENTREGADO directo → 409.",
+      "estado": "aprobada",
+      "motivo": null,
+      "esperado": "Con despacho.php abierto (stream R42 → gRPC), un pedido pagado aparece sin recargar (NUEVO); los cambios EN_PREPARACION → EN_CAMINO → ENTREGADO se reflejan y quedan en la BD; PAGADO → ENTREGADO directo → 409.",
+      "observado": "despacho.php conectada en vivo (R42 → gRPC StreamKitchenOrders → SSE): ● En vivo por gRPC (StreamKitchenOrders) | El pedido pagado aparece sin recargar (evento NUEVO): 3 ms después del pago; pedido 25C390A9 | Transición inválida PAGADO → ENTREGADO → 409: 409 | Botón \"Tomar e imprimir orden\" → EN_PREPARACION en pantalla y en la BD: pantalla true; BD EN_PREPARACION | Botón \"Entregar a chofer\" → EN_CAMINO en pantalla y en la BD: pantalla true; BD EN_CAMINO | Marcar entregado → sale de la cola (SALE_DE_COLA) y queda ENTREGADO: sale true; BD ENTREGADO",
+      "vinculos": [
+        "pedido=25c390a9-6748-4c5f-8240-45ce00416415"
+      ],
+      "pasos": [
+        {
+          "texto": "despacho.php conectada en vivo (R42 → gRPC StreamKitchenOrders → SSE)",
+          "ok": true,
+          "detalle": "● En vivo por gRPC (StreamKitchenOrders)",
+          "hora": "2026-12-08T23:10:40.548Z"
+        },
+        {
+          "texto": "El pedido pagado aparece sin recargar (evento NUEVO)",
+          "ok": true,
+          "detalle": "3 ms después del pago; pedido 25C390A9",
+          "hora": "2026-12-08T23:10:40.801Z"
+        },
+        {
+          "texto": "Transición inválida PAGADO → ENTREGADO → 409",
+          "ok": true,
+          "detalle": "409",
+          "hora": "2026-12-08T23:10:40.893Z"
+        },
+        {
+          "texto": "Botón \"Tomar e imprimir orden\" → EN_PREPARACION en pantalla y en la BD",
+          "ok": true,
+          "detalle": "pantalla true; BD EN_PREPARACION",
+          "hora": "2026-12-08T23:10:41.229Z"
+        },
+        {
+          "texto": "Botón \"Entregar a chofer\" → EN_CAMINO en pantalla y en la BD",
+          "ok": true,
+          "detalle": "pantalla true; BD EN_CAMINO",
+          "hora": "2026-12-08T23:10:41.605Z"
+        },
+        {
+          "texto": "Marcar entregado → sale de la cola (SALE_DE_COLA) y queda ENTREGADO",
+          "ok": true,
+          "detalle": "sale true; BD ENTREGADO",
+          "hora": "2026-12-08T23:10:42.003Z"
+        }
+      ],
+      "evidencias": [
+        {
+          "id": "RUN04-E101",
+          "prueba": "PR14",
+          "tipo": "captura",
+          "archivo": "RUN04/PR14/RUN04-E101-01-cola-en-vivo.png",
+          "descripcion": "Cola de cocina conectada en vivo",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E102",
+          "prueba": "PR14",
+          "tipo": "captura",
+          "archivo": "RUN04/PR14/RUN04-E102-02-pedido-nuevo.png",
+          "descripcion": "La tarjeta del pedido nuevo llega por gRPC/SSE (aviso arriba y tarjeta en la cola)",
+          "vinculo": "pedido=25c390a9-6748-4c5f-8240-45ce00416415"
+        },
+        {
+          "id": "RUN04-E103",
+          "prueba": "PR14",
+          "tipo": "captura",
+          "archivo": "RUN04/PR14/RUN04-E103-03-en_preparacion.png",
+          "descripcion": "Estado EN_PREPARACION reflejado en la cola",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E104",
+          "prueba": "PR14",
+          "tipo": "captura",
+          "archivo": "RUN04/PR14/RUN04-E104-03-en_camino.png",
+          "descripcion": "Estado EN_CAMINO reflejado en la cola",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E105",
+          "prueba": "PR14",
+          "tipo": "captura",
+          "archivo": "RUN04/PR14/RUN04-E105-04-entregado.png",
+          "descripcion": "El pedido entregado sale de la cola",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E106",
+          "prueba": "PR14",
+          "tipo": "sql",
+          "archivo": "RUN04/PR14/RUN04-E106-bd-pedido-y-ordenes.txt",
+          "descripcion": "Persistencia de estados y orden de despacho",
+          "vinculo": "pedido=25c390a9-6748-4c5f-8240-45ce00416415"
+        },
+        {
+          "id": "RUN04-E107",
+          "prueba": "PR14",
+          "tipo": "log",
+          "archivo": "RUN04/PR14/RUN04-E107-orders-grpc.txt",
+          "descripcion": "fk-orders: servidor gRPC (snapshot, NUEVO, CAMBIO_ESTADO, SALE_DE_COLA)",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E108",
+          "prueba": "PR14",
+          "tipo": "log",
+          "archivo": "RUN04/PR14/RUN04-E108-gateway-grpc.txt",
+          "descripcion": "fk-gateway: cliente gRPC y reenvío SSE al navegador",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E109",
+          "prueba": "PR14",
+          "tipo": "red",
+          "archivo": "RUN04/PR14/RUN04-E109-red-navegador.json",
+          "descripcion": "Red del navegador (R42 y R18)",
+          "vinculo": null
+        }
+      ],
+      "inicio": "2026-12-08T23:10:39.533Z",
+      "fin": "2026-12-08T23:10:42.994Z"
+    },
+    {
+      "id": "PR15",
+      "ca": "CA15",
+      "flujo": "F08",
+      "req": [
+        "RF9/CU8"
+      ],
+      "titulo": "Reporte de ventas con la venta nueva y exportación",
+      "criterio": "El reporte (R19) del período incluye el pedido pagado en la ejecución (frescura ≤ 30 s, ingesta por outbox); la pestaña muestra el reporte; PDF y Excel se descargan (R33); DESPACHO → 403; rango > 366 días → 400.",
+      "estado": "aprobada",
+      "motivo": null,
+      "esperado": "El reporte (R19) del período incluye el pedido pagado en la ejecución (frescura ≤ 30 s, ingesta por outbox); la pestaña muestra el reporte; PDF y Excel se descargan (R33); DESPACHO → 403; rango > 366 días → 400.",
+      "observado": "R19 coincide con los pedidos pagados en fk_orders (frescura de la ingesta por outbox): 200: 5 pedidos / $55410; BD 5 / $55410; 0 s de espera | Reporte sin datos personales: sin correo, RUN ni dirección | DESPACHO → 403; rango > 366 días → 400: 403 / 400 | La pantalla muestra el total del reporte: incluye $55410 | Descarga PDF (R33): reporte-ventas_2026-12-07_2026-12-09.pdf 2504 B | Descarga XLSX (R33): reporte-ventas_2026-12-07_2026-12-09.xlsx 9366 B",
+      "vinculos": [
+        "cid=ec63ba8e-394d-42d5-8c49-2835fe01901d"
+      ],
+      "pasos": [
+        {
+          "texto": "R19 coincide con los pedidos pagados en fk_orders (frescura de la ingesta por outbox)",
+          "ok": true,
+          "detalle": "200: 5 pedidos / $55410; BD 5 / $55410; 0 s de espera",
+          "hora": "2026-12-08T23:10:44.149Z"
+        },
+        {
+          "texto": "Reporte sin datos personales",
+          "ok": true,
+          "detalle": "sin correo, RUN ni dirección",
+          "hora": "2026-12-08T23:10:44.149Z"
+        },
+        {
+          "texto": "DESPACHO → 403; rango > 366 días → 400",
+          "ok": true,
+          "detalle": "403 / 400",
+          "hora": "2026-12-08T23:10:44.170Z"
+        },
+        {
+          "texto": "La pantalla muestra el total del reporte",
+          "ok": true,
+          "detalle": "incluye $55410",
+          "hora": "2026-12-08T23:10:47.931Z"
+        },
+        {
+          "texto": "Descarga PDF (R33)",
+          "ok": true,
+          "detalle": "reporte-ventas_2026-12-07_2026-12-09.pdf 2504 B",
+          "hora": "2026-12-08T23:10:48.097Z"
+        },
+        {
+          "texto": "Descarga XLSX (R33)",
+          "ok": true,
+          "detalle": "reporte-ventas_2026-12-07_2026-12-09.xlsx 9366 B",
+          "hora": "2026-12-08T23:10:48.281Z"
+        }
+      ],
+      "evidencias": [
+        {
+          "id": "RUN04-E110",
+          "prueba": "PR15",
+          "tipo": "mongo",
+          "archivo": "RUN04/PR15/RUN04-E110-mongo-ventas.txt",
+          "descripcion": "MongoDB fk_analytics: colecciones y documentos (ingesta desde orders)",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E111",
+          "prueba": "PR15",
+          "tipo": "sql",
+          "archivo": "RUN04/PR15/RUN04-E111-bd-pagados.txt",
+          "descripcion": "Referencia en la base transaccional",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E112",
+          "prueba": "PR15",
+          "tipo": "captura",
+          "archivo": "RUN04/PR15/RUN04-E112-ui-reporte.png",
+          "descripcion": "admin.php → Reporte de ventas (dueño)",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E113",
+          "prueba": "PR15",
+          "tipo": "archivo",
+          "archivo": "RUN04/PR15/RUN04-E113-reporte-ventas_2026-12-07_2026-12-09.pdf",
+          "descripcion": "Reporte descargado desde la interfaz (PDF)",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E114",
+          "prueba": "PR15",
+          "tipo": "archivo",
+          "archivo": "RUN04/PR15/RUN04-E114-reporte-ventas_2026-12-07_2026-12-09.xlsx",
+          "descripcion": "Reporte descargado desde la interfaz (XLSX)",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E115",
+          "prueba": "PR15",
+          "tipo": "red",
+          "archivo": "RUN04/PR15/RUN04-E115-intercambios.json",
+          "descripcion": "Consultas al reporte (incluye esperas de consistencia)",
+          "vinculo": null
+        }
+      ],
+      "inicio": "2026-12-08T23:10:43.307Z",
+      "fin": "2026-12-08T23:10:48.287Z"
+    },
+    {
+      "id": "PR16",
+      "ca": "CA16",
+      "flujo": "F10",
+      "req": [
+        "RF10/CU2–CU4",
+        "RNF1"
+      ],
+      "titulo": "Privilegios editables sin escalamiento",
+      "criterio": "ADMIN da y quita clientes.ver al rol DUEÑO (200, reflejado en fk_auth.rol_permisos); el DUEÑO no puede darse permisos que no tiene (403); ADMIN lista clientes con RUN enmascarado.",
+      "estado": "aprobada",
+      "motivo": null,
+      "esperado": "ADMIN da y quita clientes.ver al rol DUEÑO (200, reflejado en fk_auth.rol_permisos); el DUEÑO no puede darse permisos que no tiene (403); ADMIN lista clientes con RUN enmascarado.",
+      "observado": "Dueño sin clientes.ver → 403 y no puede dárselo (403): 403 / 403 | ADMIN se lo da → fila en fk_auth.rol_permisos; dueño ve clientes (RUN enmascarado): 200; BD 1; lista 200 (3 filas, RUN enmascarado true) | ADMIN lo quita → fila eliminada; dueño vuelve a 403: 200; BD 0; 403",
+      "vinculos": [
+        "cid=24a293ff-1262-4125-a75f-3aca2272eb24",
+        "cid=fcd386e1-d80a-491c-89c1-78f2e0e8537e",
+        "cid=ae07b6ad-10fc-480c-9d8f-5eb3715adb27"
+      ],
+      "pasos": [
+        {
+          "texto": "Dueño sin clientes.ver → 403 y no puede dárselo (403)",
+          "ok": true,
+          "detalle": "403 / 403",
+          "hora": "2026-12-08T23:10:49.666Z"
+        },
+        {
+          "texto": "ADMIN se lo da → fila en fk_auth.rol_permisos; dueño ve clientes (RUN enmascarado)",
+          "ok": true,
+          "detalle": "200; BD 1; lista 200 (3 filas, RUN enmascarado true)",
+          "hora": "2026-12-08T23:10:49.666Z"
+        },
+        {
+          "texto": "ADMIN lo quita → fila eliminada; dueño vuelve a 403",
+          "ok": true,
+          "detalle": "200; BD 0; 403",
+          "hora": "2026-12-08T23:10:49.666Z"
+        }
+      ],
+      "evidencias": [
+        {
+          "id": "RUN04-E116",
+          "prueba": "PR16",
+          "tipo": "red",
+          "archivo": "RUN04/PR16/RUN04-E116-intercambios.json",
+          "descripcion": "Cambios de privilegios y su efecto",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E117",
+          "prueba": "PR16",
+          "tipo": "sql",
+          "archivo": "RUN04/PR16/RUN04-E117-bd-rol-permisos.txt",
+          "descripcion": "Permisos del rol DUENO al terminar (restaurados)",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E118",
+          "prueba": "PR16",
+          "tipo": "log",
+          "archivo": "RUN04/PR16/RUN04-E118-traza-escalamiento.txt",
+          "descripcion": "Auth rechaza el autoescalamiento del dueño",
+          "vinculo": "cid=24a293ff-1262-4125-a75f-3aca2272eb24"
+        }
+      ],
+      "inicio": "2026-12-08T23:10:48.593Z",
+      "fin": "2026-12-08T23:10:50.557Z"
+    },
+    {
+      "id": "PR17",
+      "ca": "CA17",
+      "flujo": "F11",
+      "req": [
+        "RF4/CU6"
+      ],
+      "titulo": "Pago por depósito confirmado por el personal",
+      "criterio": "El cliente inicia un pago DEPOSITO (pendiente); un CLIENTE no puede confirmarlo (403); el ADMIN lo confirma con N° de operación (200, folio) y el pedido queda PAGADO; el mismo N° de operación otra vez → 422.",
+      "estado": "aprobada",
+      "motivo": null,
+      "esperado": "El cliente inicia un pago DEPOSITO (pendiente); un CLIENTE no puede confirmarlo (403); el ADMIN lo confirma con N° de operación (200, folio) y el pedido queda PAGADO; el mismo N° de operación otra vez → 422.",
+      "observado": "Pago DEPOSITO pendiente con instrucciones y visible para el ADMIN: 201; pendientes 1 | CLIENTE no confirma (403); ADMIN confirma (200, folio): 403 / 200 B-000006 | Pedido PAGADO en la BD; N° de operación repetido → 422: BD PAGADO; repetido 422",
+      "vinculos": [
+        "pedido=7df72cdf-be9f-46fc-a101-eaa0974adedb",
+        "cid=3883006f-77f7-4991-9a8a-74952ecc9c08"
+      ],
+      "pasos": [
+        {
+          "texto": "Pago DEPOSITO pendiente con instrucciones y visible para el ADMIN",
+          "ok": true,
+          "detalle": "201; pendientes 1",
+          "hora": "2026-12-08T23:10:51.978Z"
+        },
+        {
+          "texto": "CLIENTE no confirma (403); ADMIN confirma (200, folio)",
+          "ok": true,
+          "detalle": "403 / 200 B-000006",
+          "hora": "2026-12-08T23:10:51.978Z"
+        },
+        {
+          "texto": "Pedido PAGADO en la BD; N° de operación repetido → 422",
+          "ok": true,
+          "detalle": "BD PAGADO; repetido 422",
+          "hora": "2026-12-08T23:10:51.978Z"
+        }
+      ],
+      "evidencias": [
+        {
+          "id": "RUN04-E119",
+          "prueba": "PR17",
+          "tipo": "red",
+          "archivo": "RUN04/PR17/RUN04-E119-intercambios.json",
+          "descripcion": "Pago por depósito y confirmación",
+          "vinculo": "pedido=7df72cdf-be9f-46fc-a101-eaa0974adedb"
+        },
+        {
+          "id": "RUN04-E120",
+          "prueba": "PR17",
+          "tipo": "sql",
+          "archivo": "RUN04/PR17/RUN04-E120-bd-deposito.txt",
+          "descripcion": "Persistencia del depósito confirmado",
+          "vinculo": "pedido=7df72cdf-be9f-46fc-a101-eaa0974adedb"
+        },
+        {
+          "id": "RUN04-E121",
+          "prueba": "PR17",
+          "tipo": "log",
+          "archivo": "RUN04/PR17/RUN04-E121-traza-confirmacion.txt",
+          "descripcion": "Confirmación: payments aprueba y orders marca PAGADO",
+          "vinculo": "cid=3883006f-77f7-4991-9a8a-74952ecc9c08"
+        }
+      ],
+      "inicio": "2026-12-08T23:10:50.857Z",
+      "fin": "2026-12-08T23:10:52.439Z"
+    },
+    {
+      "id": "PR18",
+      "ca": "CA18",
+      "flujo": "F12",
+      "req": [
+        "RNF6"
+      ],
+      "titulo": "Bitácora con el mismo identificador de correlación",
+      "criterio": "Una acción que cambia datos y un rechazo 403 de la ejecución aparecen en R32 y en MongoDB fk_auditoria con el mismo correlationId, ruta, estado y rol, sin datos personales (IP en hash).",
+      "estado": "aprobada",
+      "motivo": null,
+      "esperado": "Una acción que cambia datos y un rechazo 403 de la ejecución aparecen en R32 y en MongoDB fk_auditoria con el mismo correlationId, ruta, estado y rol, sin datos personales (IP en hash).",
+      "observado": "La escritura (crear pedido) está en R32 con su cid, ruta, estado y rol: R06 201 OK rol CLIENTE | El rechazo 403 está en R32 como RECHAZADO: R24 403 RECHAZADO FORBIDDEN | En MongoDB fk_auditoria con los mismos cid y sin datos personales (IP en hash): sin correo, dirección, contraseña ni cookies",
+      "vinculos": [
+        "cid=691e8b7f-0afc-4d51-ac2b-4e9055f7f6fa",
+        "cid=c07fe937-70df-4130-ba34-db76816e2cfc"
+      ],
+      "pasos": [
+        {
+          "texto": "La escritura (crear pedido) está en R32 con su cid, ruta, estado y rol",
+          "ok": true,
+          "detalle": "R06 201 OK rol CLIENTE",
+          "hora": "2026-12-08T23:10:53.065Z"
+        },
+        {
+          "texto": "El rechazo 403 está en R32 como RECHAZADO",
+          "ok": true,
+          "detalle": "R24 403 RECHAZADO FORBIDDEN",
+          "hora": "2026-12-08T23:10:53.065Z"
+        },
+        {
+          "texto": "En MongoDB fk_auditoria con los mismos cid y sin datos personales (IP en hash)",
+          "ok": true,
+          "detalle": "sin correo, dirección, contraseña ni cookies",
+          "hora": "2026-12-08T23:10:54.517Z"
+        }
+      ],
+      "evidencias": [
+        {
+          "id": "RUN04-E122",
+          "prueba": "PR18",
+          "tipo": "mongo",
+          "archivo": "RUN04/PR18/RUN04-E122-mongo-auditoria.txt",
+          "descripcion": "Documentos de fk_auditoria.eventos de esos cid",
+          "vinculo": "cid=691e8b7f-0afc-4d51-ac2b-4e9055f7f6fa"
+        },
+        {
+          "id": "RUN04-E123",
+          "prueba": "PR18",
+          "tipo": "red",
+          "archivo": "RUN04/PR18/RUN04-E123-intercambios.json",
+          "descripcion": "Consulta de la bitácora por correlationId (R32)",
+          "vinculo": null
+        }
+      ],
+      "inicio": "2026-12-08T23:10:52.746Z",
+      "fin": "2026-12-08T23:10:54.520Z"
+    },
+    {
+      "id": "PR22",
+      "ca": "CA22",
+      "flujo": "F03",
+      "req": [
+        "RF15",
+        "RNF1"
+      ],
+      "titulo": "Validaciones y mensajes en móvil y escritorio",
+      "criterio": "En 390×844 y 1366×768: login con clave errónea muestra el mensaje del servidor sin entrar; el menú colapsado se abre; el carrito vacío avisa; los formularios marcan campos obligatorios.",
+      "estado": "aprobada",
+      "motivo": null,
+      "esperado": "En 390×844 y 1366×768: login con clave errónea muestra el mensaje del servidor sin entrar; el menú colapsado se abre; el carrito vacío avisa; los formularios marcan campos obligatorios.",
+      "observado": "escritorio: clave errónea → mensaje y sin sesión: 401: \"Credenciales inválidas\" | escritorio: carrito vacío avisa: Tu carrito está vacío | escritorio: registro vacío no se envía y marca campos obligatorios: 9 campos inválidos; envío al servidor: false | movil: clave errónea → mensaje y sin sesión: 401: \"Credenciales inválidas\" | móvil: el menú colapsado se abre con el botón: antes false; después true | movil: carrito vacío avisa: Tu carrito está vacío | movil: registro vacío no se envía y marca campos obligatorios: 9 campos inválidos; envío al servidor: false",
+      "vinculos": [],
+      "pasos": [
+        {
+          "texto": "escritorio: clave errónea → mensaje y sin sesión",
+          "ok": true,
+          "detalle": "401: \"Credenciales inválidas\"",
+          "hora": "2026-12-08T23:10:55.435Z"
+        },
+        {
+          "texto": "escritorio: carrito vacío avisa",
+          "ok": true,
+          "detalle": "Tu carrito está vacío",
+          "hora": "2026-12-08T23:10:55.534Z"
+        },
+        {
+          "texto": "escritorio: registro vacío no se envía y marca campos obligatorios",
+          "ok": true,
+          "detalle": "9 campos inválidos; envío al servidor: false",
+          "hora": "2026-12-08T23:10:56.052Z"
+        },
+        {
+          "texto": "movil: clave errónea → mensaje y sin sesión",
+          "ok": true,
+          "detalle": "401: \"Credenciales inválidas\"",
+          "hora": "2026-12-08T23:10:56.611Z"
+        },
+        {
+          "texto": "móvil: el menú colapsado se abre con el botón",
+          "ok": true,
+          "detalle": "antes false; después true",
+          "hora": "2026-12-08T23:10:57.344Z"
+        },
+        {
+          "texto": "movil: carrito vacío avisa",
+          "ok": true,
+          "detalle": "Tu carrito está vacío",
+          "hora": "2026-12-08T23:10:57.456Z"
+        },
+        {
+          "texto": "movil: registro vacío no se envía y marca campos obligatorios",
+          "ok": true,
+          "detalle": "9 campos inválidos; envío al servidor: false",
+          "hora": "2026-12-08T23:10:58.010Z"
+        }
+      ],
+      "evidencias": [
+        {
+          "id": "RUN04-E124",
+          "prueba": "PR22",
+          "tipo": "captura",
+          "archivo": "RUN04/PR22/RUN04-E124-escritorio-login-erroneo.png",
+          "descripcion": "Login con clave errónea (escritorio)",
+          "vinculo": "cid=4a6c54f2-a758-43a4-a877-bd269eea58e7"
+        },
+        {
+          "id": "RUN04-E125",
+          "prueba": "PR22",
+          "tipo": "captura",
+          "archivo": "RUN04/PR22/RUN04-E125-escritorio-carrito-vacio.png",
+          "descripcion": "Carrito vacío (escritorio)",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E126",
+          "prueba": "PR22",
+          "tipo": "captura",
+          "archivo": "RUN04/PR22/RUN04-E126-escritorio-registro-vacio.png",
+          "descripcion": "Registro vacío: el navegador marca los obligatorios (escritorio)",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E127",
+          "prueba": "PR22",
+          "tipo": "captura",
+          "archivo": "RUN04/PR22/RUN04-E127-movil-login-erroneo.png",
+          "descripcion": "Login con clave errónea (movil)",
+          "vinculo": "cid=22a814ac-8d6a-42c5-8ee7-b3721ee668ed"
+        },
+        {
+          "id": "RUN04-E128",
+          "prueba": "PR22",
+          "tipo": "captura",
+          "archivo": "RUN04/PR22/RUN04-E128-movil-menu-abierto.png",
+          "descripcion": "Menú colapsado abierto con el botón (móvil)",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E129",
+          "prueba": "PR22",
+          "tipo": "captura",
+          "archivo": "RUN04/PR22/RUN04-E129-movil-carrito-vacio.png",
+          "descripcion": "Carrito vacío (movil)",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E130",
+          "prueba": "PR22",
+          "tipo": "captura",
+          "archivo": "RUN04/PR22/RUN04-E130-movil-registro-vacio.png",
+          "descripcion": "Registro vacío: el navegador marca los obligatorios (movil)",
+          "vinculo": null
+        }
+      ],
+      "inicio": "2026-12-08T23:10:54.822Z",
+      "fin": "2026-12-08T23:10:58.013Z"
+    },
+    {
+      "id": "PR19",
+      "ca": "CA19",
+      "flujo": "F13",
+      "req": [
+        "RNF2",
+        "RF4/CU6"
+      ],
+      "titulo": "Rotación de una credencial interna con continuidad del pago (C5)",
+      "criterio": "Rotar payments-orders-token en Vault crea una versión nueva (huella distinta); durante la gracia orders acepta la nueva y la anterior; vencida la gracia la anterior → 401 'revocada' y la nueva → 200; un ciclo continuo de compra+pago no registra fallas antes, durante ni después; ningún valor del secreto aparece en los logs recogidos.",
+      "estado": "aprobada",
+      "motivo": null,
+      "esperado": "Rotar payments-orders-token en Vault crea una versión nueva (huella distinta); durante la gracia orders acepta la nueva y la anterior; vencida la gracia la anterior → 401 'revocada' y la nueva → 200; un ciclo continuo de compra+pago no registra fallas antes, durante ni después; ningún valor del secreto aparece en los logs recogidos.",
+      "observado": "Versión nueva en el administrador de secretos (huella distinta): v4 890ba92a → v5 2b2dce90 (vault) | Durante la gracia orders acepta la anterior y la nueva: anterior 200, nueva 200 | Vencida la gracia: anterior → 401 'revocada' (y queda en el log); nueva → 200: anterior 401 Credencial de servicio revocada; nueva 200; línea en log true | Ciclo continuo de compra + pago sin fallas antes, durante y después: antes: 2 OK / 0 fallas; rotacion: 0 OK / 0 fallas; gracia: 10 OK / 0 fallas; despues: 2 OK / 0 fallas | Ningún valor del secreto en logs ni en la auditoría de Vault: v1 0, v2 0 en 4997236 bytes | Auditoría de Vault: quién leyó el secreto: token-operador-fukusuke (read): 3; token-operador-fukusuke (update): 1; AppRole orders (read): 2; AppRole payments (read): 1",
+      "vinculos": [
+        "secreto=payments-orders-token",
+        "cid=rotacion-gracia-v1",
+        "cid=rotacion-despues-v1",
+        "folio=B-000007",
+        "folio=B-000008",
+        "folio=B-000009"
+      ],
+      "pasos": [
+        {
+          "texto": "Versión nueva en el administrador de secretos (huella distinta)",
+          "ok": true,
+          "detalle": "v4 890ba92a → v5 2b2dce90 (vault)",
+          "hora": "2026-12-08T23:11:36.802Z"
+        },
+        {
+          "texto": "Durante la gracia orders acepta la anterior y la nueva",
+          "ok": true,
+          "detalle": "anterior 200, nueva 200",
+          "hora": "2026-12-08T23:11:36.802Z"
+        },
+        {
+          "texto": "Vencida la gracia: anterior → 401 'revocada' (y queda en el log); nueva → 200",
+          "ok": true,
+          "detalle": "anterior 401 Credencial de servicio revocada; nueva 200; línea en log true",
+          "hora": "2026-12-08T23:11:36.802Z"
+        },
+        {
+          "texto": "Ciclo continuo de compra + pago sin fallas antes, durante y después",
+          "ok": true,
+          "detalle": "antes: 2 OK / 0 fallas; rotacion: 0 OK / 0 fallas; gracia: 10 OK / 0 fallas; despues: 2 OK / 0 fallas",
+          "hora": "2026-12-08T23:11:36.802Z"
+        },
+        {
+          "texto": "Ningún valor del secreto en logs ni en la auditoría de Vault",
+          "ok": true,
+          "detalle": "v1 0, v2 0 en 4997236 bytes",
+          "hora": "2026-12-08T23:11:36.802Z"
+        },
+        {
+          "texto": "Auditoría de Vault: quién leyó el secreto",
+          "ok": null,
+          "detalle": "token-operador-fukusuke (read): 3; token-operador-fukusuke (update): 1; AppRole orders (read): 2; AppRole payments (read): 1",
+          "hora": "2026-12-08T23:11:36.802Z"
+        }
+      ],
+      "evidencias": [
+        {
+          "id": "RUN04-E131",
+          "prueba": "PR19",
+          "tipo": "salida",
+          "archivo": "RUN04/PR19/RUN04-E131-consola.txt",
+          "descripcion": "Salida de la prueba de rotación (ciclos, rotación y sondas)",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E132",
+          "prueba": "PR19",
+          "tipo": "informe",
+          "archivo": "RUN04/PR19/RUN04-E132-rotacion.json",
+          "descripcion": "Informe completo: versiones y huellas, sondas, ciclos, logs y auditoría de Vault",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E133",
+          "prueba": "PR19",
+          "tipo": "informe",
+          "archivo": "RUN04/PR19/RUN04-E133-rotacion.md",
+          "descripcion": "Resumen legible de la rotación",
+          "vinculo": null
+        }
+      ],
+      "inicio": "2026-12-08T23:10:58.314Z",
+      "fin": "2026-12-08T23:11:36.802Z"
+    },
+    {
+      "id": "PR20",
+      "ca": "CA20",
+      "flujo": "F13",
+      "req": [
+        "RNF2"
+      ],
+      "titulo": "Mínimo privilegio en secretos, base de datos y red",
+      "criterio": "Cada AppRole lee sus referencias (200) y no las de otro servicio (403); cada contenedor recibe en /run/secrets solo sus credenciales de Vault; cada usuario MySQL solo tiene permisos sobre su esquema y no lee otro; el usuario de analytics no lee la base de audit; solo frontend, gateway y simuladores publican puertos.",
+      "estado": "aprobada",
+      "motivo": null,
+      "esperado": "Cada AppRole lee sus referencias (200) y no las de otro servicio (403); cada contenedor recibe en /run/secrets solo sus credenciales de Vault; cada usuario MySQL solo tiene permisos sobre su esquema y no lee otro; el usuario de analytics no lee la base de audit; solo frontend, gateway y simuladores publican puertos.",
+      "observado": "vault: 9 comprobaciones: todas correctas | contenedores: 9 comprobaciones: todas correctas | mysql: 5 comprobaciones: todas correctas | mongo: 2 comprobaciones: todas correctas | red: 2 comprobaciones: todas correctas",
+      "vinculos": [],
+      "pasos": [
+        {
+          "texto": "vault: 9 comprobaciones",
+          "ok": true,
+          "detalle": "todas correctas",
+          "hora": "2026-12-08T23:11:57.723Z"
+        },
+        {
+          "texto": "contenedores: 9 comprobaciones",
+          "ok": true,
+          "detalle": "todas correctas",
+          "hora": "2026-12-08T23:11:57.723Z"
+        },
+        {
+          "texto": "mysql: 5 comprobaciones",
+          "ok": true,
+          "detalle": "todas correctas",
+          "hora": "2026-12-08T23:11:57.723Z"
+        },
+        {
+          "texto": "mongo: 2 comprobaciones",
+          "ok": true,
+          "detalle": "todas correctas",
+          "hora": "2026-12-08T23:11:57.723Z"
+        },
+        {
+          "texto": "red: 2 comprobaciones",
+          "ok": true,
+          "detalle": "todas correctas",
+          "hora": "2026-12-08T23:11:57.723Z"
+        }
+      ],
+      "evidencias": [
+        {
+          "id": "RUN04-E134",
+          "prueba": "PR20",
+          "tipo": "informe",
+          "archivo": "RUN04/PR20/RUN04-E134-minimo-privilegio.json",
+          "descripcion": "Resultado por servicio: Vault, /run/secrets, MySQL, MongoDB y red",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E135",
+          "prueba": "PR20",
+          "tipo": "informe",
+          "archivo": "RUN04/PR20/RUN04-E135-minimo-privilegio.md",
+          "descripcion": "Tablas de mínimo privilegio",
+          "vinculo": null
+        }
+      ],
+      "inicio": "2026-12-08T23:11:37.114Z",
+      "fin": "2026-12-08T23:11:57.723Z"
+    },
+    {
+      "id": "PR21",
+      "ca": "CA21",
+      "flujo": "F13",
+      "req": [
+        "RNF2"
+      ],
+      "titulo": "Sin secretos en el repositorio, su historial ni los logs",
+      "criterio": "Ningún valor de secrets/ (ni versiones anteriores rotadas) ni patrones de claves privadas/API keys aparecen en los archivos versionados, en todo el historial git, en las imágenes construidas ni en los logs de los contenedores y de la ejecución.",
+      "estado": "aprobada",
+      "motivo": null,
+      "esperado": "Ningún valor de secrets/ (ni versiones anteriores rotadas) ni patrones de claves privadas/API keys aparecen en los archivos versionados, en todo el historial git, en las imágenes construidas ni en los logs de los contenedores y de la ejecución.",
+      "observado": "archivos versionados: 281; hallazgos 0 | historial git (git log -p --all): 127 commits, 76805102 bytes; hallazgos 0 | logs de 16 contenedores + auditoría de Vault: 6946504 bytes; hallazgos 0 | contenido de la imagen (dentro de fk-orders, sin node_modules): /app; hallazgos 0 | carpeta evidencias: 552 archivos; hallazgos 0 | carpeta tests\\resultados: 41 archivos; hallazgos 0 | Valores buscados: 66 valores de 66 referencias + 5 patrones",
+      "vinculos": [],
+      "pasos": [
+        {
+          "texto": "archivos versionados",
+          "ok": true,
+          "detalle": "281; hallazgos 0",
+          "hora": "2026-12-08T23:12:07.521Z"
+        },
+        {
+          "texto": "historial git (git log -p --all)",
+          "ok": true,
+          "detalle": "127 commits, 76805102 bytes; hallazgos 0",
+          "hora": "2026-12-08T23:12:07.521Z"
+        },
+        {
+          "texto": "logs de 16 contenedores + auditoría de Vault",
+          "ok": true,
+          "detalle": "6946504 bytes; hallazgos 0",
+          "hora": "2026-12-08T23:12:07.521Z"
+        },
+        {
+          "texto": "contenido de la imagen (dentro de fk-orders, sin node_modules)",
+          "ok": true,
+          "detalle": "/app; hallazgos 0",
+          "hora": "2026-12-08T23:12:07.521Z"
+        },
+        {
+          "texto": "carpeta evidencias",
+          "ok": true,
+          "detalle": "552 archivos; hallazgos 0",
+          "hora": "2026-12-08T23:12:07.521Z"
+        },
+        {
+          "texto": "carpeta tests\\resultados",
+          "ok": true,
+          "detalle": "41 archivos; hallazgos 0",
+          "hora": "2026-12-08T23:12:07.521Z"
+        },
+        {
+          "texto": "Valores buscados",
+          "ok": null,
+          "detalle": "66 valores de 66 referencias + 5 patrones",
+          "hora": "2026-12-08T23:12:07.521Z"
+        }
+      ],
+      "evidencias": [
+        {
+          "id": "RUN04-E136",
+          "prueba": "PR21",
+          "tipo": "informe",
+          "archivo": "RUN04/PR21/RUN04-E136-escaneo-secretos.json",
+          "descripcion": "Hallazgos por fuente (sin valores)",
+          "vinculo": null
+        },
+        {
+          "id": "RUN04-E137",
+          "prueba": "PR21",
+          "tipo": "informe",
+          "archivo": "RUN04/PR21/RUN04-E137-escaneo-secretos.md",
+          "descripcion": "Resumen del escaneo",
+          "vinculo": null
+        }
+      ],
+      "inicio": "2026-12-08T23:11:58.026Z",
+      "fin": "2026-12-08T23:12:07.521Z"
+    }
+  ]
+}

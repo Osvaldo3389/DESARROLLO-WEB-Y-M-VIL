@@ -1,0 +1,21 @@
+===== fk-gateway (3 línea(s) con cid=4ae32977) =====
+19:46:19 INFO  [api-gateway] ==> GET /api/v1/orders/cd46ad58-367d-47f5-9eb4-1dfb4cc57aea recibido desde http://localhost:8080  cid=4ae32977
+19:46:19 AVISO [api-gateway] [RECHAZADO] R09 GET /api/v1/orders/cd46ad58-367d-47f5-9eb4-1dfb4cc57aea: la ruta requiere sesión y la solicitud no trae cookie de sesión -> 401 (no se enruta)  cid=4ae32977
+19:46:19 INFO  [api-gateway] <== GET /api/v1/orders/cd46ad58-367d-47f5-9eb4-1dfb4cc57aea -> 401  ruta=R09 ms=1 cid=4ae32977
+
+===== fk-orders (0 línea(s) con cid=4ae32977) =====
+
+===== fk-gateway (5 línea(s) con cid=aff552e3) =====
+19:46:19 INFO  [api-gateway] ==> GET /api/v1/orders/cd46ad58-367d-47f5-9eb4-1dfb4cc57aea recibido desde http://localhost:8080  cid=aff552e3
+19:46:19 INFO  [api-gateway] -> Auth Service: validar sesión y permiso (POST http://auth:8086/introspect)  ruta=R09 permiso=pedidos.ver cid=aff552e3
+19:46:19 INFO  [api-gateway] <- Auth Service: sesión NO válida (token vencido)  ms=16 cid=aff552e3
+19:46:19 AVISO [api-gateway] [RECHAZADO] R09 GET /api/v1/orders/cd46ad58-367d-47f5-9eb4-1dfb4cc57aea: Sesión expirada -> 401 (no se enruta)  cid=aff552e3
+19:46:19 INFO  [api-gateway] <== GET /api/v1/orders/cd46ad58-367d-47f5-9eb4-1dfb4cc57aea -> 401  ruta=R09 ms=18 cid=aff552e3
+
+===== fk-auth (4 línea(s) con cid=aff552e3) =====
+19:46:19 INFO  [auth-service] [OK] Credencial de servicio verificada: llamador=gateway, coincide con el secreto 'gw-auth-token' v1 (huella 79c3f068)  metodo=POST path=/introspect cid=aff552e3
+19:46:19 INFO  [auth-service] Validación pedida por el gateway para R09 (permiso pedidos.ver)  cid=aff552e3
+19:46:19 AVISO [auth-service] AUTENTICACIÓN [RECHAZADA] token vencido  ruta=R09 cid=aff552e3
+19:46:19 INFO  [auth-service] POST /introspect -> 200  llamador=gateway ms=7 cid=aff552e3
+
+===== fk-orders (0 línea(s) con cid=aff552e3) =====

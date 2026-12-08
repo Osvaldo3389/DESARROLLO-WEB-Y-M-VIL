@@ -1,0 +1,35 @@
+===== fk-gateway (R11) =====
+19:45:19 INFO  [api-gateway] ==> POST /api/v1/payments/webhooks/servipag recibido desde el mismo origen  cid=9b34dd34
+19:45:19 INFO  [api-gateway] -> enrutando POST /api/v1/payments/webhooks/servipag a payments (http://payments:8084/webhooks/servipag) con la credencial de servicio 'gw-payments-token'  ruta=R11 cid=9b34dd34
+19:45:19 INFO  [api-gateway] <== POST /api/v1/payments/webhooks/servipag -> 200  ruta=R11 rol=ANONIMO ms=60 cid=9b34dd34
+
+===== fk-payments =====
+19:45:17 INFO  [payments] BD fk_payments: CONSULTA SELECT outbox -> 0 fila(s) leída(s)  ms=2
+19:45:19 INFO  [payments] [OK] Credencial de servicio verificada: llamador=gateway, coincide con el secreto 'gw-payments-token' v1 (huella 64ea54e5)  metodo=POST path=/webhooks/servipag cid=9b34dd34
+19:45:19 INFO  [payments] BD fk_payments: MODIFICA INSERT boletas -> 1 fila(s) afectada(s)  ms=1 cid=9b34dd34
+19:45:19 INFO  [payments] POST /webhooks/servipag -> 200  llamador=gateway ms=57 cid=9b34dd34
+19:45:19 INFO  [payments] BD fk_payments: MODIFICA UPDATE boletas -> 1 fila(s) afectada(s)  ms=11 cid=9b34dd34
+19:45:19 INFO  [payments] BD fk_payments: CONSULTA SELECT pagos, boletas -> 1 fila(s) leída(s)  ms=1 cid=05bc79fa
+19:45:19 INFO  [payments] [OK] Credencial de servicio verificada: llamador=gateway, coincide con el secreto 'gw-payments-token' v1 (huella 64ea54e5)  metodo=GET path=/payments/7ebcf05e-5923-428b-896b-764352658523/boleta cid=932f7814
+19:45:19 INFO  [payments] [OK] Permiso boletas.ver confirmado para rol=CLIENTE  cid=932f7814
+19:45:19 INFO  [payments] BD fk_payments: CONSULTA SELECT boletas -> 1 fila(s) leída(s)  ms=1 cid=932f7814
+19:45:19 INFO  [payments] GET /payments/:id/boleta -> 200  llamador=gateway rol=CLIENTE ms=6 cid=932f7814
+19:45:20 INFO  [payments] [OK] Credencial de servicio verificada: llamador=gateway, coincide con el secreto 'gw-payments-token' v1 (huella 64ea54e5)  metodo=GET path=/payments/7ebcf05e-5923-428b-896b-764352658523/boleta/pdf cid=8b7e6e74
+19:45:20 INFO  [payments] [OK] Permiso boletas.ver confirmado para rol=CLIENTE  cid=8b7e6e74
+19:45:20 INFO  [payments] BD fk_payments: CONSULTA SELECT boletas -> 1 fila(s) leída(s)  ms=1 cid=8b7e6e74
+19:45:20 INFO  [payments] GET /payments/:id/boleta/pdf -> 200  llamador=gateway rol=CLIENTE ms=32 cid=8b7e6e74
+19:45:20 INFO  [payments] BD fk_payments: CONSULTA SELECT pagos, boletas -> 1 fila(s) leída(s)  ms=1 cid=c55c5080
+19:45:20 INFO  [payments] [OK] Credencial de servicio verificada: llamador=gateway, coincide con el secreto 'gw-payments-token' v1 (huella 64ea54e5)  metodo=GET path=/payments/7ebcf05e-5923-428b-896b-764352658523/boleta cid=b72bed1e
+19:45:20 INFO  [payments] [OK] Permiso boletas.ver confirmado para rol=CLIENTE  cid=b72bed1e
+19:45:20 INFO  [payments] BD fk_payments: CONSULTA SELECT boletas -> 1 fila(s) leída(s)  ms=1 cid=b72bed1e
+19:45:20 INFO  [payments] GET /payments/:id/boleta -> 200  llamador=gateway rol=CLIENTE ms=5 cid=b72bed1e
+19:45:22 INFO  [payments] BD fk_payments: CONSULTA SELECT pagos, boletas -> 1 fila(s) leída(s)  ms=1 cid=18e9258e
+19:45:22 INFO  [payments] [OK] Credencial de servicio verificada: llamador=gateway, coincide con el secreto 'gw-payments-token' v1 (huella 64ea54e5)  metodo=GET path=/payments/7ebcf05e-5923-428b-896b-764352658523/boleta cid=07c391b6
+19:45:22 INFO  [payments] [OK] Permiso boletas.ver confirmado para rol=CLIENTE  cid=07c391b6
+19:45:22 INFO  [payments] BD fk_payments: CONSULTA SELECT boletas -> 1 fila(s) leída(s)  ms=1 cid=07c391b6
+19:45:22 INFO  [payments] GET /payments/:id/boleta -> 200  llamador=gateway rol=CLIENTE ms=6 cid=07c391b6
+19:45:22 INFO  [payments] BD fk_payments: CONSULTA SELECT outbox -> 0 fila(s) leída(s)  ms=1
+19:45:22 INFO  [payments] [OK] Credencial de servicio verificada: llamador=gateway, coincide con el secreto 'gw-payments-token' v1 (huella 64ea54e5)  metodo=GET path=/payments/7ebcf05e-5923-428b-896b-764352658523/boleta cid=969e5754
+19:45:22 INFO  [payments] [OK] Permiso boletas.ver confirmado para rol=CLIENTE  cid=969e5754
+19:45:22 INFO  [payments] BD fk_payments: CONSULTA SELECT boletas -> 1 fila(s) leída(s)  ms=1 cid=969e5754
+19:45:22 INFO  [payments] GET /payments/:id/boleta -> 200  llamador=gateway rol=CLIENTE ms=4 cid=969e5754

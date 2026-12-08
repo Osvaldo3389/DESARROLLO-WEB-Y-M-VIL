@@ -1,0 +1,13 @@
+20:10:40 INFO  [orders] gRPC StreamKitchenOrders: [OK] credencial de servicio verificada, llamador=gateway (secreto 'gw-orders-token', huella cfac98ef)  cid=d765e476
+20:10:40 INFO  [orders] gRPC StreamKitchenOrders: [OK] usuario=despacho rol=DESPACHO con permiso despacho.gestionar  cid=d765e476
+20:10:40 INFO  [orders] gRPC StreamKitchenOrders: pantalla de cocina conectada (usuario=despacho), conectadas=1  cid=d765e476
+20:10:40 INFO  [orders] gRPC StreamKitchenOrders: SNAPSHOT de 4 pedido(s) en cola leídos de fk_orders.pedidos  cid=d765e476
+20:10:40 INFO  [orders] gRPC StreamKitchenOrders: pantalla de cocina desconectada, conectadas=0  cid=d765e476
+20:10:40 INFO  [orders] gRPC StreamKitchenOrders: [OK] credencial de servicio verificada, llamador=gateway (secreto 'gw-orders-token', huella cfac98ef)  cid=4553178a
+20:10:40 INFO  [orders] gRPC StreamKitchenOrders: [OK] usuario=despacho rol=DESPACHO con permiso despacho.gestionar  cid=4553178a
+20:10:40 INFO  [orders] gRPC StreamKitchenOrders: pantalla de cocina conectada (usuario=despacho), conectadas=1  cid=4553178a
+20:10:40 INFO  [orders] gRPC StreamKitchenOrders: SNAPSHOT de 4 pedido(s) en cola leídos de fk_orders.pedidos  cid=4553178a
+20:10:40 INFO  [orders] gRPC StreamKitchenOrders -> NUEVO: pedido 25c390a9 (PAGADO) enviado a 1 pantalla(s) de cocina  cid=a30dcd0d
+20:10:40 INFO  [orders] gRPC StreamKitchenOrders -> CAMBIO_ESTADO: pedido 25c390a9 (EN_PREPARACION) enviado a 1 pantalla(s) de cocina  cid=5fb7367b
+20:10:41 INFO  [orders] gRPC StreamKitchenOrders -> CAMBIO_ESTADO: pedido 25c390a9 (EN_CAMINO) enviado a 1 pantalla(s) de cocina  cid=f67acdd4
+20:10:41 INFO  [orders] gRPC StreamKitchenOrders -> SALE_DE_COLA: pedido 25c390a9 (ENTREGADO) enviado a 1 pantalla(s) de cocina  cid=83866cf3

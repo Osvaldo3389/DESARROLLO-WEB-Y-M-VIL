@@ -1,0 +1,32 @@
+===== fk-gateway (7 línea(s) con cid=6fe3d971) =====
+20:02:05 INFO  [api-gateway] ==> POST /api/v1/graphql recibido desde http://localhost:8080  cid=6fe3d971
+20:02:05 INFO  [api-gateway] -> Auth Service: validar sesión y permiso (POST http://auth:8086/introspect)  ruta=R21 permiso=consultas.agregadas cid=6fe3d971
+20:02:05 INFO  [api-gateway] <- Auth Service: sesión VÁLIDA usuario=cliente rol=CLIENTE, permiso consultas.agregadas CONCEDIDO  ms=4 cid=6fe3d971
+20:02:05 INFO  [api-gateway] [OK] R21 autorizada: usuario=cliente rol=CLIENTE permiso=consultas.agregadas  cid=6fe3d971
+20:02:05 INFO  [api-gateway] -> enrutando POST /api/v1/graphql a graphql (http://graphql:4000/graphql) con la credencial de servicio 'gw-graphql-token' + JWT del usuario  ruta=R21 cid=6fe3d971
+20:02:05 INFO  [api-gateway] <- graphql respondió 200  ms=26 cid=6fe3d971
+20:02:05 INFO  [api-gateway] <== POST /api/v1/graphql -> 200  ruta=R21 rol=CLIENTE ms=34 cid=6fe3d971
+
+===== fk-graphql (2 línea(s) con cid=6fe3d971) =====
+20:02:05 INFO  [graphql] [OK] Credencial de servicio verificada: llamador=gateway, coincide con el secreto 'gw-graphql-token' v1 (huella dc57f3fc)  metodo=POST path=/graphql cid=6fe3d971
+20:02:05 INFO  [graphql] POST /graphql -> 200  llamador=gateway ms=24 cid=6fe3d971
+
+===== fk-orders (6 línea(s) con cid=6fe3d971) =====
+20:02:05 INFO  [orders] [OK] Credencial de servicio verificada: llamador=graphql, coincide con el secreto 'gql-orders-read' v1 (huella 23522399)  metodo=GET path=/orders/88287a06-ff16-4782-a346-e959397dc3c5 cid=6fe3d971
+20:02:05 INFO  [orders] [OK] JWT del usuario re-verificado con la clave pública de Auth (RS256): usuario=cliente rol=CLIENTE  cid=6fe3d971
+20:02:05 INFO  [orders] [OK] Permiso pedidos.ver o pedidos.listar confirmado para rol=CLIENTE  cid=6fe3d971
+20:02:05 INFO  [orders] BD fk_orders: CONSULTA SELECT pedidos -> 1 fila(s) leída(s)  ms=1 cid=6fe3d971
+20:02:05 INFO  [orders] BD fk_orders: CONSULTA SELECT detalles -> 2 fila(s) leída(s)  ms=1 cid=6fe3d971
+20:02:05 INFO  [orders] GET /orders/:id -> 200  llamador=graphql rol=CLIENTE ms=7 cid=6fe3d971
+
+===== fk-inventory (3 línea(s) con cid=6fe3d971) =====
+20:02:05 INFO  [inventory] [OK] Credencial de servicio verificada: llamador=graphql, coincide con el secreto 'gql-inventory-read' v1 (huella 27e2945c)  metodo=GET path=/internal/products cid=6fe3d971
+20:02:05 INFO  [inventory] BD fk_inventory: CONSULTA SELECT productos -> 2 fila(s) leída(s)  ms=1 cid=6fe3d971
+20:02:05 INFO  [inventory] GET /internal/products -> 200  llamador=graphql ms=3 cid=6fe3d971
+
+===== fk-payments (5 línea(s) con cid=6fe3d971) =====
+20:02:05 INFO  [payments] [OK] Credencial de servicio verificada: llamador=graphql, coincide con el secreto 'gql-payments-read' v1 (huella 5a08a283)  metodo=GET path=/internal/payments/by-order/88287a06-ff16-4782-a346-e959397dc3c5 cid=6fe3d971
+20:02:05 INFO  [payments] [OK] JWT del usuario re-verificado con la clave pública de Auth (RS256): usuario=cliente rol=CLIENTE  cid=6fe3d971
+20:02:05 INFO  [payments] [OK] Permiso pedidos.ver confirmado para rol=CLIENTE  cid=6fe3d971
+20:02:05 INFO  [payments] BD fk_payments: CONSULTA SELECT pagos, boletas -> 1 fila(s) leída(s)  ms=1 cid=6fe3d971
+20:02:05 INFO  [payments] GET /internal/payments/by-order/:pedidoId -> 200  llamador=graphql rol=CLIENTE ms=6 cid=6fe3d971

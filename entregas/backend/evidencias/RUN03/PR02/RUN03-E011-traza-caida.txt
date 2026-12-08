@@ -1,0 +1,6 @@
+===== fk-gateway (5 línea(s) con cid=3ad50218) =====
+20:01:09 INFO  [api-gateway] ==> GET /api/v1/products recibido desde http://localhost:8080  cid=3ad50218
+20:01:09 INFO  [api-gateway] R01 es pública: se atiende como visitante (sin sesión)  cid=3ad50218
+20:01:09 INFO  [api-gateway] -> enrutando GET /api/v1/products a inventory (http://inventory:8081/products) con la credencial de servicio 'gw-inventory-token'  ruta=R01 cid=3ad50218
+20:01:10 AVISO [api-gateway] inventory no respondió (sin conexión: EAI_AGAIN); circuito abierto 5 s  cid=3ad50218
+20:01:10 INFO  [api-gateway] <== GET /api/v1/products -> 503  ruta=R01 rol=ANONIMO ms=1008 cid=3ad50218
