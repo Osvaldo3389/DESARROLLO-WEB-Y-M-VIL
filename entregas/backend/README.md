@@ -1,4 +1,4 @@
-# Fukusuke Sushi-Delivery — Backend seguro + página (Evaluación Unidad 2)
+# Fukusuke Sushi-Delivery — Backend seguro + página (Evaluaciones Unidad 2 y Unidad 3)
 
 Backend de microservicios para el **Caso 19 (Fukusuke Sushi-Delivery)** con MySQL + MongoDB. Usa los **datos del frontend de la
 Evaluación 1** (la carta son los mismos 11 productos con los mismos precios) y funciona solo
@@ -11,6 +11,41 @@ entregas/
     └── web/    ← la página v1.1 conectada a la API; el gateway la sirve en https://localhost:8443
 ```
 Equipo: **Osvaldo Caraccioli · Benjamín Orellana** — Desarrollo web y móvil, UNAB.
+
+---
+
+## ▶ Evaluación Unidad 3: integración completa y validación con evidencias
+
+**Despliegue E3** (`docker-compose.e3.yml`): todos los componentes reales en contenedores — frontend, API Gateway, Auth
+Service, **HashiCorp Vault en modo servidor como administrador de secretos**, GraphQL Gateway, inventory, orders
+(+ gRPC), clients, payments, analytics y audit (MongoDB), MySQL. Dobles de prueba declarados: simulador de Servipag y de correo.
+
+Requisitos: **Docker Desktop** encendido y **Node.js 20.19+**. En Windows, doble clic:
+
+| Archivo | Qué hace |
+|---|---|
+| `e3-desplegar.bat` | Genera los secretos de desarrollo que falten, levanta Vault (lo inicializa la 1.ª vez, deshace el sellado, activa KV v2, AppRole y su bitácora de auditoría), carga los secretos, crea un AppRole por servicio y levanta todo. Página: http://localhost:8080 |
+| `e3-probar.bat RUN02` | Ejecuta el protocolo de validación (`tests/e3`, pruebas PR01–PR22) desde el frontend (Playwright, escritorio 1366×768 y móvil 390×844) y la API; deja las evidencias en `evidencias/RUN02/` (`registro.md`, `indice.csv`, capturas, red, logs por `X-Correlation-Id`, consultas a la BD) |
+| `e3-restaurar.bat` | Vuelve al estado inicial de datos (carta real, cuentas del local y cliente de prueba); Vault se conserva |
+| `e3-rotacion.bat` | **C5:** rota `payments-orders-token` en Vault mientras un ciclo de compra + pago sigue corriendo (resultado en `evidencias/C5/`) |
+| `e3-minimo-privilegio.bat` | **C5:** AppRole por servicio (lee lo suyo 200, lo ajeno 403), `/run/secrets` de cada contenedor, usuarios de MySQL/MongoDB y red |
+| `e3-escanear-secretos.bat` | **C5:** busca los valores de `secrets/` (también versiones rotadas) en el repositorio, todo el historial git, logs, auditoría de Vault e imagen |
+| `e3-estado.bat` · `e3-logs.bat` · `e3-detener.bat [borrar]` | Estado (contenedores y versiones de cada secreto, sin valores), logs y detener |
+
+Después de reiniciar el PC Vault queda **sellado**: vuelve a ejecutar `e3-desplegar.bat` (deshace el sellado con la llave
+guardada en `secrets/vault/operador.json`, que nunca se sube a git).
+
+### Ciclo de vida de los secretos (recuperación del criterio C5 de la E2)
+
+* **Administrador:** Vault en modo servidor con almacenamiento persistente (volumen `vault-data`) y auditoría
+  (`/vault/logs/audit.log`, valores en HMAC). Cada servicio recibe como Docker secret **solo** su `role-id` y `secret-id`
+  y lee por la red interna `secretos` únicamente sus referencias (política `fk-<servicio>`, `shared/mapa-secretos.js`).
+  El operador usa un token con la política `fk-operador` (rotar y ver versiones), no el token raíz.
+* **Rotación sin corte** (`scripts/rotar-secreto.js <ref> --gracia 120`): versión nueva en Vault con la anterior aceptada
+  solo durante la gracia; `SIGHUP` primero al servicio que verifica y luego al que llama; además los servicios releen sus
+  secretos cada 30 s (`SECRETS_TTL_MS`) y, ante una credencial desconocida o un 401 de servicio, releen y reintentan una vez.
+  Vencida la gracia la credencial anterior se rechaza (`[RECHAZADO] … credencial ANTERIOR … revocada`).
+* **En los logs** solo aparecen referencia, versión y huella (8 hex de SHA-256), nunca el valor.
 
 ---
 
@@ -280,4 +315,4 @@ Los servicios piden secretos **por referencia** a un `SecretProvider`:
 * `SECRET_PROVIDER=vault`: HashiCorp Vault (KV v2 + AppRole por servicio). Opcional: `docker compose -f docker-compose.yml -f docker-compose.vault.yml up -d` y luego `scripts/vault-init.sh`.
 
 La carpeta `secrets/`, el archivo `.env` y `CUENTAS.txt` están en `.gitignore`: **nunca se suben al repositorio**. Cada equipo genera los suyos con `npm run setup`.
-Rotación: regenerar el archivo (o la versión en Vault) y reiniciar solo el servicio consumidor.
+Rotación (desde la E3): `node scripts/rotar-secreto.js <referencia>` escribe una versión nueva (Vault o archivo) sin reiniciar servicios; ver *Ciclo de vida de los secretos* arriba.

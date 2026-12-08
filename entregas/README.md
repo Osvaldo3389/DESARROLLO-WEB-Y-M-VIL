@@ -9,6 +9,10 @@ Equipo: **Osvaldo Caraccioli · Benjamín Orellana** — Desarrollo web y móvil
 | [`backend/docs/`](backend/docs/) | Evaluación 2 | Informe (`Fukusuke_Evaluacion2_Backend.docx`), diagramas editables (`Fukusuke_Diagramas.drawio`) y modelo C4 (`Fukusuke.dsl`). |
 | [`backend/web/`](backend/web/) | Evaluación 2 | La misma página en versión v1.1, conectada a la API (la sirve el gateway en https://localhost:8443). |
 | [`backend/tests/resultados/`](backend/tests/resultados/) | Evaluación 2 | Resultados: `npm test` 25/25, prueba de carga k6 y capturas. |
+| [`backend/docker-compose.e3.yml`](backend/docker-compose.e3.yml) + `backend/e3-*.bat` | Evaluación 3 | Despliegue integrado completo con Vault (modo servidor) como administrador de secretos. |
+| [`backend/tests/e3/`](backend/tests/e3/) | Evaluación 3 | Protocolo (requisitos, flujos, criterios CA01–CA22, pruebas PR01–PR22) y ejecutor con evidencias trazables. |
+| [`backend/evidencias/`](backend/evidencias/) | Evaluación 3 | Paquete de evidencias por ejecución (`RUNxx/registro.md`, `indice.csv`) y de la recuperación C5. |
+| [`backend/docs/`](backend/docs/) | Evaluación 3 | Informe E3, matriz de trazabilidad (Excel) y anexo de recuperación C5. |
 
 **Datos:** el backend usa los datos del frontend de la Evaluación 1 (la carta: los mismos 11 productos y precios)
 y las cuentas del personal. Los datos ficticios de prueba se cargan aparte con `npm run seed:demo`.
