@@ -69,8 +69,11 @@ async function desplegar() {
   decir(`\n=== Despliegue E3 (${new Date().toLocaleString("es-CL")}) ===`);
   await preparar();
   // libera nombres y puertos de la demo modular (fk-*) y del despliegue de la E2 (443, 8090, 8025)
-  await correr("docker", ["compose", "-f", "docker-compose.demo.yml", "down"], { permitirFallo: true });
-  await correr("docker", ["compose", "-f", "docker-compose.yml", "down"], { permitirFallo: true });
+  // (--profile "*": también los contenedores de los perfiles productos/cuentas/pedidos de la demo)
+  await correr("docker", ["compose", "-f", "docker-compose.demo.yml", "--profile", "*", "down", "--remove-orphans"], { permitirFallo: true });
+  await correr("docker", ["compose", "-f", "docker-compose.yml", "--profile", "*", "down", "--remove-orphans"], { permitirFallo: true });
+  const restos = salida("docker", ["ps", "-a", "--filter", "label=com.docker.compose.project=fukusuke-demo", "-q"]).split(/\s+/).filter(Boolean);
+  if (restos.length) await correr("docker", ["rm", "-f", ...restos], { permitirFallo: true });
   await correr("docker", [...COMPOSE, "up", "-d", "vault", "mysql", "mongo"]);
   await correr(process.execPath, ["scripts/vault-servidor.js", "iniciar"]);
   await correr("docker", [...COMPOSE, "up", "-d", "--build"]);
