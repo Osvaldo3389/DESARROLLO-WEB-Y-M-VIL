@@ -35,6 +35,11 @@ Requisitos: **Docker Desktop** encendido y **Node.js 20.19+**. En Windows, doble
 Después de reiniciar el PC Vault queda **sellado**: vuelve a ejecutar `e3-desplegar.bat` (deshace el sellado con la llave
 guardada en `secrets/vault/operador.json`, que nunca se sube a git).
 
+**Resultados (versión final `10c6689`):** RUN02 y RUN04, ambas desde el estado inicial restaurado, 22/22 pruebas aprobadas.
+RUN01 (línea base) quedó 19/22; sus incidencias INC01 e INC02 se corrigieron en `d7afd07`. RUN03 se conserva pero no cuenta
+(se lanzó sin restaurar, ver `evidencias/RUN03/NOTA.md`). Índice: [`evidencias/README.md`](evidencias/README.md);
+consolidación e indicadores: `node tests/e3/consolidar.js`. Informe, matriz y anexo C5 en `docs/`.
+
 ### Ciclo de vida de los secretos (recuperación del criterio C5 de la E2)
 
 * **Administrador:** Vault en modo servidor con almacenamiento persistente (volumen `vault-data`) y auditoría
@@ -292,6 +297,9 @@ Opcionales: `python tests/ui/flujo_ui.py` (recorrido en el navegador con Playwri
 | `Fukusuke_Evaluacion2_Backend.docx` | Informe de los 10 módulos (matrices, contratos, permisos, rutas, secretos, GraphQL, gRPC, ADR, pruebas) y, en la versión 2, el despliegue por módulos en Docker Desktop (10.7) |
 | `Fukusuke_Diagramas.drawio` | UML del dominio y del API Gateway, mapa de componentes, secuencia pedido-pago y despliegue (Docker y XAMPP) |
 | `Fukusuke.dsl` | Modelo C4 en Structurizr DSL: contexto, contenedores, componentes, flujos F01–F04 (cada uno con su prueba) y despliegue. Para verlo: pegarlo en https://structurizr.com/dsl |
+| `Fukusuke_Evaluacion3_Integracion.docx` | **E3:** informe de integración y validación (línea base, protocolo, integración incremental, ejecuciones, correcciones, análisis, recuperación C5, defensa y bitácora) |
+| `Fukusuke_E3_Matriz_Trazabilidad.xlsx` | **E3:** matriz requisito → flujo → criterio → prueba → ejecución → evidencia, resultados con la regla de consolidación e indicadores con fórmulas |
+| `Fukusuke_E2_Recuperacion_C5.docx` | Anexo breve: rotación con continuidad del pago, rechazo de la credencial anterior, mínimo privilegio y ausencia de secretos (criterio C5 de la E2) |
 
 ## Comandos
 
